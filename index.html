@@ -1067,13 +1067,13 @@
       .tl-tl-btn svg{ width:17px; height:17px; }
       .tl-tl-view{ position:relative; }
       .tl-tl-scroll{ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:thin; overscroll-behavior-x:contain; }
-      .tl-tl-content{ position:relative; box-sizing:border-box; min-height:158px; }
+      .tl-tl-content{ position:relative; box-sizing:border-box; min-height:126px; }
       .tl-ruler{ position:relative; height:20px; border-bottom:1px solid var(--stroke); }
       .tl-tick{ position:absolute; top:0; bottom:0; border-left:1px solid var(--stroke-strong); font-size:.6rem; font-weight:600; color:var(--ink-3); padding:3px 0 0 4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-      .tl-lane{ position:relative; margin:7px 0; border-radius:9px; background:rgba(120,140,170,.10); }
-      .tl-lane-video{ height:62px; background:rgba(0,0,0,.28); }
-      .tl-lane-text{ height:30px; }
-      .tl-lane-audio{ height:30px; }
+      .tl-lane{ position:relative; margin:4px 0; border-radius:9px; background:rgba(120,140,170,.10); }
+      .tl-lane-video{ height:46px; background:rgba(0,0,0,.28); }
+      .tl-lane-text{ height:26px; }
+      .tl-lane-audio{ height:26px; }
       .tl-clip{ position:absolute; top:0; bottom:0; border-radius:8px; background:#0b3d20; border:1px solid rgba(255,255,255,.28); cursor:pointer; box-sizing:border-box; }
       .tl-clip .strip{ position:absolute; inset:0; border-radius:7px; background-size:auto 100%; background-repeat:repeat-x; background-position:left center; opacity:.92; pointer-events:none; }
       .tl-clip .tl-clip-label{ position:absolute; left:7px; bottom:4px; right:7px; color:#fff; font-size:.66rem; font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
@@ -1120,16 +1120,13 @@
       #view-video .wrap{ max-width:1440px; }
       #ved-work{
         display:grid; gap:14px 16px; align-items:stretch;
-        /* A PRÉVIA NUNCA SOME: a linha do monitor tem altura mínima
-           garantida (minmax(320px,1fr)) e a área de trabalho usa
-           min-height em vez de height fixo. Antes, com height fixo, a
-           soma de transporte + timeline + botões esmagava a linha 1fr
-           do vídeo até virar uma faixa fina — o usuário via tudo,
-           menos o vídeo. Se a tela for baixa, a página rola um pouco,
-           mas o monitor jamais é comprimido. As barras laterais seguem
-           com rolagem própria dentro das suas células. */
-        min-height:calc(100dvh - 118px);
-        grid-template-rows:minmax(320px,1fr) auto auto auto auto auto auto auto minmax(0,auto);
+        /* A linha do monitor é minmax(0,1fr): ela absorve o espaço
+           que sobra dentro da tela cheia do modo editor (ver o bloco
+           MODO EDITOR no fim desta folha) — prévia e timeline sempre
+           visíveis juntas, sem zoom e sem rolar a página. As barras
+           laterais seguem com rolagem própria dentro das células. */
+        height:100%;
+        grid-template-rows:minmax(0,1fr) auto auto auto auto auto auto auto minmax(0,auto);
         grid-template-columns:82px minmax(0,1fr) 356px;
         grid-template-areas:
           "tools stage config"
@@ -1168,7 +1165,7 @@
       #ved-work #ved-results{ grid-area:results; margin-top:0; overflow-y:auto; min-height:0; }
       /* vídeo centralizado ocupando a célula, sem empurrar a timeline —
          e com altura mínima real: o monitor nunca vira uma faixa fina */
-      #ved-work .ved-stage{ height:100%; min-height:320px; max-height:none; }
+      #ved-work .ved-stage{ height:100%; min-height:0; max-height:none; }
       #ved-work .ved-stage video{ max-height:100%; margin:0 auto; }
       /* ---------- TRAVE arrastável ---------- */
       .tl-playhead{
@@ -1304,11 +1301,76 @@
         #ved-work #ved-progress-wrap{ order:10; }
         #ved-work #ved-results{ order:11; overflow:visible; min-height:0; }
       }
-      /* ---------- tela baixa em qualquer largura (celular deitado,
-         janela pequena): nunca comprimir o monitor — a página rola ---------- */
-      @media (max-height:780px) and (min-width:981px){
-        #ved-work{ grid-template-rows:minmax(280px,1fr) auto auto auto auto auto auto auto minmax(0,auto); }
-        #ved-work .ved-stage{ min-height:280px; }
+      /* ============================================================
+         MODO EDITOR (vídeo carregado) — APP DE TELA CHEIA, SEM ZOOM:
+         assim que um vídeo entra, o Descola Vídeo vira um software
+         que ocupa EXATAMENTE a altura da janela (100dvh) e a página
+         NÃO rola. Prévia, transporte e timeline estão sempre visíveis
+         juntos em zoom 100% — quem encolhe é só o monitor (a linha
+         1fr do grid), e os painéis laterais rolam por dentro.
+         Antes a soma de título + área de envio + monitor com altura
+         mínima forçada + timeline estourava a tela e só cabia com
+         zoom de 50%. Agora: título e área de envio somem neste modo
+         (trocar de vídeo é pelo botão ⇄ da barra do arquivo), a barra
+         do arquivo vira uma faixa fina e o editor recebe o resto.
+         ============================================================ */
+      body:has(#view-video.on #ved-work:not([hidden])){ overflow:hidden; }
+      #view-video.on:has(#ved-work:not([hidden])){
+        height:100vh; height:100dvh; display:flex; flex-direction:column;
+      }
+      #view-video.on:has(#ved-work:not([hidden])) .wrap{
+        flex:1; min-height:0; width:100%; display:flex; flex-direction:column;
+      }
+      #view-video.on:has(#ved-work:not([hidden])) .hero{ display:none; }
+      #view-video.on:has(#ved-work:not([hidden])) section[aria-label="Editor de vídeo"]{
+        flex:1; min-height:0; display:flex; flex-direction:column;
+        padding-top:62px;
+      }
+      #view-video.on:has(#ved-work:not([hidden])) .section-label{ display:none; }
+      #view-video.on:has(#ved-work:not([hidden])) .ved-panel{
+        flex:1; min-height:0; display:flex; flex-direction:column;
+        margin-top:0; padding:12px 14px;
+      }
+      #view-video.on:has(#ved-work:not([hidden])) #ved-drop{ display:none !important; }
+      #view-video.on:has(#ved-work:not([hidden])) #ved-preview-empty{ display:none !important; }
+      #view-video.on:has(#ved-work:not([hidden])) #ved-file{
+        flex:none; margin:0 0 10px; padding:7px 10px;
+      }
+      #view-video.on:has(#ved-work:not([hidden])) #ved-file .thumb{ width:38px; height:38px; border-radius:10px; }
+      #view-video.on:has(#ved-work:not([hidden])) #ved-work{
+        flex:1; min-height:0; height:auto; margin-top:0;
+      }
+      #view-video.on:has(#ved-work:not([hidden])) .ved-stage{ min-height:0; }
+      #view-video.on:has(#ved-work:not([hidden])) .ved-transport .hint{ display:none; }
+      #view-video.on:has(#ved-work:not([hidden])) .tl-tl-hint{ display:none; }
+      #view-video.on:has(#ved-work:not([hidden])) .ved-export-hint{ display:none !important; }
+      #view-video.on:has(#ved-work:not([hidden])) .tl-tl-head{ padding:7px 9px; }
+      #view-video.on:has(#ved-work:not([hidden])) .tl-tl-btn{ min-width:34px; height:34px; min-height:34px; }
+      /* ---------- celular/tablet no modo editor: mesma tela cheia,
+         em coluna — prévia compacta no topo (sem sticky, porque a
+         página não rola), timeline fixa, ferramentas em faixa e as
+         configurações rolam no espaço que sobra ---------- */
+      @media (max-width:980px){
+        #view-video.on:has(#ved-work:not([hidden])) section[aria-label="Editor de vídeo"]{ padding-top:58px; }
+        #view-video.on:has(#ved-work:not([hidden])) #ved-work{
+          display:flex; flex-direction:column; height:auto;
+        }
+        #view-video.on:has(#ved-work:not([hidden])) .ved-stage{
+          position:relative; top:auto; z-index:auto; flex:none; width:100%;
+          height:clamp(168px, 30dvh, 300px); min-height:0; max-height:32dvh;
+        }
+        #view-video.on:has(#ved-work:not([hidden])) .ved-transport{ flex:none; width:100%; }
+        #view-video.on:has(#ved-work:not([hidden])) #tl-tl-wrap{ flex:none; width:100%; }
+        #view-video.on:has(#ved-work:not([hidden])) #tl-mainbar{
+          flex:none; width:100%; flex-direction:row; align-items:center;
+          overflow-x:auto; overflow-y:hidden; height:auto; max-height:none; padding:8px;
+        }
+        #view-video.on:has(#ved-work:not([hidden])) #tl-ctx{ flex:none; width:100%; }
+        #view-video.on:has(#ved-work:not([hidden])) .ved-groups{
+          flex:1 1 auto; width:100%; min-height:0; height:auto; max-height:none;
+          overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+        }
+        #view-video.on:has(#ved-work:not([hidden])) #ved-results{ overflow-y:auto; }
       }
     </style>
     <script>
