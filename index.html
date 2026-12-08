@@ -1108,6 +1108,93 @@
         .ved-time{ min-width:84px; font-size:.84rem; }
         .ved-groups{ grid-template-columns:1fr; }
       }
+
+      /* ============================================================
+         LAYOUT DE SOFTWARE — sem subir/descer a página para editar:
+         ferramentas à ESQUERDA · vídeo CENTRALIZADO · configurações
+         à DIREITA (rolagem própria) · timeline EMBAIXO, largura total,
+         com a TRAVE (playhead) arrastável para buscar o tempo exato.
+         ============================================================ */
+      #view-video .wrap{ max-width:1440px; }
+      #ved-work{
+        display:grid; gap:14px 16px; align-items:start;
+        grid-template-columns:82px minmax(0,1fr) 356px;
+        grid-template-areas:
+          "tools stage config"
+          "tools transport config"
+          "tools ctx config"
+          "timeline timeline timeline"
+          "error error error"
+          "actions actions actions"
+          "exphint exphint exphint"
+          "progress progress progress"
+          "results results results";
+      }
+      #ved-work .ved-stage{ grid-area:stage; margin:0; }
+      #ved-work .ved-transport{ grid-area:transport; margin-top:0; align-items:center; }
+      #ved-work #cap-tl-wrap{ grid-area:timeline; margin-top:2px; }
+      #ved-work #cap-ctx{ grid-area:ctx; padding:2px 2px 0; align-items:center; }
+      #ved-work #cap-mainbar{
+        grid-area:tools; flex-direction:column; align-items:stretch; gap:6px;
+        overflow:visible; padding:10px 8px; margin:0;
+        background:var(--glass); border:1px solid var(--stroke); border-radius:20px;
+        backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        position:sticky; top:76px;
+      }
+      #ved-work #cap-mainbar .cap-tool{ min-width:0; width:100%; padding:11px 4px 9px; }
+      #ved-work .ved-groups{
+        grid-area:config; margin-top:0; min-width:0; width:100%;
+        max-height:min(600px, calc(100dvh - 210px)); overflow-y:auto; overflow-x:hidden;
+        overscroll-behavior:contain; scrollbar-width:thin; padding:2px 4px 6px 2px;
+        align-self:start; position:sticky; top:76px;
+      }
+      #ved-work #ved-error{ grid-area:error; margin-top:0; }
+      #ved-work .actions{ grid-area:actions; margin-top:0; }
+      #ved-work .ved-export-hint{ grid-area:exphint; margin:0 !important; }
+      #ved-work #ved-progress-wrap{ grid-area:progress; margin-top:0; }
+      #ved-work #ved-results{ grid-area:results; margin-top:0; }
+      /* vídeo centralizado e maior, sem empurrar a timeline para longe */
+      #ved-work .ved-stage{ max-height:56vh; }
+      #ved-work .ved-stage video{ max-height:50vh; margin:0 auto; }
+      /* ---------- TRAVE arrastável ---------- */
+      .cap-playhead{
+        left:50%; width:24px; margin-left:-12px; background:transparent; box-shadow:none;
+        pointer-events:auto; cursor:ew-resize; touch-action:none; z-index:12;
+      }
+      .cap-playhead::after{
+        content:""; position:absolute; left:50%; top:0; bottom:0; width:3px; margin-left:-1.5px;
+        background:#fff; border-radius:2px;
+        box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 0 14px rgba(34,197,94,.85);
+      }
+      .cap-playhead::before{
+        content:""; position:absolute; top:0; left:50%; transform:translateX(-50%);
+        border:7px solid transparent; border-top:10px solid #fff; border-bottom:0;
+        filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)); z-index:1;
+      }
+      .cap-playhead:hover::after, .cap-playhead.dragging::after{ background:var(--cyan); }
+      .cap-ruler{ cursor:ew-resize; touch-action:none; }
+      .cap-ruler .cap-tick{ pointer-events:none; }
+      /* com um vídeo carregado, a área de envio encolhe para o editor caber na tela */
+      .ved-panel:has(#ved-work:not([hidden])) #ved-drop{ padding:14px 16px; }
+      .ved-panel:has(#ved-work:not([hidden])) #ved-drop .dz-ic{ width:40px; height:40px; margin-bottom:6px; }
+      .ved-panel:has(#ved-work:not([hidden])) #ved-drop .dz-ic svg{ width:20px; height:20px; }
+      /* ---------- celular/tablet estreito: empilha, mas na ordem de uso
+         ferramentas → vídeo → timeline → configurações (com rolagem própria) ---------- */
+      @media (max-width:980px){
+        #ved-work{
+          grid-template-columns:minmax(0,1fr);
+          grid-template-areas:
+            "tools" "stage" "transport" "ctx" "timeline" "config" "error" "actions" "exphint" "progress" "results";
+        }
+        #ved-work #cap-mainbar{
+          flex-direction:row; align-items:center; overflow-x:auto; overflow-y:hidden;
+          position:static; padding:8px;
+        }
+        #ved-work #cap-mainbar .cap-tool{ min-width:66px; width:auto; }
+        #ved-work .ved-groups{ position:static; max-height:52dvh; }
+        #ved-work .ved-stage{ max-height:48vh; }
+        #ved-work .ved-stage video{ max-height:42vh; }
+      }
     </style>
     <script>
       // Tema inicial segue o sistema antes da primeira pintura (sem flash)
@@ -1236,7 +1323,7 @@
 
         <section aria-label="Editor de vídeo">
           <h2 class="section-label">Editor de vídeo</h2>
-          <p class="section-sub">Importe vídeos e fotos e edite como num software: o cursor branco fica fixo no centro e você arrasta a linha do tempo por baixo dele, apara os clipes pelas alças brancas nas pontas, divide no ponto exato, dá zoom com dois dedos e desfaz com Ctrl+Z. Textos, legendas, figurinhas, música e narração entram pelas ferramentas abaixo da timeline — a prévia mostra tudo em tempo real, antes de exportar.</p>
+          <p class="section-sub">Importe vídeos e fotos e edite como num software, sem rolar a página: as ferramentas ficam na coluna da esquerda, o vídeo no centro, as configurações da ferramenta escolhida na coluna da direita e a linha do tempo embaixo, ocupando a largura toda. Arraste a trave branca da timeline para ir ao tempo exato, apare os clipes pelas alças brancas nas pontas, divida no ponto certo, dê zoom com dois dedos e desfaça com Ctrl+Z — a prévia mostra tudo em tempo real, antes de exportar.</p>
           <div class="panel ved-panel">
             <div class="dropzone" id="ved-drop" role="button" tabindex="0" aria-label="Adicionar vídeo para editar">
               <div class="dz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m10.5 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg></div>
@@ -1267,7 +1354,7 @@
                 </button>
                 <input type="range" id="ved-seek" min="0" max="0" step="0.05" value="0" aria-label="Posição no vídeo" />
                 <span class="ved-time" id="ved-time">0:00 / 0:00</span>
-                <span class="hint" style="margin:0">Arraste a linha do tempo para navegar — o cursor branco fica no centro, como no CapCut.</span>
+                <span class="hint" style="margin:0">Arraste a <b>trave branca</b> na linha do tempo abaixo para ir direto ao tempo que você quer.</span>
               </div>
 
               <div class="cap-tl-wrap" id="cap-tl-wrap">
@@ -1290,9 +1377,9 @@
                       <div class="cap-lane cap-lane-audio" id="ved-track-audio" aria-label="Trilha de áudio"></div>
                     </div>
                   </div>
-                  <div class="cap-playhead" aria-hidden="true"></div>
+                  <div class="cap-playhead" id="cap-playhead" role="slider" aria-label="Trave da linha do tempo — arraste para ir a um tempo do vídeo" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" title="Arraste para ir ao tempo que você quer" tabindex="0"></div>
                 </div>
-                <div class="cap-tl-hint">Toque num clipe para selecionar: as <b>alças brancas</b> nas pontas aparam o começo e o fim arrastando. Arraste textos e figurinhas pela trilha para mudar o momento deles. Dois dedos (ou +/−) dão zoom. Teclas: espaço = tocar/pausar · ←/→ = andar 1s · S = dividir · Del = excluir · Ctrl+Z = desfazer.</div>
+                <div class="cap-tl-hint"><b>Arraste a trave branca</b> (ou arraste sobre a régua de tempos) para ir ao tempo exato — a prévia acompanha na hora. Toque num clipe para selecionar: as <b>alças brancas</b> nas pontas aparam o começo e o fim arrastando. Arraste textos e figurinhas pela trilha para mudar o momento deles. Dois dedos (ou +/−) dão zoom. Teclas: espaço = tocar/pausar · ←/→ = andar 1s · S = dividir · Del = excluir · Ctrl+Z = desfazer.</div>
               </div>
 
               <div class="cap-ctx" id="cap-ctx" aria-label="Ferramentas do item selecionado"></div>
@@ -1567,7 +1654,7 @@
                 </button>
                 <button type="button" class="btn-ghost" id="ved-reset">Limpar edições</button>
               </div>
-              <p class="hint" style="margin-top:10px">A exportação acontece em tempo real no seu navegador (leva cerca da duração do trecho escolhido) e sai em WebM ou MP4, conforme o navegador — sem marca d'água.</p>
+              <p class="hint ved-export-hint" style="margin-top:10px">A exportação acontece em tempo real no seu navegador (leva cerca da duração do trecho escolhido) e sai em WebM ou MP4, conforme o navegador — sem marca d'água.</p>
 
               <div class="progress-wrap" id="ved-progress-wrap">
                 <div class="progress-track"><div class="progress-bar" id="ved-progress-bar"></div></div>
@@ -5606,6 +5693,47 @@
         var cur = document.getElementById("cap-time-cur"), tot = document.getElementById("cap-time-total");
         if (cur) cur.textContent = fmtTime(globalTime());
         if (tot) tot.textContent = fmtTime(totalDur());
+        capPositionPlayhead();
+      }
+      /* ---------- TRAVE arrastável: posição visual da trave na viewport ----------
+         A trave vive sobre a área visível da timeline: sua posição é o ponto do
+         tempo atual dentro do conteúdo (pad + tempo × zoom) menos a rolagem. */
+      var capPlayDrag = null; // sessão de arraste da trave / da régua
+      function capPositionPlayhead() {
+        var ph = document.getElementById("cap-playhead"); if (!ph) return;
+        var sl = capScrollEl(); if (!sl || !capPx) { ph.style.left = "50%"; return; }
+        var x = capPad() + globalTime() * capPx - sl.scrollLeft;
+        ph.style.left = x + "px";
+        ph.setAttribute("aria-valuemax", String(Math.round(totalDur())));
+        ph.setAttribute("aria-valuenow", String(Math.round(globalTime())));
+        ph.setAttribute("aria-valuetext", fmtTime(globalTime()) + " de " + fmtTime(totalDur()));
+      }
+      function capTimeFromClientX(clientX) {
+        var sl = capScrollEl(); if (!sl || !capPx) return 0;
+        var rect = sl.getBoundingClientRect();
+        var contentX = sl.scrollLeft + (clientX - rect.left);
+        return capClamp((contentX - capPad()) / capPx, 0, totalDur());
+      }
+      function capStartPlayDrag(e) {
+        if (!ved.clips.length || !totalDur()) return false;
+        var wasPlaying = !video.paused;
+        if (wasPlaying) { try { video.pause(); } catch (err) {} }
+        capPlayDrag = { wasPlaying: wasPlaying };
+        capDrag = { mode: "playhead" }; // bloqueia o scrub-por-rolagem durante o arraste
+        var ph = document.getElementById("cap-playhead"); if (ph) ph.classList.add("dragging");
+        capSeekGlobal(capTimeFromClientX(e.clientX));
+        capPositionPlayhead();
+        if (e.cancelable) e.preventDefault();
+        return true;
+      }
+      function capEndPlayDrag() {
+        if (!capPlayDrag) return;
+        var resume = capPlayDrag.wasPlaying;
+        capPlayDrag = null;
+        if (capDrag && capDrag.mode === "playhead") capDrag = null;
+        var ph = document.getElementById("cap-playhead"); if (ph) ph.classList.remove("dragging");
+        capPositionPlayhead();
+        if (resume) { try { video.play(); } catch (err) {} }
       }
       function capSeekGlobal(t) {
         var total = totalDur(); if (!total || !ved.clips.length) return;
@@ -5906,6 +6034,35 @@
             capProg = true; sl.scrollLeft = t * capPx; requestAnimationFrame(function () { capProg = false; });
           }
         }, { passive: false });
+      })();
+
+      /* ---------- arrastar a TRAVE (e a régua) para buscar o tempo ----------
+         Arrastar a trave move o tempo sem rolar a timeline: a trave segue o
+         dedo/mouse dentro da área visível e a prévia acompanha em tempo real. */
+      (function capInitPlayheadDrag() {
+        var ph = document.getElementById("cap-playhead");
+        var ruler = document.getElementById("cap-ruler");
+        var sl = capScrollEl();
+        if (ph) {
+          ph.addEventListener("pointerdown", function (e) {
+            if (capStartPlayDrag(e)) { try { ph.setPointerCapture(e.pointerId); } catch (err) {} }
+          });
+          ph.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowLeft") { e.preventDefault(); capSeekGlobal(globalTime() - (e.shiftKey ? 5 : 1)); capPositionPlayhead(); }
+            else if (e.key === "ArrowRight") { e.preventDefault(); capSeekGlobal(globalTime() + (e.shiftKey ? 5 : 1)); capPositionPlayhead(); }
+          });
+        }
+        if (ruler) {
+          ruler.addEventListener("pointerdown", function (e) { capStartPlayDrag(e); });
+        }
+        if (sl) sl.addEventListener("scroll", function () { if (!capPlayDrag) capPositionPlayhead(); }, { passive: true });
+        document.addEventListener("pointermove", function (e) {
+          if (!capPlayDrag) return;
+          capSeekGlobal(capTimeFromClientX(e.clientX));
+          capPositionPlayhead();
+        });
+        document.addEventListener("pointerup", capEndPlayDrag);
+        document.addEventListener("pointercancel", capEndPlayDrag);
       })();
 
       /* ---------- arrastar: selecionar, aparar pelas alças, mover camadas ---------- */
