@@ -1120,12 +1120,16 @@
       #view-video .wrap{ max-width:1440px; }
       #ved-work{
         display:grid; gap:14px 16px; align-items:stretch;
-        /* área de trabalho FIXA na altura da tela: as barras laterais NÃO
-           acompanham a rolagem da página — ficam presas dentro do editor,
-           cada uma com a sua própria rolagem interna, sem cobrir a
-           timeline nem os botões de exportar. */
-        height:calc(100dvh - 118px); min-height:560px;
-        grid-template-rows:minmax(0,1fr) auto auto auto auto auto auto auto minmax(0,auto);
+        /* A PRÉVIA NUNCA SOME: a linha do monitor tem altura mínima
+           garantida (minmax(320px,1fr)) e a área de trabalho usa
+           min-height em vez de height fixo. Antes, com height fixo, a
+           soma de transporte + timeline + botões esmagava a linha 1fr
+           do vídeo até virar uma faixa fina — o usuário via tudo,
+           menos o vídeo. Se a tela for baixa, a página rola um pouco,
+           mas o monitor jamais é comprimido. As barras laterais seguem
+           com rolagem própria dentro das suas células. */
+        min-height:calc(100dvh - 118px);
+        grid-template-rows:minmax(320px,1fr) auto auto auto auto auto auto auto minmax(0,auto);
         grid-template-columns:82px minmax(0,1fr) 356px;
         grid-template-areas:
           "tools stage config"
@@ -1162,8 +1166,9 @@
       #ved-work .ved-export-hint{ grid-area:exphint; margin:0 !important; }
       #ved-work #ved-progress-wrap{ grid-area:progress; margin-top:0; }
       #ved-work #ved-results{ grid-area:results; margin-top:0; overflow-y:auto; min-height:0; }
-      /* vídeo centralizado ocupando a célula, sem empurrar a timeline */
-      #ved-work .ved-stage{ height:100%; min-height:0; max-height:none; }
+      /* vídeo centralizado ocupando a célula, sem empurrar a timeline —
+         e com altura mínima real: o monitor nunca vira uma faixa fina */
+      #ved-work .ved-stage{ height:100%; min-height:320px; max-height:none; }
       #ved-work .ved-stage video{ max-height:100%; margin:0 auto; }
       /* ---------- TRAVE arrastável ---------- */
       .tl-playhead{
@@ -1260,23 +1265,50 @@
       .ved-panel:has(#ved-work:not([hidden])) #ved-drop{ padding:14px 16px; }
       .ved-panel:has(#ved-work:not([hidden])) #ved-drop .dz-ic{ width:40px; height:40px; margin-bottom:6px; }
       .ved-panel:has(#ved-work:not([hidden])) #ved-drop .dz-ic svg{ width:20px; height:20px; }
-      /* ---------- celular/tablet estreito: empilha, mas na ordem de uso
-         ferramentas → vídeo → timeline → configurações (com rolagem própria) ---------- */
+      /* ---------- celular/tablet: FOCO MOBILE — a prévia manda ----------
+         Ordem de uso no celular: 1) PRÉVIA grande, 2) transporte,
+         3) timeline, 4) barra de ferramentas, 5) ações do item,
+         6) configurações. O layout vira flex em coluna (não grid) porque
+         é isso que permite à prévia ficar GRUDADA (sticky) no topo
+         enquanto a página rola pelas configurações: dá pra mexer em
+         cor, texto e corte vendo o resultado na hora, sem subir e
+         descer a página. ---------- */
       @media (max-width:980px){
         #ved-work{
-          height:auto; min-height:0; grid-template-rows:none;
-          grid-template-columns:minmax(0,1fr);
-          grid-template-areas:
-            "tools" "stage" "transport" "ctx" "timeline" "config" "error" "actions" "exphint" "progress" "results";
+          display:flex; flex-direction:column; height:auto; min-height:0;
         }
+        #ved-work .ved-stage{
+          order:1; flex:none; width:100%; align-self:stretch;
+          position:sticky; top:calc(max(env(safe-area-inset-top, 0px), 0px) + 60px); z-index:35;
+          height:clamp(240px, 44dvh, 440px); min-height:240px; max-height:48dvh;
+        }
+        #ved-work .ved-stage video{ width:100%; height:100%; max-height:none; object-fit:contain; }
+        #ved-work .ved-stage > img{ max-height:100% !important; }
+        #ved-work .ved-transport{ order:2; flex:none; width:100%; }
+        #ved-work .ved-transport .hint{ display:none; }
+        #ved-work #tl-tl-wrap{ order:3; flex:none; width:100%; }
         #ved-work #tl-mainbar{
+          order:4; flex:none; width:100%;
           flex-direction:row; align-items:center; overflow-x:auto; overflow-y:hidden;
           height:auto; max-height:none; padding:8px;
         }
         #ved-work #tl-mainbar .tl-tool{ min-width:66px; width:auto; }
-        #ved-work .ved-groups{ height:auto; max-height:52dvh; }
-        #ved-work .ved-stage{ height:auto; max-height:48vh; }
-        #ved-work .ved-stage video{ max-height:42vh; }
+        #ved-work #tl-ctx{ order:5; flex:none; width:100%; }
+        #ved-work .ved-groups{
+          order:6; flex:none; width:100%;
+          height:auto; max-height:none; min-height:0; overflow:visible;
+        }
+        #ved-work #ved-error{ order:7; }
+        #ved-work .actions{ order:8; }
+        #ved-work .ved-export-hint{ order:9; }
+        #ved-work #ved-progress-wrap{ order:10; }
+        #ved-work #ved-results{ order:11; overflow:visible; min-height:0; }
+      }
+      /* ---------- tela baixa em qualquer largura (celular deitado,
+         janela pequena): nunca comprimir o monitor — a página rola ---------- */
+      @media (max-height:780px) and (min-width:981px){
+        #ved-work{ grid-template-rows:minmax(280px,1fr) auto auto auto auto auto auto auto minmax(0,auto); }
+        #ved-work .ved-stage{ min-height:280px; }
       }
     </style>
     <script>
