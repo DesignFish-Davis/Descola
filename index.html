@@ -848,6 +848,173 @@
       /* prévia de vídeo no editor */
       .stage-box video{ max-width:100%; max-height:56vh; display:block; border-radius:12px; background:#000; }
       .stage-box .vid-preview{ width:100%; }
+
+      /* ============================================================
+         MENU HAMBÚRGUER + GAVETA — Descola ⇄ Descola Vídeo
+         ============================================================ */
+      .menu-btn{
+        position:fixed; left:14px; top:max(env(safe-area-inset-top, 0px), 12px); z-index:130;
+        width:46px; height:46px; min-height:46px; border-radius:16px; cursor:pointer;
+        display:grid; place-items:center; color:var(--ink);
+        background:var(--glass-strong); border:1px solid var(--stroke);
+        backdrop-filter:blur(22px) saturate(1.6); -webkit-backdrop-filter:blur(22px) saturate(1.6);
+        box-shadow:var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.45);
+        transition:transform .35s var(--spring), box-shadow .3s ease, background .4s ease;
+        animation:islandDrop .9s cubic-bezier(.32,1.35,.36,1) .25s both;
+      }
+      .menu-btn:hover{ transform:scale(1.06); }
+      .menu-btn:active{ transform:scale(.93); }
+      .menu-btn:focus-visible{ outline:3px solid rgba(0,113,227,.55); outline-offset:3px; }
+      .menu-btn svg{ width:23px; height:23px; }
+      .menu-btn .l1, .menu-btn .l2, .menu-btn .l3{ transition:transform .45s var(--spring), opacity .3s ease; transform-origin:center; }
+      .menu-btn[aria-expanded="true"] .l1{ transform:translateY(5.2px) rotate(45deg); }
+      .menu-btn[aria-expanded="true"] .l2{ opacity:0; transform:scaleX(.3); }
+      .menu-btn[aria-expanded="true"] .l3{ transform:translateY(-5.2px) rotate(-45deg); }
+      .drawer-backdrop{
+        position:fixed; inset:0; z-index:135; border:0; padding:0; cursor:pointer;
+        background:rgba(2,10,20,.38); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+        animation:fadeIn .35s ease both;
+      }
+      .drawer-backdrop[hidden]{ display:none !important; }
+      @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+      .drawer{
+        position:fixed; left:0; top:0; bottom:0; z-index:140;
+        width:min(324px, 88vw); padding:calc(max(env(safe-area-inset-top, 0px), 14px) + 6px) 18px calc(max(env(safe-area-inset-bottom, 0px), 14px) + 6px);
+        background:var(--glass-strong); border-right:1px solid var(--stroke);
+        backdrop-filter:blur(28px) saturate(1.7); -webkit-backdrop-filter:blur(28px) saturate(1.7);
+        box-shadow:30px 0 60px -30px rgba(0,20,50,.45);
+        transform:translateX(-106%); transition:transform .55s cubic-bezier(.32,1.2,.3,1), visibility 0s .6s;
+        display:flex; flex-direction:column; gap:12px; overflow-y:auto; visibility:hidden;
+      }
+      .drawer.open{ transform:none; visibility:visible; transition:transform .55s cubic-bezier(.32,1.2,.3,1), visibility 0s 0s; }
+      .drawer-head{ display:flex; align-items:flex-start; gap:12px; padding:6px 2px 10px; }
+      .drawer-head .dh-txt{ flex:1; min-width:0; }
+      .drawer-head b{ display:block; font-size:1.28rem; font-weight:800; letter-spacing:-.02em; }
+      .drawer-head span{ color:var(--ink-2); font-size:.9rem; }
+      .drawer-item{
+        display:flex; align-items:center; gap:13px; width:100%; text-align:left; cursor:pointer; font:inherit; color:var(--ink);
+        padding:15px 14px; border-radius:22px; border:1px solid var(--stroke);
+        background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        transition:all .35s var(--spring);
+      }
+      .drawer-item:hover{ transform:translateX(3px); border-color:var(--stroke-strong); }
+      .drawer-item:active{ transform:scale(.98); }
+      .drawer-item .drawer-ic{
+        flex:none; width:48px; height:48px; border-radius:15px; display:grid; place-items:center; color:#fff;
+        background:linear-gradient(145deg,#4dabff,#0071e3);
+        box-shadow:0 10px 20px -8px rgba(0,113,227,.55), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      html[data-section="video"] .drawer-item[data-site="video"] .drawer-ic,
+      .drawer-item[data-site="video"] .drawer-ic{ background:linear-gradient(145deg,#4ade80,#16a34a); box-shadow:0 10px 20px -8px rgba(22,163,74,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+      .drawer-item .drawer-ic svg{ width:24px; height:24px; }
+      .drawer-item .drawer-txt{ flex:1; min-width:0; }
+      .drawer-item .drawer-txt b{ display:block; font-size:1.05rem; letter-spacing:-.015em; }
+      .drawer-item .drawer-txt small{ color:var(--ink-2); font-size:.85rem; }
+      .drawer-item .drawer-go{ flex:none; color:var(--ink-3); display:grid; place-items:center; transition:all .3s var(--spring); }
+      .drawer-item .drawer-go svg{ width:17px; height:17px; }
+      .drawer-item:hover .drawer-go{ transform:translateX(2px); color:var(--blue); }
+      .drawer-item.on{ background:var(--blue-soft); border-color:rgba(0,113,227,.35); }
+      html[data-section="video"] .drawer-item.on{ border-color:rgba(22,163,74,.4); }
+      .drawer-item .drawer-dot{ flex:none; width:9px; height:9px; border-radius:50%; background:var(--blue); box-shadow:0 0 10px var(--blue); opacity:0; transform:scale(.4); transition:all .35s var(--spring); }
+      .drawer-item.on .drawer-dot{ opacity:1; transform:scale(1); }
+      .drawer-item.on .drawer-go{ display:none; }
+      @media (prefers-reduced-motion: reduce){
+        .menu-btn{ animation:none !important; }
+        .drawer{ transition-duration:.01ms !important; }
+      }
+
+      /* ============================================================
+         DESCOLA VÍDEO — editor de vídeo
+         ============================================================ */
+      .ved-panel{ padding:24px; }
+      .ved-file{
+        display:flex; align-items:center; gap:12px; margin-top:16px; padding:12px 14px; border-radius:18px;
+        background:var(--glass); border:1px solid var(--stroke); animation:cardIn .5s var(--spring) both;
+      }
+      .ved-file[hidden], #ved-work[hidden]{ display:none !important; }
+      .ved-file .thumb{
+        flex:none; width:46px; height:46px; border-radius:12px; display:grid; place-items:center;
+        background:var(--blue-soft); color:var(--blue); font-weight:800; font-size:.66rem; letter-spacing:.02em;
+      }
+      .ved-file .meta{ flex:1; min-width:0; }
+      .ved-file .meta b{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.95rem; }
+      .ved-file .meta small{ color:var(--ink-2); font-size:.82rem; }
+      #ved-work{ margin-top:18px; animation:rise .5s var(--spring) both; }
+      .ved-stage{
+        position:relative; border-radius:20px; overflow:hidden; background:#000;
+        border:1px solid var(--stroke); display:grid; place-items:center; min-height:180px; max-height:64vh;
+        box-shadow:0 16px 40px -18px rgba(0,0,0,.5);
+      }
+      .ved-stage video{ max-width:100%; max-height:54vh; display:block; background:#000; transition:filter .25s ease, transform .5s var(--spring); }
+      .ved-stage video.fill{ width:100%; height:100%; object-fit:contain; }
+      .ved-overlay{
+        position:absolute; inset:0; display:flex; justify-content:center; pointer-events:none;
+        padding:4.5% 5%; text-align:center;
+      }
+      .ved-overlay span{
+        font-weight:800; line-height:1.2; letter-spacing:-.01em; max-width:100%;
+        text-shadow:0 2px 14px rgba(0,0,0,.65), 0 0 3px rgba(0,0,0,.6);
+        white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .ved-overlay.pos-top{ align-items:flex-start; }
+      .ved-overlay.pos-center{ align-items:center; }
+      .ved-overlay.pos-bottom{ align-items:flex-end; }
+      .ved-transport{ display:flex; align-items:center; gap:12px; margin-top:14px; }
+      .ved-play{
+        flex:none; width:48px; height:48px; min-height:48px; border-radius:50%; border:0; cursor:pointer;
+        display:grid; place-items:center; color:#fff;
+        background:linear-gradient(180deg,#22c55e,#15803d);
+        box-shadow:0 12px 24px -10px rgba(22,163,74,.65), inset 0 1px 0 rgba(255,255,255,.35);
+        transition:all .3s var(--spring);
+      }
+      html:not([data-section="video"]) .ved-play{ background:linear-gradient(180deg,#2f9bff,#0071e3); }
+      .ved-play:hover{ transform:translateY(-1px) scale(1.04); }
+      .ved-play:active{ transform:scale(.94); }
+      .ved-play svg{ width:21px; height:21px; }
+      .ved-transport input[type="range"]{ flex:1; min-width:0; }
+      .ved-time{ flex:none; font-variant-numeric:tabular-nums; font-weight:700; font-size:.9rem; color:var(--ink-2); min-width:96px; text-align:right; }
+      .ved-timeline{ margin-top:12px; }
+      .ved-tl-track{
+        position:relative; height:16px; border-radius:99px; overflow:hidden;
+        background:repeating-linear-gradient(90deg, rgba(120,150,130,.30) 0 2px, rgba(120,150,130,.16) 2px 26px), rgba(120,140,170,.18);
+        border:1px solid var(--stroke);
+      }
+      .ved-tl-sel{ position:absolute; top:0; bottom:0; background:linear-gradient(90deg, rgba(34,197,94,.45), rgba(34,197,94,.65)); border-left:2px solid var(--blue); border-right:2px solid var(--blue); }
+      .ved-tl-head{ position:absolute; top:-2px; bottom:-2px; width:3px; border-radius:2px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 0 8px rgba(0,0,0,.3); transform:translateX(-50%); }
+      .ved-tl-labels{ display:flex; justify-content:space-between; font-size:.8rem; color:var(--ink-3); margin-top:6px; font-variant-numeric:tabular-nums; }
+      .ved-groups{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin-top:20px; }
+      .ved-group{
+        border:1px solid var(--stroke); border-radius:22px; padding:18px;
+        background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+        display:flex; flex-direction:column; gap:14px;
+      }
+      .ved-group h3{ margin:0; font-size:1rem; font-weight:800; letter-spacing:-.015em; display:flex; align-items:center; gap:9px; }
+      .ved-group h3 .ved-gic{ width:30px; height:30px; border-radius:10px; display:grid; place-items:center; color:#fff; background:linear-gradient(145deg,#4ade80,#16a34a); box-shadow:0 6px 14px -6px rgba(22,163,74,.6); }
+      .ved-group h3 .ved-gic svg{ width:16px; height:16px; }
+      .ved-group .field label{ margin-bottom:6px; }
+      .ved-mini-row{ display:flex; gap:8px; flex-wrap:wrap; }
+      .ved-mini{
+        font:inherit; font-weight:600; font-size:.88rem; cursor:pointer; padding:9px 15px; min-height:40px;
+        border-radius:999px; border:1px solid var(--stroke-strong); background:var(--glass-strong); color:var(--ink);
+        transition:all .3s var(--spring); display:inline-flex; align-items:center; gap:7px;
+      }
+      .ved-mini:hover{ transform:translateY(-1px); }
+      .ved-mini:active{ transform:scale(.95); }
+      .ved-mini.on{ background:var(--blue); color:#fff; border-color:transparent; box-shadow:0 8px 18px -6px rgba(22,163,74,.55); }
+      .ved-mini svg{ width:15px; height:15px; }
+      .ved-swatches{ display:flex; gap:9px; flex-wrap:wrap; }
+      .ved-swatch{
+        width:36px; height:36px; min-height:36px; border-radius:50%; cursor:pointer; padding:0;
+        border:2px solid rgba(127,140,150,.35); transition:all .3s var(--spring);
+      }
+      .ved-swatch:hover{ transform:scale(1.12); }
+      .ved-swatch.on{ border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft), 0 6px 14px -6px rgba(0,0,0,.4); transform:scale(1.1); }
+      .ved-result-video{ width:100%; border-radius:16px; background:#000; display:block; margin-bottom:12px; max-height:52vh; }
+      @media (max-width:640px){
+        .ved-panel{ padding:18px; }
+        .ved-time{ min-width:84px; font-size:.84rem; }
+        .ved-groups{ grid-template-columns:1fr; }
+      }
     </style>
     <script>
       // Tema inicial segue o sistema antes da primeira pintura (sem flash)
@@ -866,6 +1033,34 @@
         <span class="island-cam" aria-hidden="true"></span>
       </button>
     </div>
+    <!-- Menu (três risquinhos) — alterna entre Descola e Descola Vídeo -->
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="site-drawer" title="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>
+    </button>
+    <button type="button" class="drawer-backdrop" id="drawer-backdrop" aria-label="Fechar menu" hidden></button>
+    <nav class="drawer" id="site-drawer" aria-label="Navegação entre Descola e Descola Vídeo" aria-hidden="true">
+      <div class="drawer-head">
+        <div class="dh-txt">
+          <b>Descola</b>
+          <span>Para onde você quer ir?</span>
+        </div>
+        <button type="button" class="icon-btn" id="drawer-close" aria-label="Fechar menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <button type="button" class="drawer-item on" data-site="main">
+        <span class="drawer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><rect x="9.5" y="13" width="6" height="5" rx="1"/></svg></span>
+        <span class="drawer-txt"><b>Descola</b><small>Ferramentas de PDF e imagem</small></span>
+        <span class="drawer-dot" aria-hidden="true"></span>
+        <span class="drawer-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="drawer-item" data-site="video">
+        <span class="drawer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/><path d="m10.5 9.8 5 2.2-5 2.2z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="drawer-txt"><b>Descola Vídeo</b><small>Editor de vídeo completo</small></span>
+        <span class="drawer-dot" aria-hidden="true"></span>
+        <span class="drawer-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
+      </button>
+    </nav>
     <div class="ambient" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
     <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
     <div class="vignette" aria-hidden="true"></div>
@@ -895,7 +1090,6 @@
             <button class="tab on" data-cat="all" role="tab">Todas</button>
             <button class="tab" data-cat="pdf" role="tab">PDF</button>
             <button class="tab" data-cat="img" role="tab">Imagem</button>
-            <button class="tab" data-cat="vid" role="tab">Vídeos</button>
           </div>
         </div>
 
@@ -923,18 +1117,214 @@
           <div class="grid" id="grid-img"></div>
         </section>
 
-        <section id="sec-vid">
-          <h2 class="section-label">Ferramentas de vídeo</h2>
-          <p class="section-sub">Comprima, corte, converta e edite vídeos direto no navegador — sem enviar nada para servidores, sem marca d'água.</p>
-          <div class="grid" id="grid-vid"></div>
-        </section>
-
         <div class="empty-search" id="empty-search">
-          <p><strong>Nenhuma ferramenta encontrada.</strong><br />Tente “comprimir”, “juntar”, “converter”, “vetorizar”, “melhorar”, “cortar vídeo” ou “gif”.</p>
+          <p><strong>Nenhuma ferramenta encontrada.</strong><br />Tente “comprimir”, “juntar”, “converter”, “vetorizar”, “melhorar” ou “fundo”.</p>
         </div>
       </div>
       <footer>
         <p><b>Ferramentas PDF e Imagem</b> — grátis, sem cadastro e sem marca d'água.<br />
+        Todo o processamento acontece no seu navegador: nenhum arquivo é enviado para servidores.</p>
+      </footer>
+    </main>
+
+    <!-- ============ DESCOLA VÍDEO — site de vídeo + editor ============ -->
+    <main id="view-video" class="view">
+      <div class="wrap">
+        <section class="hero">
+          <h1>Descola <span class="grad">Vídeo</span>: seu editor, direto no navegador.</h1>
+          <p>Corte trechos, escreva por cima do vídeo, ajuste cor e velocidade, enquadre para qualquer rede social e exporte — sem enviar nada para servidores.</p>
+          <div class="chips">
+            <span class="chip" style="--d:0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis, sem limites</span>
+            <span class="chip" style="--d:1"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Sem cadastro</span>
+            <span class="chip" style="--d:2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Sem marca d'água</span>
+            <span class="chip" style="--d:3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Arquivos ficam no seu aparelho</span>
+          </div>
+        </section>
+
+        <section aria-label="Editor de vídeo">
+          <h2 class="section-label">Editor de vídeo</h2>
+          <p class="section-sub">Importe um vídeo e monte a sua edição — a prévia mostra tudo em tempo real, antes de exportar.</p>
+          <div class="panel ved-panel">
+            <div class="dropzone" id="ved-drop" role="button" tabindex="0" aria-label="Adicionar vídeo para editar">
+              <div class="dz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m10.5 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg></div>
+              <strong>Arraste um vídeo aqui</strong>
+              <span>ou toque para escolher do seu aparelho · MP4, WebM ou MOV</span>
+              <input type="file" id="ved-input" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.webm,.mov,.m4v" />
+            </div>
+
+            <div class="ved-file" id="ved-file" hidden>
+              <div class="thumb">VÍD</div>
+              <div class="meta"><b id="ved-file-name"></b><small id="ved-file-meta"></small></div>
+              <button type="button" class="icon-btn" id="ved-swap" title="Trocar de vídeo" aria-label="Trocar de vídeo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5"/><path d="M20 16H7m0 0 3.5 3.5M7 16l3.5-3.5"/></svg>
+              </button>
+            </div>
+
+            <div id="ved-work" hidden>
+              <div class="ved-stage" id="ved-stage">
+                <video id="ved-video" playsinline preload="auto"></video>
+                <div class="ved-overlay pos-bottom" id="ved-overlay" aria-hidden="true"><span id="ved-overlay-txt"></span></div>
+              </div>
+
+              <div class="ved-transport">
+                <button type="button" class="ved-play" id="ved-play" aria-label="Reproduzir ou pausar">
+                  <svg id="ved-play-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+                </button>
+                <input type="range" id="ved-seek" min="0" max="0" step="0.05" value="0" aria-label="Posição no vídeo" />
+                <span class="ved-time" id="ved-time">0:00 / 0:00</span>
+              </div>
+
+              <div class="ved-timeline" aria-hidden="true">
+                <div class="ved-tl-track">
+                  <div class="ved-tl-sel" id="ved-tl-sel" style="left:0%;width:100%"></div>
+                  <div class="ved-tl-head" id="ved-tl-head" style="left:0%"></div>
+                </div>
+                <div class="ved-tl-labels"><span id="ved-tl-start">Início 0:00</span><span id="ved-tl-end">Fim 0:00</span></div>
+              </div>
+
+              <div class="ved-groups">
+                <div class="ved-group">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg></span>Cortar</h3>
+                  <div class="field">
+                    <label for="ved-start">Começa em <span class="range-val" id="ved-start-val">0:00</span></label>
+                    <input type="range" id="ved-start" min="0" max="0" step="0.1" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="ved-end">Termina em <span class="range-val" id="ved-end-val">0:00</span></label>
+                    <input type="range" id="ved-end" min="0" max="0" step="0.1" value="0" />
+                  </div>
+                  <div class="ved-mini-row">
+                    <button type="button" class="ved-mini" id="ved-mark-start">Marcar início aqui</button>
+                    <button type="button" class="ved-mini" id="ved-mark-end">Marcar fim aqui</button>
+                  </div>
+                  <p class="hint">Só o trecho entre o início e o fim entra no vídeo exportado. Use os botões para marcar o ponto exato que está na prévia.</p>
+                </div>
+
+                <div class="ved-group">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9.5 20h5"/></svg></span>Texto no vídeo</h3>
+                  <div class="field">
+                    <label for="ved-text">Seu texto</label>
+                    <input type="text" id="ved-text" placeholder="Ex.: Feliz aniversário!" maxlength="60" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label>Posição</label>
+                    <div class="seg ved-seg" data-key="pos">
+                      <button type="button" data-v="top">Em cima</button>
+                      <button type="button" data-v="center">No meio</button>
+                      <button type="button" data-v="bottom" class="on">Embaixo</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ved-size">Tamanho <span class="range-val" id="ved-size-val">6%</span></label>
+                    <input type="range" id="ved-size" min="3" max="11" step="0.5" value="6" />
+                  </div>
+                  <div class="field">
+                    <label>Cor do texto</label>
+                    <div class="ved-swatches" id="ved-colors">
+                      <button type="button" class="ved-swatch on" data-color="#ffffff" style="background:#ffffff" aria-label="Branco"></button>
+                      <button type="button" class="ved-swatch" data-color="#111111" style="background:#111111" aria-label="Preto"></button>
+                      <button type="button" class="ved-swatch" data-color="#ffd60a" style="background:#ffd60a" aria-label="Amarelo"></button>
+                      <button type="button" class="ved-swatch" data-color="#22c55e" style="background:#22c55e" aria-label="Verde"></button>
+                      <button type="button" class="ved-swatch" data-color="#38bdf8" style="background:#38bdf8" aria-label="Azul"></button>
+                      <button type="button" class="ved-swatch" data-color="#ff5c5c" style="background:#ff5c5c" aria-label="Vermelho"></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ved-group">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h6M15 7h4M5 17h2M11 17h8"/><circle cx="13" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>Cor e velocidade</h3>
+                  <div class="field">
+                    <label for="ved-bright">Brilho <span class="range-val" id="ved-bright-val">100%</span></label>
+                    <input type="range" id="ved-bright" min="40" max="160" step="1" value="100" />
+                  </div>
+                  <div class="field">
+                    <label for="ved-contrast">Contraste <span class="range-val" id="ved-contrast-val">100%</span></label>
+                    <input type="range" id="ved-contrast" min="40" max="160" step="1" value="100" />
+                  </div>
+                  <div class="field">
+                    <label for="ved-sat">Saturação <span class="range-val" id="ved-sat-val">100%</span></label>
+                    <input type="range" id="ved-sat" min="0" max="200" step="1" value="100" />
+                  </div>
+                  <div class="field">
+                    <label>Velocidade</label>
+                    <div class="seg ved-seg" data-key="speed">
+                      <button type="button" data-v="0.5">0,5× lenta</button>
+                      <button type="button" data-v="1" class="on">1× normal</button>
+                      <button type="button" data-v="1.5">1,5×</button>
+                      <button type="button" data-v="2">2× rápida</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ved-group">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 5v14M10 9.5 15.5 12 10 14.5z" fill="currentColor" stroke="none" opacity=".9"/></svg></span>Orientação e formato</h3>
+                  <div class="field">
+                    <label>Girar e espelhar</label>
+                    <div class="ved-mini-row">
+                      <button type="button" class="ved-mini" id="ved-rot-l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 3v4h4"/></svg>90° esquerda</button>
+                      <button type="button" class="ved-mini" id="ved-rot-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>90° direita</button>
+                      <button type="button" class="ved-mini ved-toggle" id="ved-flip-h">Espelhar ↔</button>
+                      <button type="button" class="ved-mini ved-toggle" id="ved-flip-v">Espelhar ↕</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Proporção da tela</label>
+                    <div class="seg ved-seg" data-key="aspect">
+                      <button type="button" data-v="0" class="on">Original</button>
+                      <button type="button" data-v="16/9">16:9 YouTube</button>
+                      <button type="button" data-v="9/16">9:16 Reels/TikTok</button>
+                      <button type="button" data-v="1/1">1:1 Feed</button>
+                      <button type="button" data-v="4/5">4:5 Post</button>
+                    </div>
+                    <div class="hint">Formatos diferentes ganham faixas pretas para não cortar nada do vídeo.</div>
+                  </div>
+                  <div class="field">
+                    <label>Qualidade de saída</label>
+                    <div class="seg ved-seg" data-key="quality">
+                      <button type="button" data-v="0" class="on">Original</button>
+                      <button type="button" data-v="720">720p</button>
+                      <button type="button" data-v="480">480p</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Áudio</label>
+                    <div class="seg ved-seg" data-key="audio">
+                      <button type="button" data-v="on" class="on">Manter o som</button>
+                      <button type="button" data-v="off">Sem som</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="err-banner" id="ved-error"></div>
+
+              <div class="actions show">
+                <button type="button" class="btn-primary" id="ved-export">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/></svg>
+                  Exportar vídeo editado
+                </button>
+                <button type="button" class="btn-ghost" id="ved-reset">Limpar edições</button>
+              </div>
+              <p class="hint" style="margin-top:10px">A exportação acontece em tempo real no seu navegador (leva cerca da duração do trecho escolhido) e sai em WebM ou MP4, conforme o navegador — sem marca d'água.</p>
+
+              <div class="progress-wrap" id="ved-progress-wrap">
+                <div class="progress-track"><div class="progress-bar" id="ved-progress-bar"></div></div>
+                <div class="progress-txt" id="ved-progress-txt"></div>
+              </div>
+
+              <div class="results" id="ved-results"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-vid">
+          <h2 class="section-label">Ferramentas rápidas de vídeo</h2>
+          <p class="section-sub">Precisa de uma coisa só? Resolva direto: comprimir, virar GIF, extrair o áudio e mais.</p>
+          <div class="grid" id="grid-vid"></div>
+        </section>
+      </div>
+      <footer>
+        <p><b>Descola Vídeo</b> — editor e ferramentas de vídeo grátis, sem cadastro e sem marca d'água.<br />
         Todo o processamento acontece no seu navegador: nenhum arquivo é enviado para servidores.</p>
       </footer>
     </main>
@@ -945,7 +1335,7 @@
         <div class="ws-head">
           <button class="back-btn" id="btn-back">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
-            Ferramentas
+            <span id="btn-back-label">Ferramentas</span>
           </button>
           <div class="ws-title">
             <div class="ic" id="ws-icon"></div>
@@ -1126,13 +1516,14 @@
       files: [],        // {file, name, size, url (thumb), pages}
       results: [],      // {name, blob, url, note}
       editor: null,     // dados específicos do editor ativo
-      busy: false
+      busy: false,
+      returnTo: "main"  // de qual site a ferramenta foi aberta: "main" (Descola) ou "video" (Descola Vídeo)
     };
 
     /* ================= motor do workspace ================= */
     const els = {};
     function cacheEls() {
-      ["view-home","view-tool","dropzone","file-input","file-list","opts","actions","btn-run","btn-clear",
+      ["view-home","view-tool","view-video","btn-back-label","dropzone","file-input","file-list","opts","actions","btn-run","btn-clear",
        "progress-wrap","progress-bar","progress-txt","results","err-banner","editor-stage","stage-box",
        "editor-note","ws-icon","ws-name","ws-desc","dz-title","dz-sub","btn-back","search","empty-search",
        "grid-pdf","grid-img","sec-pdf","sec-img","grid-all","grid-featured","sec-all","sec-featured","grid-vid","sec-vid","dz-paste","btn-paste"].forEach((id) => { els[id] = document.getElementById(id); });
@@ -1219,14 +1610,11 @@
     function openTool(id) {
       const tool = TOOLS.find((t) => t.id === id);
       if (!tool) return;
-      // Workspace de vídeo mantém a paleta verde da aba
-      const rootEl = document.documentElement;
-      const wantSection = tool.cat === "vid" ? "video" : "default";
-      if (rootEl.dataset.section !== wantSection) {
-        rootEl.dataset.section = wantSection;
-        rootEl.classList.add("theming");
-        setTimeout(() => rootEl.classList.remove("theming"), 700);
-      }
+      // Ferramentas de vídeo vivem no Descola Vídeo (paleta verde) e voltam para lá;
+      // as de PDF/imagem vivem no Descola principal (paleta azul)
+      state.returnTo = tool.cat === "vid" ? "video" : "main";
+      if (typeof setSection === "function") setSection(tool.cat === "vid" ? "video" : "default");
+      if (els["btn-back-label"]) els["btn-back-label"].textContent = state.returnTo === "video" ? "Descola Vídeo" : "Ferramentas";
       resetWorkspace();
       state.tool = tool;
       els["ws-icon"].innerHTML = ICONS[tool.icon];
@@ -1243,16 +1631,21 @@
       input.multiple = !!tool.multiple;
       input.value = "";
       els["view-home"].classList.remove("on");
+      if (els["view-video"]) els["view-video"].classList.remove("on");
       els["view-tool"].classList.add("on");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function goHome() {
       resetWorkspace();
       state.tool = null;
-      els["view-tool"].classList.remove("on");
-      els["view-home"].classList.add("on");
+      // volta para o site de onde a ferramenta foi aberta (Descola ou Descola Vídeo)
+      if (typeof showSite === "function") showSite(state.returnTo === "video" ? "video" : "main");
+      else {
+        els["view-tool"].classList.remove("on");
+        els["view-home"].classList.add("on");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
       if (typeof applyFilter === "function") { try { applyFilter(); } catch (e) {} }
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function resetWorkspace() {
       state.files.forEach((f) => { if (f.url) URL.revokeObjectURL(f.url); });
@@ -2037,7 +2430,16 @@
         sw = Math.max(2, sw - (sw % 2)); sh = Math.max(2, sh - (sh % 2));
         const rot = ((opts.rotate || 0) % 360 + 360) % 360;
         const swap = rot === 90 || rot === 270;
-        const outW = swap ? sh : sw, outH = swap ? sw : sh;
+        let outW = swap ? sh : sw, outH = swap ? sw : sh;
+        // quadro do vídeo já girado; a proporção de tela (editor) só adiciona
+        // faixas pretas ao redor — nunca corta o conteúdo
+        const frameW = outW, frameH = outH;
+        if (opts.aspectRatio) {
+          const r = opts.aspectRatio;
+          if (frameW / frameH > r) outH = Math.round(frameW / r);
+          else outW = Math.round(frameH * r);
+          outW = Math.max(2, outW - (outW % 2)); outH = Math.max(2, outH - (outH % 2));
+        }
         const canvas = document.createElement("canvas"); canvas.width = outW; canvas.height = outH;
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#000"; ctx.fillRect(0, 0, outW, outH);
@@ -2071,15 +2473,30 @@
           setTimeout(res, 1800);
         });
         let raf = 0, done = false;
+        const fitScale = Math.min(outW / frameW, outH / frameH);
         const draw = () => {
           if (done) return;
           ctx.save();
           ctx.fillStyle = "#000"; ctx.fillRect(0, 0, outW, outH);
+          if (opts.filter) { try { ctx.filter = opts.filter; } catch (e) {} }
           ctx.translate(outW / 2, outH / 2);
           ctx.rotate(rot * Math.PI / 180);
           ctx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1);
-          try { ctx.drawImage(video, -sw / 2, -sh / 2, sw, sh); } catch (e) {}
+          try { ctx.drawImage(video, -sw * fitScale / 2, -sh * fitScale / 2, sw * fitScale, sh * fitScale); } catch (e) {}
           ctx.restore();
+          if (opts.text && opts.text.value) {
+            const t = opts.text;
+            const fs = Math.max(14, Math.round(outW * (t.sizePct || 6) / 100));
+            try { ctx.filter = "none"; } catch (e) {}
+            ctx.font = "800 " + fs + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            const ty = t.pos === "top" ? fs * 1.15 : t.pos === "center" ? outH / 2 : outH - fs * 1.15;
+            ctx.lineWidth = Math.max(2, fs / 8);
+            ctx.strokeStyle = "rgba(0,0,0,.55)";
+            ctx.strokeText(t.value, outW / 2, ty);
+            ctx.fillStyle = t.color || "#ffffff";
+            ctx.fillText(t.value, outW / 2, ty);
+          }
           const t = video.currentTime || start;
           progress(0.05 + 0.88 * Math.min(1, Math.max(0, (t - start) / Math.max(0.1, end - start))), "Processando vídeo… " + fmtTime(t) + " de " + fmtTime(end) + (speed !== 1 ? " (" + speed + "×)" : ""));
           if (t >= end - 0.03 || video.ended) { finish(); return; }
@@ -3684,17 +4101,11 @@
       applyFilter();
     }
     function applyFilter() {
+      // A busca e as abas filtram só o Descola principal (PDF e imagem).
+      // O Descola Vídeo é um site separado, com página própria — não é afetado aqui.
       const q = els["search"] ? els["search"].value.trim().toLowerCase() : "";
       const cat = document.querySelector(".tab.on") ? document.querySelector(".tab.on").dataset.cat : "all";
-      // Tema verde/preto (noturno) e verde/branco (claro) só na aba Vídeos
-      const rootEl = document.documentElement;
-      const wantSection = cat === "vid" ? "video" : "default";
-      if (rootEl.dataset.section !== wantSection) {
-        rootEl.dataset.section = wantSection;
-        rootEl.classList.add("theming");
-        setTimeout(() => rootEl.classList.remove("theming"), 700);
-      }
-      $$(".tool-card").forEach((card) => {
+      $$("#view-home .tool-card").forEach((card) => {
         const matchQ = !q || (card.dataset.search || "").indexOf(q) >= 0;
         card.style.display = matchQ ? "" : "none";
       });
@@ -3703,17 +4114,14 @@
       const allVisible = hasIn("#grid-all");
       const pdfVisible = hasIn("#grid-pdf");
       const imgVisible = hasIn("#grid-img");
-      const vidVisible = hasIn("#grid-vid");
       const isAll = cat === "all";
       const isPdf = cat === "pdf";
       const isImg = cat === "img";
-      const isVid = cat === "vid";
       if (els["sec-featured"]) els["sec-featured"].style.display = isAll && featVisible ? "" : "none";
       if (els["sec-all"]) els["sec-all"].style.display = isAll && allVisible ? "" : "none";
       if (els["sec-pdf"]) els["sec-pdf"].style.display = isPdf && pdfVisible ? "" : "none";
       if (els["sec-img"]) els["sec-img"].style.display = isImg && imgVisible ? "" : "none";
-      if (els["sec-vid"]) els["sec-vid"].style.display = (isVid && vidVisible) || (isAll && q && vidVisible) ? "" : "none";
-      const anyVisible = isAll ? (featVisible || allVisible || (q && vidVisible)) : isPdf ? pdfVisible : isVid ? vidVisible : imgVisible;
+      const anyVisible = isAll ? (featVisible || allVisible) : isPdf ? pdfVisible : imgVisible;
       els["empty-search"].classList.toggle("show", !anyVisible);
     }
     /* ============ FX: luz fluida + tilt suave com motion blur + spotlight ============ */
@@ -3813,6 +4221,380 @@
       }));
     }
     document.addEventListener("DOMContentLoaded", init);
+</script>
+<script>
+    "use strict";
+    /* ================= Navegação entre os sites: Descola ⇄ Descola Vídeo ================= */
+    var currentSite = "main";
+    function setSection(name) {
+      var rootEl = document.documentElement;
+      if (rootEl.dataset.section !== name) {
+        rootEl.dataset.section = name;
+        rootEl.classList.add("theming");
+        setTimeout(function () { rootEl.classList.remove("theming"); }, 700);
+      }
+    }
+    function showSite(site) {
+      currentSite = site === "video" ? "video" : "main";
+      setSection(currentSite === "video" ? "video" : "default");
+      var home = document.getElementById("view-home");
+      var vid = document.getElementById("view-video");
+      var tool = document.getElementById("view-tool");
+      if (tool) tool.classList.remove("on");
+      if (home) home.classList.toggle("on", currentSite === "main");
+      if (vid) vid.classList.toggle("on", currentSite === "video");
+      $$(".drawer-item").forEach(function (b) { b.classList.toggle("on", b.dataset.site === currentSite); });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ================= Menu hambúrguer + Editor do Descola Vídeo ================= */
+    (function initSiteMenuAndEditor() {
+      /* ---------- gaveta de navegação ---------- */
+      var menuBtn = document.getElementById("menu-btn");
+      var drawer = document.getElementById("site-drawer");
+      var backdrop = document.getElementById("drawer-backdrop");
+      var closeBtn = document.getElementById("drawer-close");
+      function openMenu() {
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+        backdrop.hidden = false;
+        menuBtn.setAttribute("aria-expanded", "true");
+        document.body.style.overflow = "hidden";
+      }
+      function closeMenu() {
+        drawer.classList.remove("open");
+        drawer.setAttribute("aria-hidden", "true");
+        backdrop.hidden = true;
+        menuBtn.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+      }
+      if (menuBtn) menuBtn.addEventListener("click", function () {
+        if (drawer.classList.contains("open")) closeMenu(); else openMenu();
+      });
+      if (backdrop) backdrop.addEventListener("click", closeMenu);
+      if (closeBtn) closeBtn.addEventListener("click", closeMenu);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+      $$(".drawer-item").forEach(function (item) {
+        item.addEventListener("click", function () {
+          showSite(item.dataset.site);
+          closeMenu();
+        });
+      });
+
+      /* ---------- editor de vídeo ---------- */
+      var ved = {
+        file: null, url: null, dur: 0, w: 0, h: 0,
+        start: 0, end: 0, text: "", pos: "bottom", size: 6, color: "#ffffff",
+        bright: 100, contrast: 100, sat: 100, speed: 1,
+        rot: 0, flipH: false, flipV: false,
+        aspect: 0, mute: false, quality: 0, busy: false, outUrl: null
+      };
+      var E = {};
+      ["ved-drop","ved-input","ved-file","ved-file-name","ved-file-meta","ved-swap","ved-work","ved-stage","ved-video","ved-overlay","ved-overlay-txt","ved-play","ved-play-ic","ved-seek","ved-time","ved-tl-sel","ved-tl-head","ved-tl-start","ved-tl-end","ved-start","ved-start-val","ved-end","ved-end-val","ved-mark-start","ved-mark-end","ved-text","ved-size","ved-size-val","ved-bright","ved-bright-val","ved-contrast","ved-contrast-val","ved-sat","ved-sat-val","ved-rot-l","ved-rot-r","ved-flip-h","ved-flip-v","ved-error","ved-export","ved-reset","ved-progress-wrap","ved-progress-bar","ved-progress-txt","ved-results"].forEach(function (id) { E[id] = document.getElementById(id); });
+      var video = E["ved-video"];
+      if (!video) return;
+
+      function paintRange(inp) {
+        if (!inp) return;
+        var min = parseFloat(inp.min) || 0, max = parseFloat(inp.max) || 0, v = parseFloat(inp.value) || 0;
+        var p = max > min ? ((v - min) / (max - min)) * 100 : 0;
+        inp.style.setProperty("--fill", p + "%");
+      }
+      function setRange(inp, v) { if (!inp) return; inp.value = v; paintRange(inp); }
+      function vedFilterStr() {
+        return "brightness(" + (ved.bright / 100) + ") contrast(" + (ved.contrast / 100) + ") saturate(" + (ved.sat / 100) + ")";
+      }
+      function vedRefreshPreview() {
+        video.style.filter = vedFilterStr();
+        var t = "rotate(" + ved.rot + "deg) scaleX(" + (ved.flipH ? -1 : 1) + ") scaleY(" + (ved.flipV ? -1 : 1) + ")";
+        if (ved.rot === 90 || ved.rot === 270) t += " scale(.7)";
+        video.style.transform = t;
+        var stage = E["ved-stage"];
+        if (ved.aspect && !ved.rot) { stage.style.aspectRatio = String(ved.aspect); video.classList.add("fill"); }
+        else { stage.style.aspectRatio = ""; video.classList.remove("fill"); }
+        var ov = E["ved-overlay"], txt = E["ved-overlay-txt"];
+        ov.className = "ved-overlay pos-" + ved.pos;
+        txt.textContent = ved.text;
+        txt.style.color = ved.color;
+        var w = stage.clientWidth || 0;
+        if (w) txt.style.fontSize = Math.max(11, Math.round(w * ved.size / 100)) + "px";
+        ov.style.display = ved.text ? "flex" : "none";
+      }
+      function vedRefreshTimeline() {
+        var d = ved.dur || 0;
+        if (d > 0) {
+          E["ved-tl-sel"].style.left = (ved.start / d * 100) + "%";
+          E["ved-tl-sel"].style.width = (Math.max(0, ved.end - ved.start) / d * 100) + "%";
+          E["ved-tl-head"].style.left = ((video.currentTime || 0) / d * 100) + "%";
+        }
+        E["ved-tl-start"].textContent = "Início " + fmtTime(ved.start);
+        E["ved-tl-end"].textContent = "Fim " + fmtTime(ved.end);
+        E["ved-start-val"].textContent = fmtTime(ved.start);
+        E["ved-end-val"].textContent = fmtTime(ved.end);
+        E["ved-time"].textContent = fmtTime(video.currentTime || 0) + " / " + fmtTime(d);
+      }
+      function vedClearResults() {
+        if (ved.outUrl) { URL.revokeObjectURL(ved.outUrl); ved.outUrl = null; }
+        E["ved-results"].innerHTML = "";
+        E["ved-results"].classList.remove("show");
+      }
+      function vedResetEdits() {
+        ved.start = 0; ved.end = ved.dur || 0;
+        ved.text = ""; ved.pos = "bottom"; ved.size = 6; ved.color = "#ffffff";
+        ved.bright = 100; ved.contrast = 100; ved.sat = 100; ved.speed = 1;
+        ved.rot = 0; ved.flipH = false; ved.flipV = false;
+        ved.aspect = 0; ved.mute = false; ved.quality = 0;
+        E["ved-text"].value = "";
+        setRange(E["ved-start"], ved.start);
+        setRange(E["ved-end"], ved.end);
+        setRange(E["ved-size"], 6);
+        setRange(E["ved-bright"], 100);
+        setRange(E["ved-contrast"], 100);
+        setRange(E["ved-sat"], 100);
+        E["ved-size-val"].textContent = "6%";
+        E["ved-bright-val"].textContent = "100%";
+        E["ved-contrast-val"].textContent = "100%";
+        E["ved-sat-val"].textContent = "100%";
+        $$(".ved-seg").forEach(function (seg) {
+          var def = seg.dataset.key === "pos" ? "bottom" : seg.dataset.key === "speed" ? "1" : seg.dataset.key === "audio" ? "on" : "0";
+          $$("button", seg).forEach(function (b) { b.classList.toggle("on", b.dataset.v === def); });
+        });
+        $$("#ved-colors .ved-swatch").forEach(function (b) { b.classList.toggle("on", b.dataset.color === "#ffffff"); });
+        E["ved-flip-h"].classList.remove("on");
+        E["ved-flip-v"].classList.remove("on");
+        try { video.playbackRate = 1; } catch (e) {}
+        vedRefreshPreview();
+        vedRefreshTimeline();
+      }
+      function vedLoadFile(file) {
+        if (!file) return;
+        if (!isVideoFile(file)) { toast("Este arquivo não é um vídeo. Use MP4, WebM ou MOV."); return; }
+        vedClearResults();
+        vedClearError();
+        if (ved.url) URL.revokeObjectURL(ved.url);
+        ved.file = file;
+        ved.url = URL.createObjectURL(file);
+        ved.dur = 0;
+        video.src = ved.url;
+        E["ved-file-name"].textContent = file.name;
+        E["ved-file-meta"].textContent = fmtBytes(file.size);
+        E["ved-file"].hidden = false;
+        E["ved-work"].hidden = false;
+        E["ved-drop"].style.display = "none";
+        try { video.load(); } catch (e) {}
+      }
+
+      /* transporte + linha do tempo */
+      var ICON_PLAY = "M8 5.5v13l11-6.5z";
+      var ICON_PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
+      video.addEventListener("loadedmetadata", function () {
+        ved.dur = video.duration || 0;
+        ved.w = video.videoWidth || 0;
+        ved.h = video.videoHeight || 0;
+        [E["ved-seek"], E["ved-start"], E["ved-end"]].forEach(function (r) { if (r) { r.max = ved.dur; paintRange(r); } });
+        E["ved-file-meta"].textContent = fmtBytes(ved.file ? ved.file.size : 0) + (ved.w ? " · " + ved.w + " × " + ved.h + " px" : "") + " · " + fmtTime(ved.dur);
+        vedResetEdits();
+      });
+      video.addEventListener("error", function () {
+        if (ved.file) vedError("Não foi possível abrir este vídeo. Formatos aceitos: MP4, WebM e MOV.");
+      });
+      video.addEventListener("play", function () { E["ved-play-ic"].setAttribute("d", ICON_PAUSE); });
+      video.addEventListener("pause", function () { E["ved-play-ic"].setAttribute("d", ICON_PLAY); });
+      video.addEventListener("ended", function () { E["ved-play-ic"].setAttribute("d", ICON_PLAY); });
+      video.addEventListener("timeupdate", function () {
+        if (!ved.dur) return;
+        if (!video.paused && video.currentTime >= ved.end - 0.02 && ved.end > ved.start) {
+          try { video.currentTime = ved.start + 0.01; } catch (e) {}
+        }
+        setRange(E["ved-seek"], video.currentTime || 0);
+        vedRefreshTimeline();
+      });
+      E["ved-play"].addEventListener("click", function () {
+        if (!ved.file) return;
+        if (video.paused) {
+          if (video.currentTime >= ved.end - 0.05 || video.currentTime < ved.start) { try { video.currentTime = ved.start; } catch (e) {} }
+          video.play();
+        } else video.pause();
+      });
+      E["ved-seek"].addEventListener("input", function () {
+        try { video.currentTime = parseFloat(this.value) || 0; } catch (e) {}
+        paintRange(this);
+        vedRefreshTimeline();
+      });
+
+      /* corte */
+      E["ved-start"].addEventListener("input", function () {
+        ved.start = Math.min(parseFloat(this.value) || 0, Math.max(0, ved.end - 0.3));
+        this.value = ved.start; paintRange(this); vedRefreshTimeline();
+      });
+      E["ved-end"].addEventListener("input", function () {
+        ved.end = Math.max(Math.min(parseFloat(this.value) || 0, ved.dur || 0), ved.start + 0.3);
+        this.value = ved.end; paintRange(this); vedRefreshTimeline();
+      });
+      E["ved-mark-start"].addEventListener("click", function () {
+        ved.start = Math.min(video.currentTime || 0, Math.max(0, ved.end - 0.3));
+        setRange(E["ved-start"], ved.start); vedRefreshTimeline();
+        toast("Início marcado em " + fmtTime(ved.start) + ".");
+      });
+      E["ved-mark-end"].addEventListener("click", function () {
+        ved.end = Math.max(video.currentTime || 0, ved.start + 0.3);
+        setRange(E["ved-end"], ved.end); vedRefreshTimeline();
+        toast("Fim marcado em " + fmtTime(ved.end) + ".");
+      });
+
+      /* texto */
+      E["ved-text"].addEventListener("input", function () { ved.text = this.value.trim(); vedRefreshPreview(); });
+      E["ved-size"].addEventListener("input", function () {
+        ved.size = parseFloat(this.value) || 6;
+        E["ved-size-val"].textContent = this.value + "%";
+        paintRange(this); vedRefreshPreview();
+      });
+      document.getElementById("ved-colors").addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest(".ved-swatch") : null;
+        if (!b) return;
+        ved.color = b.dataset.color;
+        $$("#ved-colors .ved-swatch").forEach(function (x) { x.classList.toggle("on", x === b); });
+        vedRefreshPreview();
+      });
+
+      /* cor */
+      [["ved-bright", "bright"], ["ved-contrast", "contrast"], ["ved-sat", "sat"]].forEach(function (pair) {
+        var inp = E[pair[0]], val = E[pair[0] + "-val"];
+        if (!inp) return;
+        inp.addEventListener("input", function () {
+          ved[pair[1]] = parseFloat(this.value);
+          if (val) val.textContent = this.value + "%";
+          paintRange(this); vedRefreshPreview();
+        });
+      });
+
+      /* orientação */
+      E["ved-rot-l"].addEventListener("click", function () { ved.rot = (ved.rot + 270) % 360; vedRefreshPreview(); });
+      E["ved-rot-r"].addEventListener("click", function () { ved.rot = (ved.rot + 90) % 360; vedRefreshPreview(); });
+      E["ved-flip-h"].addEventListener("click", function () { ved.flipH = !ved.flipH; this.classList.toggle("on", ved.flipH); vedRefreshPreview(); });
+      E["ved-flip-v"].addEventListener("click", function () { ved.flipV = !ved.flipV; this.classList.toggle("on", ved.flipV); vedRefreshPreview(); });
+
+      /* segmentos genéricos do editor */
+      $$(".ved-seg").forEach(function (seg) {
+        seg.addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("button") : null;
+          if (!b) return;
+          $$("button", seg).forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+          var key = seg.dataset.key, v = b.dataset.v;
+          if (key === "pos") ved.pos = v;
+          else if (key === "speed") { ved.speed = parseFloat(v) || 1; try { video.playbackRate = ved.speed; } catch (err) {} }
+          else if (key === "aspect") {
+            if (v === "0") ved.aspect = 0;
+            else { var p = v.split("/"); ved.aspect = parseFloat(p[0]) / parseFloat(p[1]); }
+          }
+          else if (key === "quality") ved.quality = parseInt(v, 10) || 0;
+          else if (key === "audio") ved.mute = v === "off";
+          vedRefreshPreview();
+        });
+      });
+
+      /* importar / trocar vídeo */
+      var vdz = E["ved-drop"], vinput = E["ved-input"];
+      vdz.addEventListener("click", function () { vinput.click(); });
+      vdz.addEventListener("keydown", function (e) {
+        if (e.target !== vdz) return;
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vinput.click(); }
+      });
+      vinput.addEventListener("change", function () {
+        if (vinput.files && vinput.files[0]) vedLoadFile(vinput.files[0]);
+        vinput.value = "";
+      });
+      ["dragenter", "dragover"].forEach(function (ev) { vdz.addEventListener(ev, function (e) { e.preventDefault(); vdz.classList.add("drag"); }); });
+      ["dragleave", "drop"].forEach(function (ev) { vdz.addEventListener(ev, function (e) { e.preventDefault(); vdz.classList.remove("drag"); }); });
+      vdz.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files[0]) vedLoadFile(e.dataTransfer.files[0]); });
+      E["ved-swap"].addEventListener("click", function () { vinput.click(); });
+      E["ved-reset"].addEventListener("click", function () {
+        vedResetEdits(); vedClearResults(); vedClearError();
+        toast("Edições limpas — o vídeo voltou ao original.");
+      });
+      window.addEventListener("resize", function () { if (ved.file) vedRefreshPreview(); });
+
+      /* exportar */
+      function vedSetProgress(frac, txt) {
+        E["ved-progress-wrap"].classList.add("show");
+        E["ved-progress-bar"].style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+        if (txt) E["ved-progress-txt"].textContent = txt;
+      }
+      function vedHideProgress() {
+        E["ved-progress-wrap"].classList.remove("show");
+        E["ved-progress-bar"].style.width = "0%";
+        E["ved-progress-txt"].textContent = "";
+      }
+      function vedError(msg) { E["ved-error"].textContent = msg; E["ved-error"].classList.add("show"); }
+      function vedClearError() { E["ved-error"].classList.remove("show"); E["ved-error"].textContent = ""; }
+      function vedShowResult(out) {
+        vedClearResults();
+        ved.outUrl = URL.createObjectURL(out.blob);
+        var box = E["ved-results"];
+        var banner = document.createElement("div");
+        banner.className = "done-banner";
+        banner.innerHTML = '<div class="ok-ic">' + ICONS.check + '</div><div><b>Vídeo editado pronto!</b><span></span></div>';
+        banner.querySelector("span").textContent = "Trecho de " + fmtTime(Math.max(0, ved.end - ved.start)) + " · " + out.w + " × " + out.h + " px · " + fmtBytes(out.blob.size) + " — sem marca d'água.";
+        box.appendChild(banner);
+        var vid = document.createElement("video");
+        vid.className = "ved-result-video";
+        vid.src = ved.outUrl; vid.controls = true; vid.playsInline = true; vid.preload = "metadata";
+        box.appendChild(vid);
+        var row = document.createElement("div");
+        row.className = "result-row";
+        var name = baseName(ved.file.name) + "-editado." + out.ext;
+        var thumb = document.createElement("div");
+        thumb.className = "thumb"; thumb.textContent = out.ext.toUpperCase().slice(0, 4);
+        var meta = document.createElement("div");
+        meta.className = "meta";
+        var b = document.createElement("b"); b.textContent = name;
+        var small = document.createElement("small"); small.textContent = fmtBytes(out.blob.size) + " · vídeo editado no Descola Vídeo";
+        meta.appendChild(b); meta.appendChild(small);
+        var dl = document.createElement("button");
+        dl.type = "button"; dl.className = "dl-btn";
+        dl.innerHTML = ICONS.download + "<span>Baixar vídeo</span>";
+        dl.addEventListener("click", function () { downloadBlob(out.blob, name); });
+        row.appendChild(thumb); row.appendChild(meta); row.appendChild(dl);
+        box.appendChild(row);
+        box.classList.add("show");
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      E["ved-export"].addEventListener("click", async function () {
+        if (!ved.file || ved.busy) return;
+        vedClearError();
+        if (ved.end - ved.start < 0.3) { vedError("O trecho ficou curto demais. Ajuste o início e o fim do corte."); return; }
+        try { video.pause(); } catch (e) {}
+        ved.busy = true;
+        E["ved-export"].disabled = true;
+        vedSetProgress(0.02, "Preparando a exportação…");
+        try {
+          var q = ved.quality === 720 ? { maxWidth: 1280, maxHeight: 720 } : ved.quality === 480 ? { maxWidth: 854, maxHeight: 480 } : {};
+          var hasFilter = ved.bright !== 100 || ved.contrast !== 100 || ved.sat !== 100;
+          var out = await transcodeVideo({ file: ved.file }, {
+            start: ved.start, end: ved.end, speed: ved.speed,
+            rotate: ved.rot, flipH: ved.flipH, flipV: ved.flipV, mute: ved.mute,
+            maxWidth: q.maxWidth, maxHeight: q.maxHeight, bitrate: 3500000,
+            filter: hasFilter ? vedFilterStr() : undefined,
+            aspectRatio: ved.aspect || undefined,
+            text: ved.text ? { value: ved.text, color: ved.color, sizePct: ved.size, pos: ved.pos } : undefined
+          }, function (f, t) { vedSetProgress(f, t); });
+          vedSetProgress(1, "Concluído");
+          await sleep(250);
+          vedHideProgress();
+          vedShowResult(out);
+          toast("Vídeo editado pronto para baixar.");
+        } catch (err) {
+          vedHideProgress();
+          vedError((err && err.message) || "Algo deu errado ao exportar o vídeo.");
+        }
+        ved.busy = false;
+        E["ved-export"].disabled = false;
+      });
+
+      /* pinta o preenchimento inicial das barras do editor */
+      $$("#view-video input[type='range']").forEach(paintRange);
+    })();
 </script>
 <script>
     "use strict";
