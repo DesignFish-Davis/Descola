@@ -194,7 +194,7 @@
         padding:22px 20px 18px; box-shadow:0 2px 10px -4px rgba(0,60,140,.10);
         /* transição principal suave — tudo interpolado, sem degraus */
         transition:flex-grow .62s cubic-bezier(.22,1.2,.36,1), transform .5s cubic-bezier(.22,1.2,.36,1), box-shadow .45s ease, border-color .3s, opacity .4s ease, filter .28s ease;
-        animation:cardIn .7s var(--spring) both; animation-delay:calc(var(--d,0)*55ms);
+        animation:cardIn .6s var(--spring) both; animation-delay:calc(var(--d,0)*40ms);
         overflow:hidden; isolation:isolate;
         transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));
         will-change:transform, flex-grow, filter;
@@ -211,7 +211,7 @@
         background-size:250% 100%; background-position:180% 0;
         transition:opacity .2s;
       }
-      @keyframes cardIn{ from{ opacity:0; transform:translateY(22px) scale(.97); filter:blur(6px);} to{ opacity:1; transform:none; filter:blur(0);} }
+      @keyframes cardIn{ from{ opacity:.3; transform:translateY(16px) scale(.98); filter:blur(5px);} to{ opacity:1; transform:none; filter:blur(0);} }
       /* — o truque do empurra-empurra — */
       @media (hover:hover) and (min-width:641px){
         .grid:has(.tool-card:hover) .tool-card:not(:hover),
@@ -319,6 +319,7 @@
 
       /* ---------- workspace ---------- */
       .view{ display:none; }
+      .view.calm .tool-card{ animation:none !important; }
       .view.on{ display:block; animation:viewIn .65s var(--spring) both; }
       @keyframes viewIn{ from{ opacity:0; transform:translateY(26px) scale(.985);} to{ opacity:1; transform:none;} }
       @keyframes rise{ from{ opacity:0; transform:translateY(18px);} to{ opacity:1; transform:none;} }
@@ -462,6 +463,7 @@
       .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 18px 34px -10px rgba(0,113,227,.65), inset 0 1px 0 rgba(255,255,255,.35); }
       .btn-primary:active{ transform:scale(.97); }
       .btn-primary:disabled{ opacity:.55; cursor:wait; transform:none; }
+      .btn-primary.idle-off:disabled{ opacity:.45; cursor:not-allowed; }
       .btn-ghost{
         font:inherit; font-weight:600; cursor:pointer; color:var(--blue); background:var(--glass);
         border:1px solid var(--stroke-strong); border-radius:999px; padding:13px 22px; min-height:52px;
@@ -544,17 +546,17 @@
       .handle.h-sw{ left:-14px; bottom:-14px; cursor:nesw-resize; } .handle.h-se{ right:-14px; bottom:-14px; }
       .editor-note{ font-size:.85rem; color:var(--ink-2); margin-top:10px; }
 
-      footer{ text-align:center; color:var(--ink-3); font-size:.88rem; padding:52px 20px 30px; }
-      footer b{ color:var(--ink-2); }
+      footer{ text-align:center; color:var(--ink-2); font-size:.88rem; padding:52px 20px 30px; }
+      footer b{ color:var(--ink); }
 
       .toast{
-        position:fixed; left:50%; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 22px);
-        transform:translate(-50%,80px); z-index:99; background:var(--glass-strong); color:var(--ink);
+        position:fixed; left:50%; top:calc(max(env(safe-area-inset-top,0px), 12px) + 60px);
+        transform:translate(-50%,-18px) scale(.96); z-index:145; background:var(--glass-strong); color:var(--ink);
         border:1px solid var(--stroke-strong); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
         padding:13px 22px; border-radius:999px; font-weight:600; font-size:.94rem; box-shadow:var(--shadow);
         opacity:0; transition:all .5s var(--bounce); pointer-events:none; max-width:92vw; text-align:center;
       }
-      .toast.show{ transform:translate(-50%,0); opacity:1; }
+      .toast.show{ transform:translate(-50%,0) scale(1); opacity:1; }
 
       /* iluminação interativa em botões / abas / chips */
       .chip, .tab, .btn-primary, .btn-ghost, .back-btn, .seg button, .dl-btn, .next-step .ns-btn{
@@ -648,10 +650,10 @@
         position:fixed; left:50%; top:max(env(safe-area-inset-top, 0px), 12px);
         transform:translateX(-50%); z-index:150;
         display:flex; align-items:center; justify-content:center; gap:10px;
-        animation:islandDrop .9s cubic-bezier(.32,1.35,.36,1) .15s both;
+        animation:islandDrop .55s cubic-bezier(.32,1.35,.36,1) .05s both;
         padding-bottom:max(env(safe-area-inset-bottom, 0px), 0px);
       }
-      @keyframes islandDrop{ from{ transform:translateX(-50%) translateY(-72px) scale(.8); opacity:0; filter:blur(6px);} to{ transform:translateX(-50%) translateY(0) scale(1); opacity:1; filter:blur(0);} }
+      @keyframes islandDrop{ from{ transform:translateX(-50%) translateY(-34px) scale(.92); opacity:0; filter:blur(4px);} to{ transform:translateX(-50%) translateY(0) scale(1); opacity:1; filter:blur(0);} }
       .dynamic-island{
         --island-spring:cubic-bezier(.32,1.45,.36,1);
         position:relative; display:flex; align-items:center; gap:2px;
@@ -740,17 +742,18 @@
       }
       html[data-theme="dark"] .island-status-dot{ background:#7dd3fc; box-shadow:0 0 10px rgba(125,211,252,.95); }
       /* respiro no topo para a ilha não cobrir o conteúdo */
-      .hero{ padding-top:96px; }
-      .ws-head{ padding-top:78px; }
-      .controls{ top:70px; }
+      .hero{ padding-top:118px; }
+      .ws-head{ padding-top:100px; }
+      .controls{ top:78px; }
+      .section-label, .ws-head, section[id]{ scroll-margin-top:112px; }
       @media (max-width:640px){
         .dynamic-island{ width:128px; height:42px; }
         .dynamic-island:hover, .dynamic-island:focus-visible, .dynamic-island.is-expanded{ width:212px; height:48px; }
         .menu-btn{ width:42px; height:42px; min-height:42px; }
         .island-wrap{ gap:8px; }
         .drawer{ top:calc(max(env(safe-area-inset-top, 0px), 12px) + 54px); }
-        .hero{ padding-top:86px; }
-        .controls{ top:64px; }
+        .hero{ padding-top:100px; }
+        .controls{ top:70px; }
       }
       @media (prefers-reduced-motion: reduce){
         .island-wrap{ animation:none !important; }
@@ -967,6 +970,7 @@
         background:var(--glass); border:1px solid var(--stroke); border-radius:14px; padding:14px 16px; white-space:pre-wrap;
       }
       .transcript-box:empty::before{ content:"A transcrição vai aparecer aqui."; color:var(--ink-3); }
+      .transcript-box[data-ph]:empty::before{ content:attr(data-ph); }
       .rec-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; }
       .rec-btn{
         display:inline-flex; align-items:center; gap:9px; font:inherit; font-weight:700; cursor:pointer;
@@ -1189,8 +1193,8 @@
       /* DESCOLA VÍDEO — ferramentas rápidas (página simples, na mesma estética verde) */
     </style>
     <script>
-      // Tema inicial segue o sistema antes da primeira pintura (sem flash)
-      (function(){ try{ var d = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; document.documentElement.dataset.theme = d ? "dark" : "light"; document.documentElement.style.colorScheme = d ? "dark" : "light"; }catch(e){ document.documentElement.dataset.theme = "light"; } })();
+      // Tema inicial: preferência salva do usuário vence; senão, segue o sistema (sem flash)
+      (function(){ try{ var saved = null; try{ saved = window.localStorage.getItem("descola-theme"); }catch(e){} var d; if (saved === "dark" || saved === "light"){ d = saved === "dark"; document.documentElement.dataset.themeSaved = "1"; } else { d = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } document.documentElement.dataset.theme = d ? "dark" : "light"; document.documentElement.style.colorScheme = d ? "dark" : "light"; }catch(e){ document.documentElement.dataset.theme = "light"; } })();
     </script>
   </head>
   <body>
@@ -1268,7 +1272,7 @@
         <div class="controls">
           <div class="searchbar">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-            <input id="search" type="search" placeholder="Buscar ferramenta… ex.: comprimir, juntar, fundo" autocomplete="off" />
+            <input id="search" class="search-input" type="search" placeholder="Buscar em todos os Descola… ex.: ocr, áudio, gif, fundo" autocomplete="off" />
           </div>
           <div class="tabs" role="tablist" aria-label="Categorias">
             <button class="tab on" data-cat="all" role="tab">Todas</button>
@@ -1301,6 +1305,12 @@
           <div class="grid" id="grid-img"></div>
         </section>
 
+        <section class="sec-search" id="sec-search-main" hidden>
+          <h2 class="section-label">Resultados da busca</h2>
+          <p class="section-sub sec-search-sub"></p>
+          <div class="grid" id="grid-search-main"></div>
+        </section>
+
         <div class="empty-search" id="empty-search">
           <p><strong>Nenhuma ferramenta encontrada.</strong><br />Tente “comprimir”, “juntar”, “converter”, “vetorizar”, “melhorar” ou “fundo”.</p>
         </div>
@@ -1323,6 +1333,19 @@
             <span class="chip" style="--d:2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Sem marca d'água</span>
             <span class="chip" style="--d:3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Arquivos ficam no seu aparelho</span>
           </div>
+        </section>
+
+        <div class="controls">
+          <div class="searchbar">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="search-video" class="search-input" type="search" placeholder="Buscar em todos os Descola… ex.: gif, áudio, pdf" autocomplete="off" />
+          </div>
+        </div>
+
+        <section class="sec-search" id="sec-search-video" hidden>
+          <h2 class="section-label">Resultados da busca</h2>
+          <p class="section-sub sec-search-sub"></p>
+          <div class="grid" id="grid-search-video"></div>
         </section>
 
         <section id="sec-vid">
@@ -1351,6 +1374,19 @@
           </div>
         </section>
 
+        <div class="controls">
+          <div class="searchbar">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="search-audio" class="search-input" type="search" placeholder="Buscar em todos os Descola… ex.: transcrever, ocr, vídeo" autocomplete="off" />
+          </div>
+        </div>
+
+        <section class="sec-search" id="sec-search-audio" hidden>
+          <h2 class="section-label">Resultados da busca</h2>
+          <p class="section-sub sec-search-sub"></p>
+          <div class="grid" id="grid-search-audio"></div>
+        </section>
+
         <section id="sec-aud">
           <h2 class="section-label">Ferramentas de áudio</h2>
           <p class="section-sub">Transcrever para texto, converter para MP3 ou WAV, cortar, juntar, limpar o ruído e mais.</p>
@@ -1375,6 +1411,19 @@
             <span class="chip" style="--d:2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Sem marca d'água</span>
             <span class="chip" style="--d:3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Arquivos ficam no seu aparelho</span>
           </div>
+        </section>
+
+        <div class="controls">
+          <div class="searchbar">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="search-texto" class="search-input" type="search" placeholder="Buscar em todos os Descola… ex.: ocr, resumo, áudio" autocomplete="off" />
+          </div>
+        </div>
+
+        <section class="sec-search" id="sec-search-texto" hidden>
+          <h2 class="section-label">Resultados da busca</h2>
+          <p class="section-sub sec-search-sub"></p>
+          <div class="grid" id="grid-search-texto"></div>
         </section>
 
         <section id="sec-txt">
@@ -1407,7 +1456,7 @@
         </div>
 
         <div class="panel">
-          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Adicionar arquivos">
+          <div class="dropzone" id="dropzone" role="group" tabindex="0" aria-label="Adicionar arquivos">
             <div class="dz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg></div>
             <strong id="dz-title">Arraste seus arquivos aqui</strong>
             <span id="dz-sub">ou toque para escolher do seu aparelho</span>
@@ -1490,6 +1539,7 @@
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
     }
     async function zipBlobs(items, zipName, progress) {
+      if (typeof JSZip === "undefined") throw new Error("A biblioteca de compactação (.zip) não carregou. Verifique sua conexão e tente de novo.");
       const zip = new JSZip();
       items.forEach((it) => zip.file(it.name, it.blob));
       const blob = await zip.generateAsync({ type: "blob" }, (meta) => {
@@ -1721,12 +1771,22 @@
         if (tool.setupEditor) { try { tool.setupEditor(state); } catch (e) {} }
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (typeof syncRoute === "function") syncRoute(state.returnTo, tool.id);
     }
     function goHome() {
+      const backTo = state.returnTo || "main";
       resetWorkspace();
       state.tool = null;
-      // volta para o site de onde a ferramenta foi aberta (Descola, Vídeo ou Áudio)
-      if (typeof showSite === "function") showSite(state.returnTo || "main");
+      // Botão voltar coerente com o histórico: se esta ferramenta entrou na
+      // pilha de rotas, volta de verdade no navegador (o popstate mostra a
+      // página anterior); sem pilha (link direto), vai para a home do site.
+      if (typeof historyBackToSite === "function" && historyBackToSite()) {
+        setTimeout(() => {
+          if (!state.tool && els["view-tool"].classList.contains("on") && typeof showSite === "function") showSite(backTo);
+        }, 400);
+        return;
+      }
+      if (typeof showSite === "function") showSite(backTo);
       else {
         els["view-tool"].classList.remove("on");
         els["view-home"].classList.add("on");
@@ -1752,6 +1812,7 @@
       els["stage-box"].classList.remove("no-checker");
       els["editor-note"].textContent = "";
       els["file-input"].value = "";
+      if (els["btn-run"]) { els["btn-run"].disabled = false; els["btn-run"].classList.remove("idle-off"); }
       clearError();
       hideProgress();
     }
@@ -1791,7 +1852,7 @@
     }
     async function enrichPdfMeta(entry) {
       try {
-        needLib("PDF", PDFLib);
+        needLib("PDF", window.PDFLib);
         const buf = await entry.file.arrayBuffer();
         const doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
         entry.pages = doc.getPageCount();
@@ -2026,7 +2087,7 @@
         await sleep(250);
         hideProgress();
         renderResults(out.summary || "");
-        toast("Arquivo pronto para baixar.");
+        toast(out.toastMsg || "Arquivo pronto para baixar.");
       } catch (err) {
         hideProgress();
         showError((err && err.message) || "Algo deu errado ao processar o arquivo.");
@@ -2129,7 +2190,7 @@
     "use strict";
     /* ================= FERRAMENTAS DE PDF ================= */
     async function loadPdfDoc(entry) {
-      needLib("PDF", PDFLib);
+      needLib("PDF", window.PDFLib);
       const buf = await entry.file.arrayBuffer();
       try {
         return await PDFLib.PDFDocument.load(buf);
@@ -2232,8 +2293,8 @@
           container.appendChild(g);
         },
         async process(state, progress) {
-          needLib("PDF.js", pdfjsLib);
-          needLib("PDF", PDFLib);
+          needLib("PDF.js", window.pdfjsLib);
+          needLib("PDF", window.PDFLib);
           const entry = state.files[0];
           const level = $("#opt-pdfq").value;
           const cfg = level === "high" ? { dpi: 200, q: 0.85 } : level === "max" ? { dpi: 96, q: 0.55 } : { dpi: 144, q: 0.72 };
@@ -2320,7 +2381,7 @@
           container.appendChild(g);
         },
         async process(state, progress) {
-          needLib("PDF.js", pdfjsLib);
+          needLib("PDF.js", window.pdfjsLib);
           const entry = state.files[0];
           const dpi = parseInt($("#opt-renderq").value, 10);
           const buf = await entry.file.arrayBuffer();
@@ -2370,7 +2431,7 @@
           container.appendChild(g);
         },
         async process(state, progress) {
-          needLib("PDF", PDFLib);
+          needLib("PDF", window.PDFLib);
           const sizeMode = $("#opt-pagesize").value;
           const margin = parseInt($("#opt-margin").value, 10);
           const out = await PDFLib.PDFDocument.create();
@@ -3493,19 +3554,29 @@
             return { results: [{ name: "texto-para-voz.wav", blob, note: fmtTime(buf.duration) + " de fala gerada" }], summary: "Voz neural gerada no seu aparelho: ouça no player das opções acima ou baixe o arquivo WAV." };
           }
           if (!("speechSynthesis" in window)) throw new Error("Este navegador não tem síntese de voz. Tente no Chrome, Edge ou Safari — ou use a voz neural.");
+          const voices = window.speechSynthesis.getVoices();
+          if (!voices.length) throw new Error("Nenhuma voz foi encontrada neste navegador ainda. Aguarde um instante e tente de novo — ou use a voz neural, que não depende das vozes do aparelho.");
           progress(0.5, "Preparando a voz…");
           window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
           const u = new SpeechSynthesisUtterance(text);
           const sel = document.getElementById("opt-tts-voice");
-          if (sel && sel.value) {
-            const v = window.speechSynthesis.getVoices().find((x) => x.name === sel.value);
-            if (v) { u.voice = v; u.lang = v.lang; }
-          }
+          let chosen = null;
+          if (sel && sel.value) chosen = voices.find((x) => x.name === sel.value) || null;
+          if (!chosen) chosen = voices.find((x) => /^pt[-_]BR/i.test(x.lang)) || voices.find((x) => /^pt/i.test(x.lang)) || null;
+          if (chosen) { u.voice = chosen; u.lang = chosen.lang; } else { u.lang = "pt-BR"; }
           const rate = document.getElementById("opt-tts-rate"), pitch = document.getElementById("opt-tts-pitch");
           u.rate = rate ? parseInt(rate.value, 10) / 100 : 1;
           u.pitch = pitch ? parseInt(pitch.value, 10) / 100 : 1;
+          // o Chrome pausa falas longas sozinho: mantém a fala viva enquanto durar
+          const keepAlive = setInterval(() => {
+            if (!window.speechSynthesis.speaking) { clearInterval(keepAlive); return; }
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          }, 5000);
+          u.onend = () => clearInterval(keepAlive);
+          u.onerror = () => { clearInterval(keepAlive); toast("A voz do aparelho falhou ao falar. Tente a voz neural."); };
           window.speechSynthesis.speak(u);
-          return { results: [], summary: "Falando o texto em voz alta no seu aparelho agora. Para interromper, toque em “Parar a fala” nas opções acima." };
+          return { results: [], toastMsg: "Falando o texto no seu aparelho — este modo não gera arquivo.", summary: "Falando o texto em voz alta no seu aparelho agora (a voz do aparelho não gera arquivo para baixar). Para interromper, toque em “Parar a fala” nas opções acima." };
         }
       },
       {
@@ -3535,6 +3606,8 @@
           wrap.appendChild(row); wrap.appendChild(audio); stage.appendChild(wrap);
           document.getElementById("editor-stage").classList.add("show");
           document.getElementById("editor-note").textContent = "O microfone só é ativado quando você toca em Gravar.";
+          const runBtn = document.getElementById("btn-run");
+          if (runBtn) { runBtn.disabled = true; runBtn.classList.add("idle-off"); }
           state.editor = state.editor || {};
           const rec = state.editor.recorder = { mr: null, chunks: [], stream: null, timer: null, startedAt: 0, blob: null };
           btn.addEventListener("click", async () => {
@@ -3554,6 +3627,7 @@
             }
             rec.chunks = []; rec.blob = null;
             state.editor.recordedBlob = null;
+            if (runBtn) { runBtn.disabled = true; runBtn.classList.add("idle-off"); }
             const mimes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
             const mime = mimes.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || "";
             rec.mr = mime ? new MediaRecorder(rec.stream, { mimeType: mime }) : new MediaRecorder(rec.stream);
@@ -3565,6 +3639,7 @@
               rec.blob = new Blob(rec.chunks, { type });
               state.editor.recordedBlob = rec.blob;
               state.editor.recordedType = type;
+              if (runBtn) { runBtn.disabled = false; runBtn.classList.remove("idle-off"); }
               audio.src = URL.createObjectURL(rec.blob);
               audio.style.display = "";
               btn.classList.remove("recording");
@@ -3862,13 +3937,14 @@
       if (hint) { const h = document.createElement("div"); h.className = "hint"; h.textContent = hint; wrap.appendChild(h); }
       return { wrap, input: ta };
     }
-    function txtOutArea(container, title, outId) {
+    function txtOutArea(container, title, outId, placeholder) {
       const head = document.createElement("div"); head.className = "txt-out-head";
       const b = document.createElement("b"); b.textContent = title;
       const btn = document.createElement("button");
       btn.type = "button"; btn.className = "copy-btn"; btn.innerHTML = ICONS.copy + " Copiar resultado";
       const box = document.createElement("div");
       box.className = "transcript-box"; box.id = outId;
+      if (placeholder) box.dataset.ph = placeholder;
       btn.addEventListener("click", async () => {
         const txt = box.textContent || "";
         if (!txt) { toast("Ainda não há resultado para copiar."); return; }
@@ -3903,16 +3979,35 @@
     }
     function basicCorrect(text) {
       let fixes = 0;
-      const count = (re) => { const m = text.match(re); return m ? m.length : 0; };
-      let out = text;
-      fixes += count(/ {2,}/g); out = out.replace(/[ \t]{2,}/g, " ");
-      fixes += count(/\s+([,.;:!?…])/g); out = out.replace(/\s+([,.;:!?…])/g, "$1");
-      fixes += count(/([,;:!?])([^\s\d])/g); out = out.replace(/([,;:!?])([^\s\d])/g, "$1 $2");
-      fixes += count(/([.!?])([A-ZÀ-Ú])/g); out = out.replace(/([.!?])([A-ZÀ-Ú])/g, "$1 $2");
-      fixes += count(/\b(\w+)(\s+\1\b)+/gi); out = out.replace(/\b(\w+)(\s+\1\b)+/gi, "$1");
+      const countIn = (s, re) => { const m = s.match(re); return m ? m.length : 0; };
+      let out = String(text || "");
+      /* Protege trechos que nao sao prosa comum (links, e-mails, dominios e
+         nomes de arquivo tipo "site.com" / "foto.pdf") para a pontuacao deles
+         nao ser tratada como fim de frase. */
+      const prot = [];
+      const protect = (re) => { out = out.replace(re, (m) => { prot.push(m); return "\u0001" + (prot.length - 1) + "\u0002"; }); };
+      protect(/(?:https?:\/\/|www\.)[^\s]+/gi);
+      protect(/[^\s]+@[^\s]+\.[^\s]+/g);
+      protect(/\b[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com\.br|gov\.br|com|net|org|gov|edu|br|io|dev|app|pdf|jpe?g|png|gif|docx?|xlsx?|pptx?|zip|mp3|mp4|txt)\b/giu);
+      // espacos duplicados (sem mexer nas quebras de linha)
+      fixes += countIn(out, /[ \t]{2,}/g); out = out.replace(/[ \t]{2,}/g, " ");
+      // espaco sobrando ANTES da pontuacao sai
+      fixes += countIn(out, /[ \t]+([,.;:!?…])/g); out = out.replace(/[ \t]+([,.;:!?…])/g, "$1");
+      // pontuacao colada na palavra seguinte ganha o espaco que falta
+      fixes += countIn(out, /([,;:!?])([^\s\d])/g); out = out.replace(/([,;:!?])([^\s\d])/g, "$1 $2");
+      fixes += countIn(out, /([.!?…])([\p{L}])/gu); out = out.replace(/([.!?…])([\p{L}])/gu, "$1 $2");
+      // palavra repetida em seguida vira uma so
+      fixes += countIn(out, /\b(\w+)(\s+\1\b)+/gi); out = out.replace(/\b(\w+)(\s+\1\b)+/gi, "$1");
+      // maiuscula no comeco do texto e depois de . ! ? …
       const cap = out.replace(/(^\s*[a-zà-ú])|([.!?…]\s*\n?\s*[a-zà-ú])/g, (m) => m.toUpperCase());
       if (cap !== out) { fixes += 1; out = cap; }
+      // limpa o fim de cada linha e as bordas do texto
       out = out.split("\n").map((ln) => ln.replace(/[ \t]+$/g, "")).join("\n").trim();
+      // fecha a ultima frase com ponto quando a ultima linha e prosa e termina em letra/numero
+      const lastLine = out.split("\n").pop() || "";
+      if (out && /[\p{L}\p{N}]$/u.test(lastLine) && /\s/.test(lastLine)) { out += "."; fixes += 1; }
+      // devolve os trechos protegidos
+      out = out.replace(/\u0001(\d+)\u0002/g, (m, i) => prot[Number(i)] || m);
       return { text: out, fixes };
     }
     let _tessPromise = null;
@@ -3969,7 +4064,7 @@
           hint.textContent = "O OCR usa o motor Tesseract em português, baixado uma única vez e executado no seu aparelho — nenhum arquivo sai do navegador. Funciona melhor com texto nítido, reto e com bom contraste; em PDFs, cada página é reconhecida em sequência.";
           container.appendChild(hint);
           state.editor = state.editor || {};
-          state.editor.ocrBox = txtOutArea(container, "Texto reconhecido", "txt-ocr-out");
+          state.editor.ocrBox = txtOutArea(container, "Texto reconhecido", "txt-ocr-out", "O texto reconhecido vai aparecer aqui.");
         },
         async setupEditor(state) {
           const entry = state.files[0];
@@ -4072,7 +4167,7 @@
           segControl(container, "Tamanho do resumo", [
             { v: "0.2", t: "Curto — ±20% do texto" }, { v: "0.35", t: "Médio — ±35%" }, { v: "0.5", t: "Detalhado — ±50%" }
           ], "0.35", (v) => { state.editor.sumRatio = parseFloat(v); });
-          state.editor.sumBox = txtOutArea(container, "Resumo", "txt-sum-out");
+          state.editor.sumBox = txtOutArea(container, "Resumo", "txt-sum-out", "O resumo vai aparecer aqui.");
         },
         async process(state, progress) {
           const ta = document.getElementById("opt-sum-text");
@@ -4097,7 +4192,7 @@
           state.editor = state.editor || {};
           const f = fieldTextarea("Texto para corrigir", "opt-fix-text", "Cole o texto aqui — ex.: “ola  ,tudo bem ?eu fui fui ontem.”", "Correção básica e segura: espaços, pontuação, palavras repetidas seguidas e maiúscula após ponto final. Não reescreve o conteúdo.");
           container.appendChild(f.wrap);
-          state.editor.fixBox = txtOutArea(container, "Texto corrigido", "txt-fix-out");
+          state.editor.fixBox = txtOutArea(container, "Texto corrigido", "txt-fix-out", "O texto corrigido vai aparecer aqui.");
         },
         async process(state, progress) {
           const ta = document.getElementById("opt-fix-text");
@@ -4125,7 +4220,7 @@
             { v: "title", t: "Primeira De Cada Palavra" }, { v: "sentence", t: "Frase (só a primeira)" },
             { v: "invert", t: "iNVERTER cAIXA" }
           ], "upper", (v) => { state.editor.caseMode = v; });
-          state.editor.caseBox = txtOutArea(container, "Texto convertido", "txt-case-out");
+          state.editor.caseBox = txtOutArea(container, "Texto convertido", "txt-case-out", "O texto convertido vai aparecer aqui.");
         },
         async process(state, progress) {
           const ta = document.getElementById("opt-case-text");
@@ -4158,7 +4253,7 @@
           segControl(container, "Remover linhas vazias", [{ v: "sim", t: "Sim" }, { v: "nao", t: "Não" }], "sim", (v) => { state.editor.cleanEmpty = v === "sim"; });
           segControl(container, "Apagar espaços no começo e no fim de cada linha", [{ v: "sim", t: "Sim" }, { v: "nao", t: "Não" }], "sim", (v) => { state.editor.cleanTrim = v === "sim"; });
           segControl(container, "Ordenar de A a Z", [{ v: "nao", t: "Não" }, { v: "sim", t: "Sim, ordenar" }], "nao", (v) => { state.editor.cleanSort = v === "sim"; });
-          state.editor.cleanBox = txtOutArea(container, "Texto limpo", "txt-clean-out");
+          state.editor.cleanBox = txtOutArea(container, "Texto limpo", "txt-clean-out", "O texto limpo vai aparecer aqui.");
         },
         async process(state, progress) {
           const ta = document.getElementById("opt-clean-text");
@@ -4228,7 +4323,7 @@
           const total = Math.max(1, eq + add + del);
           const sim = Math.round((eq / total) * 100);
           const repText = "Comparação de textos\nLinhas iguais: " + eq + "\nLinhas adicionadas: " + add + "\nLinhas removidas: " + del + "\nSimilaridade: " + sim + "%\n\n(+ entrou · − saiu)\n\n" + report.join("\n");
-          return { results: [{ name: "comparacao.txt", blob: new Blob([repText], { type: "text/plain;charset=utf-8" }), note: sim + "% igual" }], summary: eq + " linhas iguais, " + add + " adicionadas e " + del + " removidas — similaridade de " + sim + "%. Detalhes nas opções acima." };
+          return { results: [{ name: "comparacao.txt", blob: new Blob([repText], { type: "text/plain;charset=utf-8" }), note: sim + "% igual" }], summary: eq + (eq === 1 ? " linha igual, " : " linhas iguais, ") + add + (add === 1 ? " adicionada e " : " adicionadas e ") + del + (del === 1 ? " removida" : " removidas") + " — similaridade de " + sim + "%. Detalhes nas opções acima." };
         }
       }
     ];
@@ -5270,51 +5365,145 @@
       const ia = PRIORITY.indexOf(a.id), ib = PRIORITY.indexOf(b.id);
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
     }
+    /* ================= busca global — os 4 Descola, sem acento ================= */
+    function normSearch(s) {
+      return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    const TOOL_KW = {
+      "juntar-pdf": "unir combinar mesclar anexar merge pdf documentos",
+      "dividir-pdf": "separar extrair paginas split pdf",
+      "comprimir-pdf": "reduzir diminuir tamanho leve pdf email",
+      "girar-pdf": "rotacionar virar orientacao pdf",
+      "pdf-para-jpg": "converter pdf imagem foto jpg paginas",
+      "jpg-para-pdf": "converter imagem foto jpg png pdf documento",
+      "numerar-pdf": "numero paginas rodape pdf",
+      "comprimir-imagem": "reduzir diminuir tamanho leve foto jpg png webp",
+      "converter-imagem": "converter formato jpg png webp foto",
+      "redimensionar-imagem": "tamanho dimensoes pixels largura altura foto",
+      "recortar-imagem": "crop cortar enquadrar foto recorte",
+      "girar-imagem": "rotacionar espelhar virar foto",
+      "ajustar-imagem": "filtros brilho contraste saturacao editor foto",
+      "heic-para-jpg": "iphone heic heif converter foto jpg",
+      "remover-fundo": "fundo transparente recorte png background foto produto remover",
+      "melhorar-qualidade": "aumentar resolucao upscale nitidez ampliar foto hd qualidade",
+      "vetorizar-imagem": "vetor svg logo ilustracao converter",
+      "comprimir-video": "reduzir diminuir tamanho leve video whatsapp mp4 webm",
+      "cortar-video": "cortar trecho editar video",
+      "video-para-gif": "gif animado meme video",
+      "girar-video": "rotacionar espelhar virar video",
+      "extrair-audio": "audio som musica mp3 trilha video extrair",
+      "silenciar-video": "remover audio mudo silencioso video som",
+      "capturar-frame": "frame foto capa thumbnail screenshot video",
+      "velocidade-video": "acelerar camera lenta timelapse velocidade video",
+      "transcrever-audio": "transcricao legenda srt fala texto reuniao aula whisper converter audio em texto degravar",
+      "converter-audio": "converter mp3 wav m4a formato musica som audio",
+      "cortar-audio": "cortar trecho editar musica som audio",
+      "juntar-audios": "unir juntar mesclar audios musicas arquivos som",
+      "remover-ruido": "ruido chiado limpar som voz fundo ia audio",
+      "aumentar-volume": "volume alto som normalizar amplificar audio",
+      "texto-para-voz": "voz fala narrar tts ler texto falar sintetizador audio",
+      "gravar-audio": "gravar gravador microfone voz recorder audio",
+      "ocr-texto": "ocr reconhecer texto imagem pdf escaneado scan foto documento",
+      "contador-texto": "contar palavras caracteres letras redacao texto",
+      "resumir-texto": "resumo resumir sintetizar artigo texto",
+      "corrigir-texto": "corretor ortografia gramatica corrigir pontuacao texto",
+      "caixa-texto": "maiusculas minusculas caixa alta baixa converter texto",
+      "limpar-linhas": "duplicadas linhas remover repetidas lista ordenar texto",
+      "comparar-textos": "comparar diferenca diff versoes textos"
+    };
+    function toolSearchText(tool) {
+      return normSearch(tool.name + " " + tool.desc + " " + (TOOL_KW[tool.id] || ""));
+    }
+    function matchesQuery(tool, q) {
+      const toks = normSearch(q).split(/\s+/).filter(Boolean);
+      if (!toks.length) return true;
+      const hay = toolSearchText(tool);
+      return toks.every((tok) => hay.indexOf(tok) >= 0);
+    }
+    function toolCard(tool, i, featured) {
+      const b = document.createElement("button");
+      b.className = "tool-card" + (featured ? " featured" : "");
+      b.style.setProperty("--d", i);
+      b.dataset.search = toolSearchText(tool);
+      b.dataset.toolId = tool.id;
+      b.innerHTML = '<div class="ic">' + ICONS[tool.icon] + '</div>' + (featured ? '<span class="badge-pop">★ Mais usada</span>' : '') + '<h3></h3><p></p><span class="go">' + ICONS.arrowR + "</span>";
+      b.querySelector("h3").textContent = tool.name;
+      b.querySelector("p").textContent = tool.desc;
+      b.addEventListener("click", () => openTool(tool.id));
+      return b;
+    }
+    const HOME_SECTIONS = { "view-home": ["sec-featured", "sec-all", "sec-pdf", "sec-img"], "view-video": ["sec-vid"], "view-audio": ["sec-aud"], "view-texto": ["sec-txt"] };
+    const SEARCH_SEC = { "view-home": "sec-search-main", "view-video": "sec-search-video", "view-audio": "sec-search-audio", "view-texto": "sec-search-texto" };
+    const SEARCH_GRID = { "view-home": "grid-search-main", "view-video": "grid-search-video", "view-audio": "grid-search-audio", "view-texto": "grid-search-texto" };
+    function showSearchResults(viewId, q) {
+      const sec = document.getElementById(SEARCH_SEC[viewId]);
+      const grid = document.getElementById(SEARCH_GRID[viewId]);
+      if (!sec || !grid) return;
+      const res = TOOLS.filter((t) => matchesQuery(t, q)).slice().sort(byPriority);
+      grid.innerHTML = "";
+      res.forEach((t, i) => grid.appendChild(toolCard(t, i, false)));
+      const sub = sec.querySelector(".sec-search-sub");
+      if (sub) sub.textContent = res.length
+        ? res.length + (res.length === 1 ? " ferramenta encontrada" : " ferramentas encontradas") + " em todos os Descola para “" + q + "” — toque em um resultado para abrir na página certa."
+        : "Nenhuma ferramenta encontrada para “" + q + "”. Tente “comprimir”, “ocr”, “áudio”, “gif”, “fundo” ou “pdf”.";
+      (HOME_SECTIONS[viewId] || []).forEach((id) => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+      if (viewId === "view-home" && els["empty-search"]) els["empty-search"].classList.remove("show");
+      sec.hidden = false;
+    }
+    function hideSearchResults(viewId) {
+      const sec = document.getElementById(SEARCH_SEC[viewId]);
+      if (sec) sec.hidden = true;
+      if (viewId !== "view-home") (HOME_SECTIONS[viewId] || []).forEach((id) => { const el = document.getElementById(id); if (el) el.style.display = ""; });
+    }
+    function handleSearchInput(input) {
+      const view = input.closest(".view");
+      if (!view) return;
+      const q = input.value.trim();
+      if (q) showSearchResults(view.id, q);
+      else if (view.id === "view-home") applyFilter();
+      else hideSearchResults(view.id);
+    }
+    function resetSearchUI() {
+      $$(".search-input").forEach((inp) => { inp.value = ""; });
+      Object.keys(SEARCH_SEC).forEach((viewId) => hideSearchResults(viewId));
+      try { applyFilter(); } catch (e) {}
+    }
     function buildHome() {
-      const mk = (tool, i, featured) => {
-        const b = document.createElement("button");
-        b.className = "tool-card" + (featured ? " featured" : "");
-        b.style.setProperty("--d", i);
-        b.dataset.search = (tool.name + " " + tool.desc).toLowerCase();
-        b.dataset.toolId = tool.id;
-        b.innerHTML = '<div class="ic">' + ICONS[tool.icon] + '</div>' + (featured ? '<span class="badge-pop">★ Mais usada</span>' : '') + '<h3></h3><p></p><span class="go">' + ICONS.arrowR + "</span>";
-        b.querySelector("h3").textContent = tool.name;
-        b.querySelector("p").textContent = tool.desc;
-        b.addEventListener("click", () => openTool(tool.id));
-        return b;
-      };
       const gp = $("#grid-pdf"), gi = $("#grid-img"), ga = $("#grid-all"), gf = $("#grid-featured"), gv = $("#grid-vid"), gu = $("#grid-audio"), gt = $("#grid-texto");
       gp.innerHTML = ""; gi.innerHTML = ""; if (ga) ga.innerHTML = ""; if (gf) gf.innerHTML = ""; if (gv) gv.innerHTML = ""; if (gu) gu.innerHTML = ""; if (gt) gt.innerHTML = "";
       // Mais usadas no topo da aba Todas — Remover fundo primeiro, Juntar PDF em seguida
       FEATURED_IDS.forEach((id, i) => {
         const t = TOOLS.find((x) => x.id === id);
-        if (t && gf) gf.appendChild(mk(t, i, true));
+        if (t && gf) gf.appendChild(toolCard(t, i, true));
       });
-      // Todas as demais (PDF e imagem), em ordem de prioridade de uso — vídeos ficam na aba própria
-      const rest = TOOLS.filter((t) => FEATURED_IDS.indexOf(t.id) === -1 && t.cat !== "vid" && t.cat !== "txt").slice().sort(byPriority);
-      rest.forEach((t, i) => { if (ga) ga.appendChild(mk(t, i, false)); });
+      // Aba Todas = só PDF e imagem do Descola Imagem. Vídeo, áudio e texto têm
+      // seus próprios Descola e NÃO entram aqui (quem mistura tudo é a busca).
+      const rest = TOOLS.filter((t) => FEATURED_IDS.indexOf(t.id) === -1 && t.cat !== "vid" && t.cat !== "aud" && t.cat !== "txt").slice().sort(byPriority);
+      rest.forEach((t, i) => { if (ga) ga.appendChild(toolCard(t, i, false)); });
       // Abas PDF / Imagem também ordenadas por prioridade (Remover fundo lidera Imagem, Juntar lidera PDF)
-      TOOLS.filter((t) => t.cat === "pdf").slice().sort(byPriority).forEach((t, i) => gp.appendChild(mk(t, i, FEATURED_IDS.indexOf(t.id) >= 0)));
-      TOOLS.filter((t) => t.cat === "img").slice().sort(byPriority).forEach((t, i) => gi.appendChild(mk(t, i, FEATURED_IDS.indexOf(t.id) >= 0)));
-      // Aba Vídeos — Comprimir vídeo e Vídeo para GIF em destaque
+      TOOLS.filter((t) => t.cat === "pdf").slice().sort(byPriority).forEach((t, i) => gp.appendChild(toolCard(t, i, FEATURED_IDS.indexOf(t.id) >= 0)));
+      TOOLS.filter((t) => t.cat === "img").slice().sort(byPriority).forEach((t, i) => gi.appendChild(toolCard(t, i, FEATURED_IDS.indexOf(t.id) >= 0)));
+      // Descola Vídeo — Comprimir vídeo e Vídeo para GIF em destaque
       const VID_FEATURED = ["comprimir-video", "video-para-gif"];
-      TOOLS.filter((t) => t.cat === "vid").forEach((t, i) => { if (gv) gv.appendChild(mk(t, i, VID_FEATURED.indexOf(t.id) >= 0)); });
+      TOOLS.filter((t) => t.cat === "vid").forEach((t, i) => { if (gv) gv.appendChild(toolCard(t, i, VID_FEATURED.indexOf(t.id) >= 0)); });
       // Descola Áudio — Transcrever e Converter em destaque
       const AUD_FEATURED = ["transcrever-audio", "converter-audio"];
-      TOOLS.filter((t) => t.cat === "aud").forEach((t, i) => { if (gu) gu.appendChild(mk(t, i, AUD_FEATURED.indexOf(t.id) >= 0)); });
+      TOOLS.filter((t) => t.cat === "aud").forEach((t, i) => { if (gu) gu.appendChild(toolCard(t, i, AUD_FEATURED.indexOf(t.id) >= 0)); });
       // Descola Texto — OCR e Contador em destaque
       const TXT_FEATURED = ["ocr-texto", "contador-texto"];
-      TOOLS.filter((t) => t.cat === "txt").forEach((t, i) => { if (gt) gt.appendChild(mk(t, i, TXT_FEATURED.indexOf(t.id) >= 0)); });
+      TOOLS.filter((t) => t.cat === "txt").forEach((t, i) => { if (gt) gt.appendChild(toolCard(t, i, TXT_FEATURED.indexOf(t.id) >= 0)); });
       applyFilter();
     }
     function applyFilter() {
-      // A busca e as abas filtram só o Descola principal (PDF e imagem).
-      // O Descola Vídeo é um site separado, com página própria — não é afetado aqui.
-      const q = els["search"] ? els["search"].value.trim().toLowerCase() : "";
+      // Com texto na busca do Descola Imagem, quem manda é a busca global
+      // (seção "Resultados da busca"). Sem texto, valem as abas Todas/PDF/Imagem.
+      const q = els["search"] ? els["search"].value.trim() : "";
+      if (q) { showSearchResults("view-home", q); return; }
+      hideSearchResults("view-home");
       const cat = document.querySelector(".tab.on") ? document.querySelector(".tab.on").dataset.cat : "all";
       $$("#view-home .tool-card").forEach((card) => {
-        const matchQ = !q || (card.dataset.search || "").indexOf(q) >= 0;
-        card.style.display = matchQ ? "" : "none";
+        if (card.closest(".sec-search")) return;
+        card.style.display = "";
       });
       const hasIn = (sel) => $$(sel + " .tool-card").some((c) => c.style.display !== "none");
       const featVisible = hasIn("#grid-featured");
@@ -5420,7 +5609,11 @@
       dz.addEventListener("drop", (e) => { if (e.dataTransfer) addFiles(e.dataTransfer.files); });
       document.addEventListener("dragover", (e) => e.preventDefault());
       document.addEventListener("drop", (e) => e.preventDefault());
-      els["search"].addEventListener("input", applyFilter);
+      $$(".search-input").forEach((inp) => inp.addEventListener("input", () => handleSearchInput(inp)));
+      // erro de validação some assim que a pessoa volta a digitar ou colar algo
+      document.addEventListener("input", () => {
+        if (els["view-tool"] && els["view-tool"].classList.contains("on")) clearError();
+      });
       $$(".tab").forEach((tab) => tab.addEventListener("click", () => {
         $$(".tab").forEach((t) => t.classList.remove("on"));
         tab.classList.add("on");
@@ -5431,8 +5624,24 @@
 </script>
 <script>
     "use strict";
-    /* ================= Navegação entre os sites: Descola ⇄ Descola Vídeo ================= */
+    /* ================= Navegação entre os sites + rotas por hash =================
+       Rotas: #/imagem, #/video, #/audio, #/texto e #/<site>/<ferramenta>
+       (ex.: #/audio/transcrever-audio). Abrir um link direto ou recarregar
+       restaura o subsite/ferramenta da URL; o voltar do navegador anda na
+       pilha de rotas; o título da aba acompanha a página atual. */
     var currentSite = "main";
+    var SITE_SLUG = { main: "imagem", video: "video", audio: "audio", texto: "texto" };
+    var SLUG_SITE = { imagem: "main", video: "video", audio: "audio", texto: "texto" };
+    var SITE_NAMES = { main: "Descola Imagem", video: "Descola Vídeo", audio: "Descola Áudio", texto: "Descola Texto" };
+    var SITE_HOME_TITLES = {
+      main: "Descola Imagem — Ferramentas de PDF e imagem grátis",
+      video: "Descola Vídeo — Ferramentas de vídeo grátis",
+      audio: "Descola Áudio — Ferramentas de áudio grátis",
+      texto: "Descola Texto — Ferramentas de texto grátis"
+    };
+    var currentRouteKey = null;
+    var routeIdx = 0;
+    var visitedSites = {};
     function setSection(name) {
       var rootEl = document.documentElement;
       if (rootEl.dataset.section !== name) {
@@ -5440,6 +5649,54 @@
         rootEl.classList.add("theming");
         setTimeout(function () { rootEl.classList.remove("theming"); }, 700);
       }
+    }
+    function routeKey(site, toolId) { return site + "/" + (toolId || ""); }
+    function updateTitle(site, toolId) {
+      if (toolId && typeof TOOLS !== "undefined") {
+        var t = TOOLS.find(function (x) { return x.id === toolId; });
+        if (t) { document.title = t.name + " — " + SITE_NAMES[site]; return; }
+      }
+      document.title = SITE_HOME_TITLES[site] || SITE_HOME_TITLES.main;
+    }
+    function syncRoute(site, toolId) {
+      updateTitle(site, toolId);
+      var key = routeKey(site, toolId);
+      if (key === currentRouteKey) return;
+      currentRouteKey = key;
+      var h = "#/" + (SITE_SLUG[site] || "imagem") + (toolId ? "/" + toolId : "");
+      if (window.location.hash !== h) {
+        try { routeIdx++; history.pushState({ descola: true, idx: routeIdx }, "", h); }
+        catch (e) { try { window.location.hash = h; } catch (e2) {} }
+      }
+    }
+    function parseRoute() {
+      var raw = (window.location.hash || "").replace(/^#\/?/, "");
+      var parts = raw.split("/").filter(Boolean);
+      var site = SLUG_SITE[parts[0] || "imagem"] || "main";
+      return { site: site, toolId: parts[1] || null };
+    }
+    function siteOfTool(tool) {
+      return tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : tool.cat === "txt" ? "texto" : "main";
+    }
+    function applyRouteFromHash() {
+      var r = parseRoute();
+      var tool = null;
+      if (r.toolId && typeof TOOLS !== "undefined") tool = TOOLS.find(function (x) { return x.id === r.toolId; }) || null;
+      if (tool) {
+        var s = siteOfTool(tool);
+        if (routeKey(s, tool.id) === currentRouteKey) return;
+        currentRouteKey = routeKey(s, tool.id);
+        if (typeof openTool === "function") openTool(tool.id);
+        else updateTitle(s, tool.id);
+      } else {
+        if (routeKey(r.site, null) === currentRouteKey) return;
+        currentRouteKey = routeKey(r.site, null);
+        showSite(r.site);
+      }
+    }
+    function historyBackToSite() {
+      if (routeIdx > 0) { history.back(); return true; }
+      return false;
     }
     function showSite(site) {
       currentSite = site === "video" ? "video" : site === "audio" ? "audio" : site === "texto" ? "texto" : "main";
@@ -5455,8 +5712,27 @@
       if (aud) aud.classList.toggle("on", currentSite === "audio");
       if (txt) txt.classList.toggle("on", currentSite === "texto");
       $$(".drawer-item").forEach(function (b) { b.classList.toggle("on", b.dataset.site === currentSite); });
+      // Ao REvisitar uma home, os cards entram sem o desfoque de estreia —
+      // a animação completa fica só para a primeira visita a cada Descola.
+      var viewEl = currentSite === "main" ? home : currentSite === "video" ? vid : currentSite === "audio" ? aud : txt;
+      if (viewEl) {
+        if (visitedSites[currentSite]) {
+          viewEl.classList.add("calm");
+          setTimeout(function () { viewEl.classList.remove("calm"); }, 160);
+        }
+        visitedSites[currentSite] = true;
+      }
+      if (typeof resetSearchUI === "function") { try { resetSearchUI(); } catch (e) {} }
+      syncRoute(currentSite, null);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    window.addEventListener("popstate", function (e) {
+      if (e.state && typeof e.state.idx === "number") routeIdx = e.state.idx;
+      else routeIdx = Math.max(0, routeIdx - 1);
+      applyRouteFromHash();
+    });
+    window.addEventListener("hashchange", function () { applyRouteFromHash(); });
+    document.addEventListener("DOMContentLoaded", function () { applyRouteFromHash(); });
 
     /* ================= Menu hambúrguer (Descola Vídeo) ================= */
     (function initSiteMenu() {
@@ -5500,7 +5776,7 @@
     /* ================= Dynamic Island — claro / noturno ================= */
     (function initThemeIsland(){
       var root = document.documentElement;
-      var manual = false;
+      var manual = root.dataset.themeSaved === "1";
       var expandTimer = null, themeTimer = null;
       function current(){ return root.dataset.theme === "dark" ? "dark" : "light"; }
       function syncIsland(){
@@ -5536,6 +5812,7 @@
           expandTimer = setTimeout(function(){ island.classList.remove("is-expanded", "is-switching"); }, 1900);
         }
         applyTheme(next, true);
+        try{ window.localStorage.setItem("descola-theme", next); }catch(e){}
         if (typeof toast === "function") toast(next === "dark" ? "Modo noturno ativado." : "Modo claro ativado.");
       }
       function bind(){
