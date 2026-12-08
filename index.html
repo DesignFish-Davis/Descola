@@ -2864,33 +2864,76 @@
       return { format: f ? f.value : "wav", kbps: b ? parseInt(b.value, 10) : 192 };
     }
 
-    /* ---------- transcrição: modelo Whisper no navegador (download único) ---------- */
-    let _tfPromise = null, _transcriberPromise = null;
-    function loadTransformersLib() {
-      if (window.Transformers && window.Transformers.pipeline) return Promise.resolve();
+    /* ---------- IA no navegador: biblioteca + modelos sob demanda (download único) ----------
+       A biblioteca Transformers.js só existe como módulo ES (não define global em script
+       clássico), por isso é carregada com import() dinâmico na primeira utilização. */
+    let _tfPromise = null;
+    function loadAILib() {
       if (_tfPromise) return _tfPromise;
-      _tfPromise = new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js";
-        s.onload = () => resolve();
-        s.onerror = () => { _tfPromise = null; reject(new Error("Não foi possível baixar a biblioteca de transcrição. Verifique sua conexão com a internet e tente novamente.")); };
-        document.head.appendChild(s);
-      });
+      _tfPromise = import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js")
+        .then((T) => { try { T.env.allowLocalModels = false; } catch (e) {} return T; })
+        .catch(() => { _tfPromise = null; throw new Error("Não foi possível baixar a biblioteca de IA. Verifique sua conexão com a internet e tente novamente."); });
       return _tfPromise;
     }
-    function getTranscriber(progress) {
-      if (_transcriberPromise) return _transcriberPromise;
-      const T = window.Transformers;
-      try { T.env.allowLocalModels = false; } catch (e) {}
-      _transcriberPromise = T.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", {
+    const _aiPipes = {};
+    function getAIPipeline(key, task, model, progress, bandStart, bandEnd, label) {
+      if (_aiPipes[key]) return _aiPipes[key];
+      _aiPipes[key] = loadAILib().then((T) => T.pipeline(task, model, {
         quantized: true,
         progress_callback: (p) => {
           if (p && p.status === "progress" && typeof p.progress === "number") {
-            progress(0.10 + 0.18 * (p.progress / 100), "Baixando o modelo de voz… " + Math.round(p.progress) + "% (só na primeira vez)");
+            progress(bandStart + (bandEnd - bandStart) * (p.progress / 100), label + " " + Math.round(p.progress) + "% (só na primeira vez)");
           }
         }
-      }).catch((e) => { _transcriberPromise = null; throw new Error("Falha ao preparar o modelo de transcrição. Tente novamente em instantes."); });
-      return _transcriberPromise;
+      })).catch(() => { delete _aiPipes[key]; throw new Error("Falha ao baixar o modelo de IA. Confira a conexão e tente novamente — o que já baixou fica salvo no navegador."); });
+      return _aiPipes[key];
+    }
+    /* ---------- remoção de ruído com IA: RNNoise (rede neural em WebAssembly) ---------- */
+    let _rnnoisePromise = null;
+    function loadRNNoise() {
+      if (_rnnoisePromise) return _rnnoisePromise;
+      _rnnoisePromise = import("https://cdn.jsdelivr.net/npm/@shiguredo/rnnoise-wasm@2025.1.5/dist/rnnoise.js")
+        .then((m) => m.Rnnoise.load())
+        .catch(() => { _rnnoisePromise = null; throw new Error("Não foi possível baixar a IA de remoção de ruído. Verifique sua conexão e tente novamente."); });
+      return _rnnoisePromise;
+    }
+    async function denoiseWithAI(buffer, progress) {
+      const rn = await loadRNNoise();
+      const conv = await convertAudioSR(buffer, 48000);
+      const work = getAudioCtx().createBuffer(conv.numberOfChannels, conv.length, 48000);
+      for (let c = 0; c < conv.numberOfChannels; c++) work.getChannelData(c).set(conv.getChannelData(c));
+      const nCh = work.numberOfChannels, total = work.length, frameSize = rn.frameSize;
+      const totalFrames = Math.max(1, Math.ceil(total / frameSize));
+      const states = [];
+      for (let c = 0; c < nCh; c++) states.push(rn.createDenoiseState());
+      const tick = () => new Promise((r) => setTimeout(r, 0));
+      try {
+        const frame = new Float32Array(frameSize);
+        for (let c = 0; c < nCh; c++) {
+          const ch = work.getChannelData(c);
+          for (let f = 0; f < totalFrames; f++) {
+            const off = f * frameSize;
+            for (let i = 0; i < frameSize; i++) { const s = off + i < total ? ch[off + i] : 0; frame[i] = Math.max(-1, Math.min(1, s)) * 32767; }
+            states[c].processFrame(frame);
+            for (let i = 0; i < frameSize && off + i < total; i++) ch[off + i] = frame[i] / 32767;
+            if (f % 1500 === 1499) { progress(0.30 + 0.50 * ((c * totalFrames + f) / (nCh * totalFrames)), "Removendo o ruído com a IA…"); await tick(); }
+          }
+        }
+      } finally { states.forEach((s) => { try { s.destroy(); } catch (e) {} }); }
+      progress(0.82, "Ruído removido pela IA.");
+      return work;
+    }
+    function splitTextForSpeech(text, max) {
+      const parts = [];
+      const sentences = text.match(/[^.!?…]+[.!?…]*\s*/g) || [text];
+      let cur = "";
+      sentences.forEach((s) => {
+        if (cur && (cur + s).length > max) { parts.push(cur.trim()); cur = ""; }
+        while (s.length > max) { parts.push(s.slice(0, max).trim()); s = s.slice(max); }
+        cur += s;
+      });
+      if (cur.trim()) parts.push(cur.trim());
+      return parts.filter(Boolean);
     }
     async function audioTo16kMono(buffer) {
       const len = Math.max(1, Math.round(buffer.duration * 16000));
@@ -2911,7 +2954,7 @@
       {
         id: "transcrever-audio", cat: "aud", icon: "transcript",
         name: "Transcrever áudio e vídeo",
-        desc: "Transforme gravações, reuniões, aulas e vídeos em texto em português — com opção de legenda SRT com tempos.",
+        desc: "Transforme gravações, reuniões, aulas e vídeos em texto com a IA Whisper rodando no seu aparelho — escolha o modelo pela qualidade — com opção de legenda SRT com tempos.",
         dzTitle: "Arraste um áudio ou vídeo aqui", dzSub: "MP3, WAV, M4A, MP4, MOV e mais · até 30 minutos por arquivo",
         accept: AUD_VID_ACCEPT, multiple: false,
         validate: (f) => isAudioFile(f) || isVideoFile(f), runLabel: "Transcrever agora",
@@ -2919,9 +2962,15 @@
           state.editor = state.editor || {};
           state.editor.tsStamps = false;
           const g = document.createElement("div"); g.className = "opt-grid";
+          const model = fieldSelect("Modelo de IA da transcrição", "opt-tr-model", [
+            { v: "Xenova/whisper-small", t: "Whisper Small — qualidade máxima (download único de ~240 MB)" },
+            { v: "Xenova/whisper-base", t: "Whisper Base — equilibrado (download único de ~75 MB)" },
+            { v: "Xenova/whisper-tiny", t: "Whisper Tiny — mais rápido (download único de ~40 MB)" }
+          ], "Xenova/whisper-base", "IA dedicada só à transcrição, executada no seu aparelho: nenhum áudio sai do navegador. O modelo é baixado uma única vez e fica salvo; a transcrição pode levar alguns minutos em arquivos longos.");
+          g.appendChild(model.wrap);
           const lang = fieldSelect("Idioma da fala", "opt-tr-lang", [
             { v: "portuguese", t: "Português" }, { v: "english", t: "Inglês" }, { v: "spanish", t: "Espanhol" }, { v: "auto", t: "Detectar automaticamente" }
-          ], "portuguese", "Na primeira vez, o modelo de voz (cerca de 40 MB) é baixado e fica salvo no navegador. A transcrição roda no seu aparelho e pode levar alguns minutos em arquivos longos.");
+          ], "portuguese");
           g.appendChild(lang.wrap); container.appendChild(g);
           segControl(container, "Gerar também legenda com tempos (.srt)", [
             { v: "nao", t: "Não, só o texto" }, { v: "sim", t: "Sim, gerar SRT" }
@@ -2943,9 +2992,10 @@
           const buffer = await getDecoded(state);
           if (buffer.duration > 1800) throw new Error("Este arquivo tem mais de 30 minutos. Corte o trecho mais importante com a ferramenta Cortar áudio e transcreva em partes.");
           const samples = await audioTo16kMono(buffer);
-          progress(0.08, "Carregando a biblioteca de transcrição…");
-          await loadTransformersLib();
-          const transcriber = await getTranscriber(progress);
+          progress(0.08, "Carregando a IA de transcrição…");
+          const modelEl = document.getElementById("opt-tr-model");
+          const modelId = modelEl ? modelEl.value : "Xenova/whisper-base";
+          const transcriber = await getAIPipeline("asr:" + modelId, "automatic-speech-recognition", modelId, progress, 0.10, 0.30, "Baixando o modelo de voz…");
           progress(0.32, "Transcrevendo… arquivos longos podem levar alguns minutos.");
           const lang = document.getElementById("opt-tr-lang").value;
           const wantStamps = !!(state.editor && state.editor.tsStamps);
@@ -3066,40 +3116,51 @@
       {
         id: "remover-ruido", cat: "aud", icon: "noise",
         name: "Remover ruído do áudio",
-        desc: "Atenua chiado, ventilador e ruído constante de fundo para a voz ficar limpa e em destaque.",
+        desc: "Rede neural (RNNoise) separa a voz do ruído de fundo — chiado, ventilador, trânsito — direto no navegador, sem enviar seu áudio.",
         dzTitle: "Arraste um áudio aqui", dzSub: "MP3, WAV, M4A e mais · ideal para gravações de celular e reuniões",
         accept: AUD_ACCEPT, multiple: false,
         validate: isAudioFile, runLabel: "Limpar o áudio",
         renderOptions(container, state) {
           state.editor = state.editor || {};
           state.editor.nrLevel = "leve";
-          segControl(container, "Intensidade da limpeza", [
+          state.editor.nrMode = "ia";
+          segControl(container, "Método de limpeza", [
+            { v: "ia", t: "IA neural (RNNoise) — separa voz de ruído" }, { v: "filtros", t: "Filtros clássicos — instantâneo, sem download" }
+          ], "ia", (v) => { state.editor.nrMode = v; });
+          segControl(container, "Intensidade (só nos filtros clássicos)", [
             { v: "leve", t: "Leve — preserva a voz natural" }, { v: "forte", t: "Forte — ruído bem mais alto que a voz" }
           ], "leve", (v) => { state.editor.nrLevel = v; });
           const note = document.createElement("p"); note.className = "hint";
-          note.textContent = "A limpeza usa filtros de frequência e compressão de dinâmica no seu navegador: reduz o ruído constante (chiado, ar-condicionado, ventilador) e equilibra a voz. Ruídos variáveis, como música de fundo, são apenas atenuados.";
+          note.textContent = "A IA neural (RNNoise, download único de ~5 MB) aprendeu a diferença entre voz e ruído: ataca chiado, ventilador, ar-condicionado e burburinho preservando a fala, e roda toda no seu aparelho. Os filtros clássicos cortam as frequências fora da faixa da voz e equilibram o volume. Música de fundo, por ser parecida com voz, é apenas atenuada nos dois métodos.";
           container.appendChild(note);
           audFormatFields(container);
         },
         setupEditor(state) { return setupAudioPreview(state, "Ouça o original antes de limpar."); },
         async process(state, progress) {
-          progress(0.2, "Lendo o áudio…");
+          progress(0.15, "Lendo o áudio…");
           const buffer = await getDecoded(state);
-          const strong = state.editor && state.editor.nrLevel === "forte";
-          progress(0.5, "Removendo o ruído de fundo…");
-          const cleaned = await renderAudioFx(buffer, (oc, src) => {
-            const hp = oc.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = strong ? 180 : 90; hp.Q.value = 0.7;
-            const lp = oc.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = strong ? 7500 : 12000; lp.Q.value = 0.5;
-            const comp = oc.createDynamicsCompressor();
-            comp.threshold.value = strong ? -18 : -26; comp.knee.value = 18; comp.ratio.value = strong ? 8 : 4;
-            comp.attack.value = 0.003; comp.release.value = 0.25;
-            src.connect(hp); hp.connect(lp); lp.connect(comp);
-            return comp;
-          });
+          const useAI = !(state.editor && state.editor.nrMode === "filtros");
+          let cleaned;
+          if (useAI) {
+            progress(0.25, "Preparando a IA de remoção de ruído…");
+            cleaned = await denoiseWithAI(buffer, progress);
+          } else {
+            const strong = state.editor && state.editor.nrLevel === "forte";
+            progress(0.5, "Removendo o ruído de fundo…");
+            cleaned = await renderAudioFx(buffer, (oc, src) => {
+              const hp = oc.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = strong ? 180 : 90; hp.Q.value = 0.7;
+              const lp = oc.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = strong ? 7500 : 12000; lp.Q.value = 0.5;
+              const comp = oc.createDynamicsCompressor();
+              comp.threshold.value = strong ? -18 : -26; comp.knee.value = 18; comp.ratio.value = strong ? 8 : 4;
+              comp.attack.value = 0.003; comp.release.value = 0.25;
+              src.connect(hp); hp.connect(lp); lp.connect(comp);
+              return comp;
+            });
+          }
           progress(0.85, "Gerando o áudio limpo…");
           const { format, kbps } = audOutFormat();
           const out = encodeAudioBuffer(cleaned, format, kbps);
-          return { results: [{ name: baseName(state.files[0].name) + "-sem-ruido." + out.ext, blob: out.blob, note: fmtTime(cleaned.duration) }], summary: "Ruído de fundo atenuado e voz em destaque — compare com o original na prévia." };
+          return { results: [{ name: baseName(state.files[0].name) + "-sem-ruido." + out.ext, blob: out.blob, note: fmtTime(cleaned.duration) }], summary: useAI ? "A IA neural removeu o ruído de fundo preservando a voz — compare com o original na prévia." : "Ruído de fundo atenuado com filtros e voz em destaque — compare com o original na prévia." };
         }
       },
       {
@@ -3152,26 +3213,48 @@
       {
         id: "texto-para-voz", cat: "aud", icon: "voice", noFile: true,
         name: "Texto para voz",
-        desc: "Digite ou cole um texto e ouça ele falado em voz alta, com as vozes do seu aparelho.",
+        desc: "Digite ou cole um texto e ouça ele falado: voz neural em português que gera arquivo para baixar, ou as vozes do seu aparelho.",
         dzTitle: "", dzSub: "",
         accept: "", multiple: false,
-        runLabel: "Ouvir o texto",
-        renderOptions(container) {
+        runLabel: "Gerar a voz",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.ttsMode = "ia";
           const g = document.createElement("div"); g.className = "opt-grid";
           const wrap = document.createElement("div"); wrap.className = "field";
           const l = document.createElement("label"); l.htmlFor = "opt-tts-text"; l.textContent = "Texto para falar";
           const ta = document.createElement("textarea"); ta.id = "opt-tts-text"; ta.placeholder = "Digite ou cole aqui o texto que você quer ouvir…"; ta.maxLength = 4000;
           wrap.appendChild(l); wrap.appendChild(ta); g.appendChild(wrap);
-          const voice = fieldSelect("Voz", "opt-tts-voice", [{ v: "", t: "Voz padrão do aparelho" }], "");
-          g.appendChild(voice.wrap); container.appendChild(g);
+          container.appendChild(g);
+          segControl(container, "Qual voz usar", [
+            { v: "ia", t: "Voz neural (IA) — gera arquivo p/ baixar" }, { v: "aparelho", t: "Voz do aparelho — instantânea, só ouve" }
+          ], "ia", (v) => {
+            state.editor.ttsMode = v;
+            const dev = document.getElementById("tts-device-fields");
+            if (dev) dev.style.display = v === "aparelho" ? "" : "none";
+          });
+          const hint = document.createElement("p"); hint.className = "hint";
+          hint.textContent = "A voz neural usa o modelo MMS em português, roda no seu aparelho (download único de ~37 MB) e gera um arquivo WAV para baixar — até 1.500 caracteres por vez. A voz do aparelho é instantânea e usa as vozes instaladas no sistema, mas não gera arquivo.";
+          container.appendChild(hint);
+          const slot = document.createElement("div");
+          slot.style.display = "none"; slot.style.marginTop = "12px";
+          const player = document.createElement("audio");
+          player.controls = true; player.style.width = "100%";
+          slot.appendChild(player); container.appendChild(slot);
+          state.editor.ttsSlot = slot; state.editor.ttsAudio = player;
+          const dev = document.createElement("div");
+          dev.id = "tts-device-fields"; dev.style.display = "none";
+          const voice = fieldSelect("Voz do aparelho", "opt-tts-voice", [{ v: "", t: "Voz padrão do aparelho" }], "");
+          dev.appendChild(voice.wrap);
           const g2 = document.createElement("div"); g2.className = "opt-grid";
           const rate = fieldRange("Velocidade da fala", "opt-tts-rate", 50, 150, 100, "%");
           const pitch = fieldRange("Tom da voz", "opt-tts-pitch", 50, 150, 100, "%");
-          g2.appendChild(rate.wrap); g2.appendChild(pitch.wrap); container.appendChild(g2);
+          g2.appendChild(rate.wrap); g2.appendChild(pitch.wrap); dev.appendChild(g2);
           const stop = document.createElement("button");
           stop.type = "button"; stop.className = "btn-ghost"; stop.style.marginTop = "12px"; stop.textContent = "Parar a fala";
           stop.addEventListener("click", () => { try { window.speechSynthesis.cancel(); } catch (e) {} });
-          container.appendChild(stop);
+          dev.appendChild(stop);
+          container.appendChild(dev);
           const fillVoices = () => {
             if (!("speechSynthesis" in window)) return;
             const sel = document.getElementById("opt-tts-voice");
@@ -3193,10 +3276,41 @@
           if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = fillVoices;
         },
         async process(state, progress) {
-          if (!("speechSynthesis" in window)) throw new Error("Este navegador não tem síntese de voz. Tente no Chrome, Edge ou Safari.");
           const ta = document.getElementById("opt-tts-text");
           const text = ta ? ta.value.trim() : "";
-          if (!text) throw new Error("Digite ou cole um texto no campo acima para ouvir a fala.");
+          if (!text) throw new Error("Digite ou cole um texto no campo acima para gerar a fala.");
+          const mode = (state.editor && state.editor.ttsMode) || "ia";
+          if (mode === "ia") {
+            if (text.length > 1500) throw new Error("Na voz neural, gere até 1.500 caracteres por vez — divida textos longos em partes, por favor.");
+            progress(0.06, "Preparando a voz neural…");
+            const synth = await getAIPipeline("tts:mms-por", "text-to-speech", "Xenova/mms-tts-por", progress, 0.08, 0.32, "Baixando a voz neural…");
+            const chunks = splitTextForSpeech(text, 280);
+            let sr = 16000;
+            const parts = [];
+            for (let i = 0; i < chunks.length; i++) {
+              progress(0.35 + 0.55 * (i / chunks.length), "Gerando a fala… parte " + (i + 1) + " de " + chunks.length);
+              const out = await synth(chunks[i]);
+              if (!out || !out.audio) throw new Error("A voz neural não conseguiu gerar este trecho. Tente um texto menor.");
+              if (out.sampling_rate) sr = out.sampling_rate;
+              parts.push(out.audio);
+              if (i < chunks.length - 1) parts.push(new Float32Array(Math.floor(sr * 0.18)));
+            }
+            progress(0.94, "Montando o arquivo de áudio…");
+            const totalLen = parts.reduce((a, p) => a + p.length, 0);
+            const buf = getAudioCtx().createBuffer(1, totalLen, sr);
+            const chData = buf.getChannelData(0);
+            let off = 0;
+            parts.forEach((p) => { chData.set(p, off); off += p.length; });
+            const blob = encodeWavBlob(buf);
+            if (state.editor.ttsAudio && state.editor.ttsSlot) {
+              if (state.editor.ttsUrl) URL.revokeObjectURL(state.editor.ttsUrl);
+              state.editor.ttsUrl = URL.createObjectURL(blob);
+              state.editor.ttsAudio.src = state.editor.ttsUrl;
+              state.editor.ttsSlot.style.display = "block";
+            }
+            return { results: [{ name: "texto-para-voz.wav", blob, note: fmtTime(buf.duration) + " de fala gerada" }], summary: "Voz neural gerada no seu aparelho: ouça no player das opções acima ou baixe o arquivo WAV." };
+          }
+          if (!("speechSynthesis" in window)) throw new Error("Este navegador não tem síntese de voz. Tente no Chrome, Edge ou Safari — ou use a voz neural.");
           progress(0.5, "Preparando a voz…");
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
