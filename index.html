@@ -1049,6 +1049,60 @@
       .cap-badge.a{ background:#16a34a; } .cap-badge.b{ background:#d97706; } .cap-badge.c{ background:#6b7280; }
       .cap-row b{ display:block; font-size:.98rem; }
       .cap-row p{ margin:3px 0 0; color:var(--ink-2); font-size:.88rem; line-height:1.45; }
+      /* ============================================================
+         TIMELINE ESTILO CAPCUT — playhead central fixo, filmstrip,
+         alças de corte, zoom, barra contextual e painéis por ferramenta
+         ============================================================ */
+      #ved-seek{ display:none !important; }
+      .cap-tl-wrap{ margin-top:14px; border:1px solid var(--stroke); border-radius:20px; background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); overflow:hidden; }
+      .cap-tl-head{ display:flex; align-items:center; gap:7px; padding:9px 11px; border-bottom:1px solid var(--stroke); flex-wrap:wrap; }
+      .cap-tl-time{ font-variant-numeric:tabular-nums; font-weight:800; font-size:.92rem; margin-right:auto; }
+      .cap-tl-time small{ color:var(--ink-3); font-weight:600; }
+      .cap-tl-btn{ flex:none; min-width:38px; height:38px; min-height:38px; padding:0 10px; border-radius:12px; border:1px solid var(--stroke); background:var(--glass-strong); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; font:inherit; font-size:.8rem; font-weight:700; transition:all .25s var(--spring); }
+      .cap-tl-btn:hover{ transform:translateY(-1px); }
+      .cap-tl-btn:active{ transform:scale(.93); }
+      .cap-tl-btn:disabled{ opacity:.38; cursor:default; transform:none; }
+      .cap-tl-btn svg{ width:17px; height:17px; }
+      .cap-tl-view{ position:relative; }
+      .cap-tl-scroll{ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:thin; overscroll-behavior-x:contain; }
+      .cap-tl-content{ position:relative; box-sizing:border-box; min-height:158px; }
+      .cap-ruler{ position:relative; height:20px; border-bottom:1px solid var(--stroke); }
+      .cap-tick{ position:absolute; top:0; bottom:0; border-left:1px solid var(--stroke-strong); font-size:.6rem; font-weight:600; color:var(--ink-3); padding:3px 0 0 4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .cap-lane{ position:relative; margin:7px 0; border-radius:9px; background:rgba(120,140,170,.10); }
+      .cap-lane-video{ height:62px; background:rgba(0,0,0,.28); }
+      .cap-lane-text{ height:30px; }
+      .cap-lane-audio{ height:30px; }
+      .cap-clip{ position:absolute; top:0; bottom:0; border-radius:8px; background:#0b3d20; border:1px solid rgba(255,255,255,.28); cursor:pointer; box-sizing:border-box; }
+      .cap-clip .strip{ position:absolute; inset:0; border-radius:7px; background-size:auto 100%; background-repeat:repeat-x; background-position:left center; opacity:.92; pointer-events:none; }
+      .cap-clip .cap-clip-label{ position:absolute; left:7px; bottom:4px; right:7px; color:#fff; font-size:.66rem; font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+      .cap-clip.txt{ background:linear-gradient(180deg,#0ea5e9,#0369a1); }
+      .cap-clip.stk{ background:linear-gradient(180deg,#f59e0b,#b45309); }
+      .cap-clip.aud{ background:linear-gradient(180deg,#a855f7,#7e22ce); }
+      .cap-clip .cap-ov-label{ position:absolute; inset:0; display:flex; align-items:center; padding:0 8px; color:#fff; font-size:.68rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+      .cap-clip.sel{ border:2px solid #fff; box-shadow:0 0 0 2px var(--blue), 0 6px 18px -6px rgba(0,0,0,.55); z-index:4; }
+      .cap-handle{ position:absolute; top:-3px; bottom:-3px; width:17px; background:#fff; cursor:ew-resize; touch-action:none; z-index:6; box-shadow:0 2px 8px rgba(0,0,0,.45); }
+      .cap-handle.l{ left:-9px; border-radius:6px 2px 2px 6px; }
+      .cap-handle.r{ right:-9px; border-radius:2px 6px 6px 2px; }
+      .cap-handle::after{ content:""; position:absolute; top:50%; left:50%; width:5px; height:20px; transform:translate(-50%,-50%); border-left:2px solid rgba(0,0,0,.45); border-right:2px solid rgba(0,0,0,.45); }
+      .cap-clip.ov{ touch-action:none; }
+      .cap-playhead{ position:absolute; left:50%; top:0; bottom:0; width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 0 14px rgba(34,197,94,.85); z-index:9; pointer-events:none; }
+      .cap-playhead::before{ content:""; position:absolute; top:0; left:50%; transform:translateX(-50%); border:6px solid transparent; border-top:9px solid #fff; border-bottom:0; }
+      .cap-tl-hint{ padding:8px 12px 10px; font-size:.78rem; color:var(--ink-3); border-top:1px solid var(--stroke); }
+      .cap-ctx{ display:none; gap:6px; overflow-x:auto; padding:12px 2px 2px; scrollbar-width:none; }
+      .cap-ctx::-webkit-scrollbar{ display:none; }
+      .cap-ctx.show{ display:flex; animation:rise .35s var(--spring) both; }
+      .cap-ctx .cap-ctx-label{ flex:none; align-self:center; font-size:.74rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-3); padding-right:2px; max-width:92px; }
+      .cap-mainbar{ display:flex; gap:4px; overflow-x:auto; padding:10px 2px 2px; scrollbar-width:none; }
+      .cap-mainbar::-webkit-scrollbar{ display:none; }
+      .cap-tool{ flex:none; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:68px; padding:9px 6px 7px; border-radius:15px; border:1px solid transparent; background:transparent; color:var(--ink-2); font:inherit; font-size:.72rem; font-weight:700; cursor:pointer; transition:all .25s var(--spring); }
+      .cap-tool svg{ width:21px; height:21px; }
+      .cap-tool:hover{ color:var(--ink); transform:translateY(-1px); }
+      .cap-tool:active{ transform:scale(.94); }
+      .cap-tool.on{ color:var(--blue); background:var(--blue-soft); border-color:var(--stroke); }
+      .cap-tool.danger{ color:var(--danger); }
+      #view-video .ved-groups{ display:flex; flex-direction:column; gap:14px; margin-top:14px; }
+      #view-video .ved-group{ display:none; }
+      #view-video .ved-group.show{ display:flex; animation:rise .4s var(--spring) both; }
       @media (max-width:640px){
         .ved-panel{ padding:18px; }
         .ved-time{ min-width:84px; font-size:.84rem; }
@@ -1182,7 +1236,7 @@
 
         <section aria-label="Editor de vídeo">
           <h2 class="section-label">Editor de vídeo</h2>
-          <p class="section-sub">Importe vídeos e fotos, monte na linha do tempo, divida clipes, adicione textos, legendas, figurinhas, música e narração — a prévia mostra tudo em tempo real, antes de exportar.</p>
+          <p class="section-sub">Importe vídeos e fotos e edite como num software: o cursor branco fica fixo no centro e você arrasta a linha do tempo por baixo dele, apara os clipes pelas alças brancas nas pontas, divide no ponto exato, dá zoom com dois dedos e desfaz com Ctrl+Z. Textos, legendas, figurinhas, música e narração entram pelas ferramentas abaixo da timeline — a prévia mostra tudo em tempo real, antes de exportar.</p>
           <div class="panel ved-panel">
             <div class="dropzone" id="ved-drop" role="button" tabindex="0" aria-label="Adicionar vídeo para editar">
               <div class="dz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m10.5 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg></div>
@@ -1213,26 +1267,49 @@
                 </button>
                 <input type="range" id="ved-seek" min="0" max="0" step="0.05" value="0" aria-label="Posição no vídeo" />
                 <span class="ved-time" id="ved-time">0:00 / 0:00</span>
+                <span class="hint" style="margin:0">Arraste a linha do tempo para navegar — o cursor branco fica no centro, como no CapCut.</span>
               </div>
 
-              <div class="ved-timeline" aria-hidden="true">
-                <div class="ved-tl-track">
-                  <div class="ved-tl-sel" id="ved-tl-sel" style="left:0%;width:100%"></div>
-                  <div class="ved-tl-head" id="ved-tl-head" style="left:0%"></div>
+              <div class="cap-tl-wrap" id="cap-tl-wrap">
+                <div class="cap-tl-head">
+                  <span class="cap-tl-time"><span id="cap-time-cur">0:00</span> <small>/ <span id="cap-time-total">0:00</span></small></span>
+                  <button type="button" class="cap-tl-btn" id="cap-undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6 4.5 10l4 4"/><path d="M4.5 10H15a5 5 0 0 1 0 10h-3"/></svg></button>
+                  <button type="button" class="cap-tl-btn" id="cap-redo" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 6 4 4-4 4"/><path d="M19.5 10H9a5 5 0 0 0 0 10h3"/></svg></button>
+                  <button type="button" class="cap-tl-btn" id="cap-split-top" title="Dividir o clipe no cursor (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Dividir</button>
+                  <button type="button" class="cap-tl-btn" id="cap-zoom-out" title="Reduzir zoom da linha do tempo" aria-label="Reduzir zoom">−</button>
+                  <button type="button" class="cap-tl-btn" id="cap-zoom-fit" title="Encaixar tudo na tela">Encaixar</button>
+                  <button type="button" class="cap-tl-btn" id="cap-zoom-in" title="Aumentar zoom da linha do tempo" aria-label="Aumentar zoom">+</button>
+                  <button type="button" class="cap-tl-btn" id="cap-add-top" title="Adicionar vídeo ou foto ao fim da linha do tempo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Mídia</button>
                 </div>
-                <div class="ved-tl-labels"><span id="ved-tl-start">Início 0:00</span><span id="ved-tl-end">Fim 0:00</span></div>
+                <div class="cap-tl-view">
+                  <div class="cap-tl-scroll" id="cap-tl-scroll">
+                    <div class="cap-tl-content" id="cap-tl-content">
+                      <div class="cap-ruler" id="cap-ruler"></div>
+                      <div class="cap-lane cap-lane-video" id="ved-track-video" aria-label="Trilha de vídeo"></div>
+                      <div class="cap-lane cap-lane-text" id="ved-track-text" aria-label="Trilha de textos e figurinhas"></div>
+                      <div class="cap-lane cap-lane-audio" id="ved-track-audio" aria-label="Trilha de áudio"></div>
+                    </div>
+                  </div>
+                  <div class="cap-playhead" aria-hidden="true"></div>
+                </div>
+                <div class="cap-tl-hint">Toque num clipe para selecionar: as <b>alças brancas</b> nas pontas aparam o começo e o fim arrastando. Arraste textos e figurinhas pela trilha para mudar o momento deles. Dois dedos (ou +/−) dão zoom. Teclas: espaço = tocar/pausar · ←/→ = andar 1s · S = dividir · Del = excluir · Ctrl+Z = desfazer.</div>
               </div>
 
-              <div class="ved-tracks" id="ved-tracks" aria-label="Trilhas da linha do tempo">
-                <div class="ved-track"><span class="tk-label">Vídeo</span><div class="tk-lane" id="ved-track-video"></div></div>
-                <div class="ved-track"><span class="tk-label">Texto</span><div class="tk-lane" id="ved-track-text"></div></div>
-                <div class="ved-track"><span class="tk-label">Áudio</span><div class="tk-lane" id="ved-track-audio"></div></div>
+              <div class="cap-ctx" id="cap-ctx" aria-label="Ferramentas do item selecionado"></div>
+
+              <div class="cap-mainbar" id="cap-mainbar" role="tablist" aria-label="Ferramentas do editor">
+                <button type="button" class="cap-tool on" data-panel="editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>Editar</button>
+                <button type="button" class="cap-tool" data-panel="audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>Áudio</button>
+                <button type="button" class="cap-tool" data-panel="texto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9.5 20h5"/></svg>Texto</button>
+                <button type="button" class="cap-tool" data-panel="filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6z"/></svg>Filtros</button>
+                <button type="button" class="cap-tool" data-panel="ajustar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h6M15 7h4M5 17h2M11 17h8"/><circle cx="13" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Ajustar</button>
+                <button type="button" class="cap-tool" data-panel="formato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 5v14M10 9.5 15.5 12 10 14.5z" fill="currentColor" stroke="none" opacity=".9"/></svg>Formato</button>
+                <button type="button" class="cap-tool" data-panel="projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/></svg>Projeto</button>
               </div>
-              <p class="hint" style="margin-top:8px">Linha do tempo com várias trilhas, como no CapCut: clipes de vídeo em sequência, textos e figurinhas com tempo próprio e a trilha de música por baixo. Toque num clipe da trilha para selecioná-lo.</p>
 
               <div class="ved-groups">
-                <div class="ved-group">
-                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg></span>Cortar</h3>
+                <div class="ved-group show" data-panel="editar">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg></span>Cortar (ajuste fino)</h3>
                   <div class="field">
                     <label for="ved-start">Começa em <span class="range-val" id="ved-start-val">0:00</span></label>
                     <input type="range" id="ved-start" min="0" max="0" step="0.1" value="0" />
@@ -1248,7 +1325,7 @@
                   <p class="hint">Só o trecho entre o início e o fim entra no vídeo exportado. Use os botões para marcar o ponto exato que está na prévia.</p>
                 </div>
 
-                <div class="ved-group">
+                <div class="ved-group" data-panel="texto">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9.5 20h5"/></svg></span>Texto no vídeo</h3>
                   <div class="field">
                     <label for="ved-text">Seu texto</label>
@@ -1279,7 +1356,7 @@
                   </div>
                 </div>
 
-                <div class="ved-group">
+                <div class="ved-group" data-panel="ajustar">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h6M15 7h4M5 17h2M11 17h8"/><circle cx="13" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>Cor e velocidade</h3>
                   <div class="field">
                     <label for="ved-bright">Brilho <span class="range-val" id="ved-bright-val">100%</span></label>
@@ -1304,7 +1381,7 @@
                   </div>
                 </div>
 
-                <div class="ved-group">
+                <div class="ved-group" data-panel="formato">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 5v14M10 9.5 15.5 12 10 14.5z" fill="currentColor" stroke="none" opacity=".9"/></svg></span>Orientação e formato</h3>
                   <div class="field">
                     <label>Girar e espelhar</label>
@@ -1343,7 +1420,7 @@
                   </div>
                 </div>
 
-                <div class="ved-group">
+                <div class="ved-group show" data-panel="editar">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16"/></svg></span>Clipes da linha do tempo</h3>
                   <div class="ved-clip-list" id="ved-clip-list"></div>
                   <div class="ved-mini-row">
@@ -1355,7 +1432,7 @@
                   <p class="hint">Junte vários vídeos e fotos num vídeo só, reordene com as setas, duplique ou apague. “Dividir” parte o clipe selecionado onde a prévia está — o jeito CapCut de cortar no meio.</p>
                 </div>
 
-                <div class="ved-group">
+                <div class="ved-group" data-panel="filtros">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6z"/></svg></span>Filtros</h3>
                   <div class="ved-filter-grid" id="ved-filters"></div>
                   <div class="field">
@@ -1372,7 +1449,7 @@
                   </div>
                 </div>
 
-                <div class="ved-group">
+                <div class="ved-group" data-panel="filtros">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6l2-7 2 14 2-7h4"/></svg></span>Transição entre clipes</h3>
                   <div class="field">
                     <label>Estilo</label>
@@ -1390,7 +1467,7 @@
                   <p class="hint">A transição entra na virada de um clipe para o outro na exportação.</p>
                 </div>
 
-                <div class="ved-group ved-wide">
+                <div class="ved-group ved-wide" data-panel="texto">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9.5 20h5"/></svg></span>Textos e figurinhas (camadas)</h3>
                   <div class="ved-layer-list" id="ved-layer-list"></div>
                   <div class="opt-grid">
@@ -1432,7 +1509,7 @@
                   <p class="hint">Cada camada tem começo e fim próprios (3 segundos a partir do ponto da prévia — ajuste na lista). Figurinhas usam os emojis do seu aparelho, sem baixar nada.</p>
                 </div>
 
-                <div class="ved-group ved-wide">
+                <div class="ved-group ved-wide" data-panel="audio">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></span>Música, narração e legendas</h3>
                   <div class="opt-grid">
                     <div class="field">
@@ -1470,7 +1547,7 @@
                   </div>
                 </div>
 
-                <div class="ved-group ved-wide">
+                <div class="ved-group ved-wide" data-panel="projeto">
                   <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/></svg></span>Projeto</h3>
                   <div class="ved-mini-row">
                     <button type="button" class="ved-mini" id="ved-proj-save">Baixar arquivo do projeto</button>
@@ -1506,7 +1583,7 @@
           <h2 class="section-label">CapCut × Descola Vídeo: o que entra, o que vem depois</h2>
           <p class="section-sub">Inventário pesquisado em 8 de dezembro de 2026 nas fontes públicas do CapCut e em análises de 2026. Preços e o que é grátis ou Pro no CapCut variam por região, aparelho e data — as fontes divergem, então trate os valores como referência, não como promessa.</p>
           <div class="cap-table-wrap">
-            <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Edição e linha do tempo</b><p>Cortar, dividir, juntar vários clipes e fotos, reordenar, duplicar, congelar quadro, proporções 9:16, 16:9, 1:1 e 4:5 com fundo desfocado, velocidade, girar e espelhar — o núcleo gratuito do CapCut, aqui sem marca d'água e sem login.</p></div></div>
+            <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Edição e linha do tempo (interface do CapCut)</b><p>Timeline de verdade: cursor fixo no centro com a trilha deslizando por baixo, clipes como filmstrip de miniaturas do próprio vídeo, alças brancas nas pontas para aparar arrastando com a prévia acompanhando, zoom com dois dedos ou botões, barra de ferramentas que muda conforme a seleção (Dividir, Velocidade, Duplicar, Congelar, Excluir), desfazer/refazer e atalhos de teclado (espaço, setas, S, Del, Ctrl+Z). Cortar, dividir, juntar vários clipes e fotos, reordenar, duplicar, congelar quadro, proporções 9:16, 16:9, 1:1 e 4:5 com fundo desfocado, velocidade, girar e espelhar — o núcleo gratuito do CapCut, aqui sem marca d'água e sem login.</p></div></div>
             <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Texto, legendas e figurinhas</b><p>Camadas de texto com fontes abertas (Anton, Bebas, Montserrat, Pacifico, Marcador), animações de entrada, estilo de legenda viral, legendas manuais e importação de SRT, além de figurinhas de emoji do próprio aparelho.</p></div></div>
             <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Áudio do seu arquivo</b><p>Música de fundo escolhida por você, volume e fade, narração gravada no microfone e som original liga/desliga. A biblioteca de músicas em alta do CapCut é licenciada e não pode ser redistribuída num site gratuito — por isso aqui só entram arquivos seus ou livres de direitos.</p></div></div>
             <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Filtros, cor e transições</b><p>Presets de cor, brilho, contraste, saturação e vinheta, e transições entre clipes (esmaecer, via preto e zoom) aplicadas na exportação.</p></div></div>
@@ -5475,6 +5552,472 @@
         ved.busy = false;
         E["ved-export"].disabled = false;
       });
+
+      /* ============================================================
+         TIMELINE ESTILO CAPCUT — playhead fixo no centro, filmstrip
+         com miniaturas, alças de corte arrastáveis, zoom, barra
+         contextual, painéis por ferramenta, desfazer/refazer e
+         atalhos de teclado. Substitui a renderização antiga das
+         trilhas mantendo o mesmo modelo de dados (ved.clips etc.).
+         ============================================================ */
+      var capPx = 0;               // pixels por segundo (zoom da timeline)
+      var capSig = "";             // assinatura da última renderização
+      var capDrag = null;          // sessão de arraste ativa
+      var capProg = false;         // scroll programático em andamento
+      var capOvSel = null;         // camada selecionada {kind:'text'|'sticker', idx}
+      var capClipEls = {};         // id do clipe -> elemento na trilha
+      var capUndoStack = [], capRedoStack = [];
+      var capScrollEl = function () { return document.getElementById("cap-tl-scroll"); };
+      var capContentEl = function () { return document.getElementById("cap-tl-content"); };
+      var capPad = function () { var sl = capScrollEl(); return sl ? Math.round(sl.clientWidth / 2) : 160; };
+      function capFitPx() { var sl = capScrollEl(); var total = totalDur(); if (!sl || !total) return 28; var px = (sl.clientWidth * 0.92) / total; return Math.max(5, Math.min(90, px)); }
+      function capClamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+      /* ---------- desfazer / refazer ---------- */
+      function capSnap() {
+        return {
+          clips: ved.clips.map(function (c) { return { ref: c, start: c.start, end: c.end, speed: c.speed }; }),
+          texts: JSON.parse(JSON.stringify(ved.texts)), stickers: JSON.parse(JSON.stringify(ved.stickers)),
+          clipIdx: ved.clipIdx,
+          g: { text: ved.text, pos: ved.pos, size: ved.size, color: ved.color, bright: ved.bright, contrast: ved.contrast, sat: ved.sat, rot: ved.rot, flipH: ved.flipH, flipV: ved.flipV, aspect: ved.aspect, mute: ved.mute, quality: ved.quality, fxExtra: ved.fxExtra, filterPreset: ved.filterPreset, vig: ved.vig, bgmode: ved.bgmode, transition: ved.transition, transDur: ved.transDur, musicVol: ved.musicVol, musicFade: ved.musicFade }
+        };
+      }
+      function capPushHistory() { capUndoStack.push(capSnap()); if (capUndoStack.length > 40) capUndoStack.shift(); capRedoStack.length = 0; capUpdateUndoBtns(); }
+      function capRestore(s) {
+        ved.clips = s.clips.map(function (x) { x.ref.start = x.start; x.ref.end = x.end; x.ref.speed = x.speed; return x.ref; });
+        ved.texts = s.texts; ved.stickers = s.stickers;
+        Object.keys(s.g).forEach(function (k) { ved[k] = s.g[k]; });
+        ved.clipIdx = Math.max(0, Math.min(s.clipIdx, ved.clips.length - 1));
+        capOvSel = null;
+        if (E["ved-text"]) E["ved-text"].value = ved.text || "";
+        [["ved-bright", "bright"], ["ved-contrast", "contrast"], ["ved-sat", "sat"]].forEach(function (p) { if (E[p[0]]) { setRange(E[p[0]], ved[p[1]]); } if (E[p[0] + "-val"]) E[p[0] + "-val"].textContent = ved[p[1]] + "%"; });
+        if (ved.clips.length) vedSelectClip(ved.clipIdx, false);
+        vedRenderClipList(); vedRenderLayerList(); vedRefreshPreview(); vedRefreshTimeline(); capRenderTracks(true);
+        capUpdateUndoBtns();
+      }
+      function capUpdateUndoBtns() {
+        var u = document.getElementById("cap-undo"), r = document.getElementById("cap-redo");
+        if (u) u.disabled = !capUndoStack.length;
+        if (r) r.disabled = !capRedoStack.length;
+      }
+
+      /* ---------- tempo / playhead ---------- */
+      function capUpdateTimeUI() {
+        var cur = document.getElementById("cap-time-cur"), tot = document.getElementById("cap-time-total");
+        if (cur) cur.textContent = fmtTime(globalTime());
+        if (tot) tot.textContent = fmtTime(totalDur());
+      }
+      function capSeekGlobal(t) {
+        var total = totalDur(); if (!total || !ved.clips.length) return;
+        t = capClamp(t, 0, total);
+        var acc = 0, idx = ved.clips.length - 1;
+        for (var i = 0; i < ved.clips.length; i++) { var d = segDur(ved.clips[i]); if (t < acc + d || i === ved.clips.length - 1) { idx = i; break; } acc += d; }
+        var c = ved.clips[idx]; if (!c) return;
+        if (idx !== ved.clipIdx) vedSelectClip(idx, false);
+        if (c.kind === "video") { try { video.currentTime = c.start + (t - acc) * (c.speed || 1); } catch (e) {} }
+        capUpdateTimeUI(); vedRenderLayersPreview();
+      }
+
+      /* ---------- filmstrip (miniaturas reais do vídeo) ---------- */
+      var capThumbVideo = document.createElement("video");
+      capThumbVideo.muted = true; capThumbVideo.playsInline = true; capThumbVideo.preload = "auto";
+      function capSeekThumb(v, t) {
+        return new Promise(function (res) {
+          var done = false;
+          var to = setTimeout(fin, 1000);
+          function fin() { if (done) return; done = true; clearTimeout(to); v.removeEventListener("seeked", fin); res(); }
+          v.addEventListener("seeked", fin);
+          try { v.currentTime = t; } catch (e) { fin(); }
+        });
+      }
+      function capApplyStrip(c) {
+        var el = capClipEls[c.id]; if (!el) return;
+        var s = el.querySelector(".strip");
+        if (s && c._strip) s.style.backgroundImage = "url(" + c._strip + ")";
+      }
+      async function capEnsureStrip(c) {
+        if (c.kind !== "video" || !c.url) return;
+        var key = c.id + ":" + Math.round(c.start * 4) + ":" + Math.round(c.end * 4);
+        if (c._stripKey === key && c._strip) { capApplyStrip(c); return; }
+        if (c._stripBusy) return;
+        c._stripBusy = true;
+        try {
+          var v = capThumbVideo;
+          if (v.src !== c.url) { v.src = c.url; await new Promise(function (res) { if (v.readyState >= 1) res(); else { v.onloadedmetadata = res; setTimeout(res, 2500); } }); }
+          var dur = Math.max(0.4, c.end - c.start);
+          var n = Math.max(1, Math.min(14, Math.round(dur * capPx / 54)));
+          var tw = 54, th = 62;
+          var cv = document.createElement("canvas"); cv.width = tw * n; cv.height = th;
+          var cx = cv.getContext("2d"); cx.fillStyle = "#0b3d20"; cx.fillRect(0, 0, cv.width, th);
+          var vw = v.videoWidth || 16, vh = v.videoHeight || 9;
+          var scale = Math.max(tw / vw, th / vh);
+          for (var i = 0; i < n; i++) {
+            var t = c.start + dur * (n === 1 ? 0.5 : i / (n - 1)) - 0.02;
+            await capSeekThumb(v, Math.max(c.start, t));
+            try { cx.drawImage(v, i * tw + (tw - vw * scale) / 2, (th - vh * scale) / 2, vw * scale, vh * scale); } catch (e) {}
+          }
+          c._strip = cv.toDataURL("image/jpeg", 0.72); c._stripKey = key;
+          capApplyStrip(c);
+        } catch (e) {}
+        c._stripBusy = false;
+      }
+
+      /* ---------- renderização da timeline ---------- */
+      function capRenderRuler(total) {
+        var ruler = document.getElementById("cap-ruler"); if (!ruler) return;
+        var pad = capPad();
+        var step = capPx >= 55 ? 1 : capPx >= 26 ? 2 : capPx >= 13 ? 5 : capPx >= 7 ? 10 : 30;
+        var html = "";
+        for (var t = 0; t <= total + 0.001; t += step) {
+          html += '<span class="cap-tick" style="left:' + (pad + t * capPx) + 'px">' + fmtTime(t) + "</span>";
+        }
+        ruler.innerHTML = html;
+      }
+      function capLayout() {
+        var content = capContentEl(); if (!content) return;
+        var total = totalDur(), pad = capPad();
+        content.style.width = (pad * 2 + total * capPx) + "px";
+        content.style.paddingLeft = pad + "px";
+        content.style.paddingRight = pad + "px";
+        [E["ved-track-video"], E["ved-track-text"], E["ved-track-audio"]].forEach(function (lane) { if (lane) lane.style.width = (total * capPx) + "px"; });
+        ved.clips.forEach(function (c, i) {
+          var el = capClipEls[c.id]; if (!el) return;
+          el.style.left = (clipOffset(i) * capPx) + "px";
+          el.style.width = Math.max(8, segDur(c) * capPx) + "px";
+          var lab = el.querySelector(".cap-clip-label"); if (lab) lab.textContent = c.name + " · " + fmtTime(segDur(c));
+        });
+        ved.texts.forEach(function (l, i) { var el = capClipEls["t" + i]; if (el) { el.style.left = (l.start * capPx) + "px"; el.style.width = Math.max(10, (l.end - l.start) * capPx) + "px"; } });
+        ved.stickers.forEach(function (l, i) { var el = capClipEls["s" + i]; if (el) { el.style.left = (l.start * capPx) + "px"; el.style.width = Math.max(10, (l.end - l.start) * capPx) + "px"; } });
+        capRenderRuler(total);
+        capUpdateTimeUI();
+      }
+      function capMakeHandle(side) { var h = document.createElement("span"); h.className = "cap-handle " + side; h.setAttribute("aria-hidden", "true"); return h; }
+      function capRenderTracks(force) {
+        var laneV = E["ved-track-video"]; if (!laneV) return;
+        var total = totalDur();
+        if (!capPx && total > 0) capPx = capFitPx();
+        if (!capPx) capPx = 28;
+        var sig = JSON.stringify({ px: Math.round(capPx), pad: capPad(), ci: ved.clipIdx, ov: capOvSel, cl: ved.clips.map(function (c) { return [c.id, Math.round(c.start * 20), Math.round(c.end * 20), c.speed, c.kind]; }), tx: ved.texts.map(function (l) { return [l.value, l.start, l.end]; }), st: ved.stickers.map(function (l) { return [l.emoji, l.start, l.end]; }), mu: ved.musicFile ? ved.musicFile.name : "", vo: !!ved.voiceUrl });
+        if (!force && sig === capSig) { capUpdateTimeUI(); return; }
+        capSig = sig;
+        capClipEls = {};
+        laneV.innerHTML = "";
+        ved.clips.forEach(function (c, i) {
+          var el = document.createElement("div");
+          el.className = "cap-clip" + (i === ved.clipIdx && !capOvSel ? " sel" : "");
+          el.dataset.kind = "clip"; el.dataset.idx = i;
+          el.style.left = (clipOffset(i) * capPx) + "px";
+          el.style.width = Math.max(8, segDur(c) * capPx) + "px";
+          el.title = c.name;
+          var strip = document.createElement("span"); strip.className = "strip";
+          if (c.kind === "image") strip.style.backgroundImage = "url(" + c.url + ")";
+          else if (c._strip) strip.style.backgroundImage = "url(" + c._strip + ")";
+          el.appendChild(strip);
+          var lab = document.createElement("span"); lab.className = "cap-clip-label";
+          lab.textContent = c.name + " · " + fmtTime(segDur(c));
+          el.appendChild(lab);
+          if (i === ved.clipIdx && !capOvSel) { el.appendChild(capMakeHandle("l")); el.appendChild(capMakeHandle("r")); }
+          laneV.appendChild(el);
+          capClipEls[c.id] = el;
+          if (c.kind === "video") capEnsureStrip(c);
+        });
+        var laneT = E["ved-track-text"]; laneT.innerHTML = "";
+        ved.texts.forEach(function (l, i) {
+          var el = document.createElement("div");
+          el.className = "cap-clip ov txt" + (capOvSel && capOvSel.kind === "text" && capOvSel.idx === i ? " sel" : "");
+          el.dataset.kind = "text"; el.dataset.idx = i;
+          el.style.left = (l.start * capPx) + "px"; el.style.width = Math.max(10, (l.end - l.start) * capPx) + "px";
+          var lb = document.createElement("span"); lb.className = "cap-ov-label"; lb.textContent = "“" + l.value + "”";
+          el.appendChild(lb);
+          if (capOvSel && capOvSel.kind === "text" && capOvSel.idx === i) { el.appendChild(capMakeHandle("l")); el.appendChild(capMakeHandle("r")); }
+          laneT.appendChild(el); capClipEls["t" + i] = el;
+        });
+        ved.stickers.forEach(function (l, i) {
+          var el = document.createElement("div");
+          el.className = "cap-clip ov stk" + (capOvSel && capOvSel.kind === "sticker" && capOvSel.idx === i ? " sel" : "");
+          el.dataset.kind = "sticker"; el.dataset.idx = i;
+          el.style.left = (l.start * capPx) + "px"; el.style.width = Math.max(10, (l.end - l.start) * capPx) + "px";
+          var lb = document.createElement("span"); lb.className = "cap-ov-label"; lb.textContent = l.emoji + " figurinha";
+          el.appendChild(lb);
+          if (capOvSel && capOvSel.kind === "sticker" && capOvSel.idx === i) { el.appendChild(capMakeHandle("l")); el.appendChild(capMakeHandle("r")); }
+          laneT.appendChild(el); capClipEls["s" + i] = el;
+        });
+        var laneA = E["ved-track-audio"]; laneA.innerHTML = "";
+        if (ved.musicFile) {
+          var am = document.createElement("div"); am.className = "cap-clip aud"; am.style.left = "0px"; am.style.width = (total * capPx) + "px";
+          var lbm = document.createElement("span"); lbm.className = "cap-ov-label"; lbm.textContent = "🎵 " + ved.musicFile.name;
+          am.appendChild(lbm); laneA.appendChild(am);
+        }
+        if (ved.voiceUrl) {
+          var av = document.createElement("div"); av.className = "cap-clip aud"; av.style.left = "0px"; av.style.width = Math.max(40, total * capPx * 0.6) + "px"; av.style.opacity = ved.musicFile ? ".82" : "1";
+          var lbv = document.createElement("span"); lbv.className = "cap-ov-label"; lbv.textContent = "🎙 Narração";
+          av.appendChild(lbv); laneA.appendChild(av);
+        }
+        capLayout();
+        capUpdateCtx();
+      }
+
+      /* ---------- barra contextual (seleção) ---------- */
+      function capCtxBtn(act, icon, label, danger) {
+        return '<button type="button" class="cap-tool' + (danger ? " danger" : "") + '" data-act="' + act + '">' + icon + label + "</button>";
+      }
+      function capUpdateCtx() {
+        var box = document.getElementById("cap-ctx"); if (!box) return;
+        if (!ved.clips.length) { box.className = "cap-ctx"; box.innerHTML = ""; return; }
+        var html = "";
+        if (capOvSel) {
+          var l = capOvSel.kind === "text" ? ved.texts[capOvSel.idx] : ved.stickers[capOvSel.idx];
+          if (!l) { capOvSel = null; capUpdateCtx(); return; }
+          html += '<span class="cap-ctx-label">' + (capOvSel.kind === "text" ? "Texto" : "Figurinha") + "</span>";
+          html += capCtxBtn("edit", ICONS.sliders, "Editar");
+          html += capCtxBtn("dup", ICONS.convert, "Duplicar");
+          html += capCtxBtn("minus", ICONS.shrink, "−1s");
+          html += capCtxBtn("plus", ICONS.shrink, "+1s");
+          html += capCtxBtn("del", ICONS.trash, "Excluir", true);
+        } else {
+          var c = curClip();
+          html += '<span class="cap-ctx-label">Clipe ' + (ved.clipIdx + 1) + (c ? " · " + fmtTime(segDur(c)) : "") + "</span>";
+          html += capCtxBtn("split", ICONS.scissors, "Dividir");
+          html += capCtxBtn("speed", ICONS.gauge, "Velocidade");
+          html += capCtxBtn("dup", ICONS.convert, "Duplicar");
+          html += capCtxBtn("freeze", ICONS.camera, "Congelar");
+          html += capCtxBtn("rotate", ICONS.rotate, "Girar");
+          html += capCtxBtn("del", ICONS.trash, "Excluir", true);
+        }
+        box.innerHTML = html;
+        box.className = "cap-ctx show";
+      }
+      function capDeleteSelected() {
+        if (capOvSel) {
+          capPushHistory();
+          if (capOvSel.kind === "text") ved.texts.splice(capOvSel.idx, 1); else ved.stickers.splice(capOvSel.idx, 1);
+          capOvSel = null; vedRenderLayerList(); vedRefreshTimeline(); capRenderTracks(true);
+          toast("Camada removida.");
+          return;
+        }
+        if (ved.clips.length <= 1) { toast("O vídeo precisa de pelo menos um clipe."); return; }
+        capPushHistory();
+        ved.clips.splice(ved.clipIdx, 1);
+        if (ved.clipIdx >= ved.clips.length) ved.clipIdx = ved.clips.length - 1;
+        vedSelectClip(ved.clipIdx, true);
+        vedRenderClipList(); vedRefreshTimeline(); capRenderTracks(true);
+        toast("Clipe excluído. Ctrl+Z desfaz.");
+      }
+      document.getElementById("cap-ctx").addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-act]") : null; if (!b) return;
+        var act = b.dataset.act;
+        if (act === "del") { capDeleteSelected(); return; }
+        if (capOvSel) {
+          var l = capOvSel.kind === "text" ? ved.texts[capOvSel.idx] : ved.stickers[capOvSel.idx];
+          if (!l) return;
+          if (act === "edit") capOpenPanel("texto");
+          else if (act === "dup") { capPushHistory(); var cp = JSON.parse(JSON.stringify(l)); cp.start = Math.min(totalDur(), l.end); cp.end = cp.start + (l.end - l.start); if (capOvSel.kind === "text") ved.texts.push(cp); else ved.stickers.push(cp); vedRenderLayerList(); vedRefreshTimeline(); capRenderTracks(true); }
+          else if (act === "minus" || act === "plus") { capPushHistory(); l.end = Math.max(l.start + 0.5, l.end + (act === "plus" ? 1 : -1)); vedRenderLayerList(); vedRefreshTimeline(); capRenderTracks(true); }
+          return;
+        }
+        if (act === "split") { capPushHistory(); document.getElementById("ved-split").click(); }
+        else if (act === "speed") capOpenPanel("ajustar");
+        else if (act === "rotate") capOpenPanel("formato");
+        else if (act === "freeze") { capPushHistory(); document.getElementById("ved-freeze").click(); }
+        else if (act === "dup") {
+          var c = curClip(); if (!c) return;
+          capPushHistory();
+          var nc = Object.assign({}, c, { id: ++ved.clipSeq });
+          nc._strip = null; nc._stripKey = null; nc._stripBusy = false;
+          ved.clips.splice(ved.clipIdx + 1, 0, nc);
+          vedSelectClip(ved.clipIdx + 1, true);
+          vedRenderClipList(); vedRefreshTimeline(); capRenderTracks(true);
+          toast("Clipe duplicado.");
+        }
+      });
+
+      /* ---------- painéis por ferramenta (barra principal) ---------- */
+      function capOpenPanel(name) {
+        $$("#view-video .ved-group").forEach(function (g) { g.classList.toggle("show", g.dataset.panel === name); });
+        $$("#cap-mainbar .cap-tool").forEach(function (b) { b.classList.toggle("on", b.dataset.panel === name); });
+      }
+      $$("#cap-mainbar .cap-tool").forEach(function (b) { b.addEventListener("click", function () { capOpenPanel(b.dataset.panel); }); });
+
+      /* ---------- substituir a renderização antiga ---------- */
+      vedRenderTracks = function () { capRenderTracks(false); };
+      vedRefreshTimeline = function () {
+        var total = totalDur();
+        if (E["ved-start-val"]) E["ved-start-val"].textContent = fmtTime(ved.start);
+        if (E["ved-end-val"]) E["ved-end-val"].textContent = fmtTime(ved.end);
+        if (E["ved-time"]) E["ved-time"].textContent = fmtTime(globalTime()) + " / " + fmtTime(total);
+        capRenderTracks(false);
+        var sl = capScrollEl();
+        if (sl && !video.paused && !capDrag) {
+          capProg = true;
+          sl.scrollLeft = globalTime() * capPx;
+          requestAnimationFrame(function () { capProg = false; });
+        }
+        capUpdateTimeUI();
+        vedRenderLayersPreview();
+      };
+
+      /* ---------- rolagem = scrub (playhead fixo no centro) ---------- */
+      (function capInitScroll() {
+        var sl = capScrollEl(); if (!sl) return;
+        sl.style.touchAction = "pan-x pan-y";
+        var rafPend = false;
+        sl.addEventListener("scroll", function () {
+          if (capProg || capDrag || rafPend) return;
+          rafPend = true;
+          requestAnimationFrame(function () {
+            rafPend = false;
+            if (capProg || capDrag) return;
+            var t = sl.scrollLeft / capPx;
+            if (Math.abs(t - globalTime()) < 0.02) return;
+            if (!video.paused) { try { video.pause(); } catch (e) {} }
+            capSeekGlobal(t);
+          });
+        }, { passive: true });
+        /* pinch para zoom */
+        var pointers = {}, pinch = null;
+        sl.addEventListener("pointerdown", function (e) {
+          pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+          if (Object.keys(pointers).length === 2) {
+            var pts = Object.values(pointers);
+            pinch = { d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), px: capPx, t: sl.scrollLeft / capPx + (sl.clientWidth / 2) / capPx - (sl.clientWidth / 2) / capPx };
+            pinch.t = (sl.scrollLeft + sl.clientWidth / 2 - capPad()) / capPx;
+          }
+        });
+        sl.addEventListener("pointermove", function (e) {
+          if (!pointers[e.pointerId]) return;
+          pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+          if (pinch && Object.keys(pointers).length === 2) {
+            var pts = Object.values(pointers);
+            var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            if (pinch.d > 0) {
+              capPx = capClamp(pinch.px * d / pinch.d, 4, 220);
+              capRenderTracks(true);
+              capProg = true; sl.scrollLeft = pinch.t * capPx; requestAnimationFrame(function () { capProg = false; });
+            }
+          }
+        });
+        ["pointerup", "pointercancel"].forEach(function (ev) { sl.addEventListener(ev, function (e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length < 2) pinch = null; }); });
+        sl.addEventListener("wheel", function (e) {
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            var t = sl.scrollLeft / capPx;
+            capPx = capClamp(capPx * (e.deltaY < 0 ? 1.15 : 0.87), 4, 220);
+            capRenderTracks(true);
+            capProg = true; sl.scrollLeft = t * capPx; requestAnimationFrame(function () { capProg = false; });
+          }
+        }, { passive: false });
+      })();
+
+      /* ---------- arrastar: selecionar, aparar pelas alças, mover camadas ---------- */
+      (function capInitDrag() {
+        var content = capContentEl(); if (!content) return;
+        content.addEventListener("pointerdown", function (e) {
+          var handle = e.target.closest ? e.target.closest(".cap-handle") : null;
+          var clipEl = e.target.closest ? e.target.closest(".cap-clip") : null;
+          if (!clipEl) { if (capOvSel) { capOvSel = null; capRenderTracks(true); } return; }
+          var kind = clipEl.dataset.kind, idx = parseInt(clipEl.dataset.idx, 10);
+          if (kind === "clip") {
+            var selChanged = idx !== ved.clipIdx || !!capOvSel;
+            capOvSel = null;
+            if (idx !== ved.clipIdx) vedSelectClip(idx, false);
+            if (selChanged) capRenderTracks(true);
+            if (!handle) return; // corpo do clipe: a rolagem navega (scrub)
+            var c = ved.clips[idx]; if (!c) return;
+            capPushHistory();
+            capDrag = { mode: handle.classList.contains("l") ? "trimL" : "trimR", kind: "clip", idx: idx, x0: e.clientX, oStart: c.start, oEnd: c.end, oSpeed: c.speed || 1 };
+            e.preventDefault();
+          } else {
+            var l = kind === "text" ? ved.texts[idx] : ved.stickers[idx];
+            if (!l) return;
+            capOvSel = { kind: kind, idx: idx };
+            capRenderTracks(true);
+            try { vedJumpToGlobal(l.start + 0.01); } catch (err) {}
+            capPushHistory();
+            capDrag = { mode: handle ? (handle.classList.contains("l") ? "trimL" : "trimR") : "move", kind: kind, idx: idx, x0: e.clientX, oStart: l.start, oEnd: l.end };
+            e.preventDefault();
+          }
+        });
+        content.addEventListener("dblclick", function (e) {
+          var clipEl = e.target.closest ? e.target.closest(".cap-clip") : null;
+          if (clipEl && clipEl.dataset.kind === "clip") { capPushHistory(); document.getElementById("ved-split").click(); }
+        });
+        document.addEventListener("pointermove", function (e) {
+          if (!capDrag) return;
+          var dx = e.clientX - capDrag.x0;
+          var dT = dx / capPx;
+          if (capDrag.kind === "clip") {
+            var c = ved.clips[capDrag.idx]; if (!c) return;
+            var dS = dT * capDrag.oSpeed;
+            if (capDrag.mode === "trimL") c.start = capClamp(capDrag.oStart + dS, 0, capDrag.oEnd - 0.3);
+            else c.end = capClamp(capDrag.oEnd + dS, capDrag.oStart + 0.3, c.kind === "image" ? 60 : (c.srcDur || capDrag.oEnd));
+            if (capDrag.idx === ved.clipIdx) {
+              syncVedFromClip();
+              setRange(E["ved-start"], ved.start); setRange(E["ved-end"], ved.end);
+              if (c.kind === "video") { try { video.currentTime = capDrag.mode === "trimL" ? c.start : Math.max(c.start, c.end - 0.04); } catch (err) {} }
+            }
+            capLayout();
+          } else {
+            var l = capDrag.kind === "text" ? ved.texts[capDrag.idx] : ved.stickers[capDrag.idx];
+            if (!l) return;
+            var total = totalDur(), dur = capDrag.oEnd - capDrag.oStart;
+            if (capDrag.mode === "move") { var ns = capClamp(capDrag.oStart + dT, 0, Math.max(0, total - dur)); l.start = ns; l.end = ns + dur; }
+            else if (capDrag.mode === "trimL") l.start = capClamp(capDrag.oStart + dT, 0, capDrag.oEnd - 0.5);
+            else l.end = capClamp(capDrag.oEnd + dT, capDrag.oStart + 0.5, total);
+            capLayout(); vedRenderLayersPreview();
+          }
+        });
+        document.addEventListener("pointerup", function () {
+          if (!capDrag) return;
+          capDrag = null;
+          vedRenderClipList(); vedRenderLayerList(); vedRefreshTimeline(); capRenderTracks(true);
+        });
+      })();
+
+      /* ---------- botões da barra da timeline ---------- */
+      function capZoom(f) {
+        var sl = capScrollEl(); if (!sl) return;
+        var t = sl.scrollLeft / capPx;
+        capPx = capClamp(capPx * f, 4, 220);
+        capRenderTracks(true);
+        capProg = true; sl.scrollLeft = t * capPx; requestAnimationFrame(function () { capProg = false; });
+      }
+      document.getElementById("cap-zoom-in").addEventListener("click", function () { capZoom(1.4); });
+      document.getElementById("cap-zoom-out").addEventListener("click", function () { capZoom(1 / 1.4); });
+      document.getElementById("cap-zoom-fit").addEventListener("click", function () { var sl = capScrollEl(); capPx = capFitPx(); capRenderTracks(true); if (sl) { capProg = true; sl.scrollLeft = globalTime() * capPx; requestAnimationFrame(function () { capProg = false; }); } });
+      document.getElementById("cap-split-top").addEventListener("click", function () { if (capOvSel) { toast("Selecione um clipe de vídeo para dividir."); return; } capPushHistory(); document.getElementById("ved-split").click(); });
+      document.getElementById("cap-add-top").addEventListener("click", function () { document.getElementById("ved-add-clip").click(); });
+      document.getElementById("cap-undo").addEventListener("click", function () { if (!capUndoStack.length) return; capRedoStack.push(capSnap()); capRestore(capUndoStack.pop()); toast("Desfeito."); });
+      document.getElementById("cap-redo").addEventListener("click", function () { if (!capRedoStack.length) return; capUndoStack.push(capSnap()); capRestore(capRedoStack.pop()); toast("Refeito."); });
+
+      /* histórico nas ações que já existiam */
+      ["ved-freeze", "ved-add-layer", "ved-add-sticker", "ved-music-clear", "ved-voice-clear"].forEach(function (id) {
+        var b = document.getElementById(id); if (b) b.addEventListener("pointerdown", function () { capPushHistory(); });
+      });
+      [E["ved-clip-list"], E["ved-layer-list"]].forEach(function (box) { if (box) box.addEventListener("pointerdown", function () { capPushHistory(); }); });
+      if (E["ved-clip-input"]) E["ved-clip-input"].addEventListener("change", function () { capPushHistory(); });
+      if (E["ved-input"]) E["ved-input"].addEventListener("change", function () { capUndoStack = []; capRedoStack = []; capOvSel = null; capPx = 0; capSig = ""; capUpdateUndoBtns(); });
+
+      /* ---------- atalhos de teclado (jeito software) ---------- */
+      document.addEventListener("keydown", function (e) {
+        var view = document.getElementById("view-video");
+        if (!view || !view.classList.contains("on")) return;
+        var tg = e.target;
+        if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); document.getElementById(e.shiftKey ? "cap-redo" : "cap-undo").click(); return; }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); document.getElementById("cap-redo").click(); return; }
+        if (e.key === " ") { e.preventDefault(); E["ved-play"].click(); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); capSeekGlobal(globalTime() - (e.shiftKey ? 5 : 1)); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); capSeekGlobal(globalTime() + (e.shiftKey ? 5 : 1)); }
+        else if (e.key.toLowerCase() === "s" && !e.ctrlKey && !e.metaKey) { document.getElementById("cap-split-top").click(); }
+        else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); capDeleteSelected(); }
+        else if (e.key === "+" || e.key === "=") capZoom(1.3);
+        else if (e.key === "-") capZoom(1 / 1.3);
+      });
+      var capResizeT = null;
+      window.addEventListener("resize", function () { clearTimeout(capResizeT); capResizeT = setTimeout(function () { if (ved.clips.length) capRenderTracks(true); }, 180); });
+
+      capOpenPanel("editar");
+      capUpdateUndoBtns();
 
       /* pinta o preenchimento inicial das barras do editor */
       $$("#view-video input[type='range']").forEach(paintRange);
