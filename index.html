@@ -977,6 +977,123 @@
       .rec-time{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--ink-2); }
 
       /* ============================================================
+         ABA TEXTO — mesma estética, paleta laranja
+         Claro: laranja + branco · Noturno: laranja + preto
+         Ativa quando data-section="texto" no <html>
+         ============================================================ */
+      :root[data-section="texto"][data-theme="light"]{
+        color-scheme:light;
+        --bg:#fdf4e9; --bg-grad-1:#fed7aa; --bg-grad-2:#ffedd5;
+        --ink:#2b1608; --ink-2:#6f5138; --ink-3:#a3805f;
+        --blue:#ea580c; --blue-strong:#c2410c; --blue-soft:rgba(234,88,12,.12);
+        --cyan:#fb923c;
+        --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.85); --card:rgba(255,255,255,.70);
+        --stroke:rgba(154,52,18,.12); --stroke-strong:rgba(154,52,18,.20);
+        --shadow:0 18px 50px -18px rgba(154,52,18,.30); --shadow-sm:0 8px 28px -10px rgba(154,52,18,.24);
+        --ok:#ea580c;
+      }
+      :root[data-section="texto"][data-theme="dark"]{
+        color-scheme:dark;
+        --bg:#070302; --bg-grad-1:#431407; --bg-grad-2:#170a02;
+        --ink:#fff7ed; --ink-2:#d8bfa5; --ink-3:#96755a;
+        --blue:#fb923c; --blue-strong:#fdba74; --blue-soft:rgba(251,146,60,.17);
+        --cyan:#fdba74;
+        --glass:rgba(30,14,4,.58); --glass-strong:rgba(16,7,2,.86); --card:rgba(34,17,6,.60);
+        --stroke:rgba(251,146,60,.16); --stroke-strong:rgba(251,146,60,.28);
+        --shadow:0 18px 50px -18px rgba(0,0,0,.85); --shadow-sm:0 8px 28px -10px rgba(0,0,0,.7);
+        --ok:#fb923c;
+      }
+      html[data-section="texto"] .blob.b1{ background:radial-gradient(circle at 35% 35%,#fdba74,#ea580c 70%); }
+      html[data-section="texto"] .blob.b2{ background:radial-gradient(circle at 40% 40%,#fed7aa,#f97316 70%); }
+      html[data-section="texto"] .blob.b3{ background:radial-gradient(circle at 40% 40%,#ffedd5,#fb923c 70%); }
+      html[data-section="texto"][data-theme="dark"] .cursor-glow{
+        background:radial-gradient(circle, rgba(253,186,116,.30) 0%, rgba(234,88,12,.15) 32%, rgba(234,88,12,.05) 52%, transparent 68%);
+      }
+      html[data-section="texto"][data-theme="light"] .cursor-glow{
+        background:radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(253,186,116,.32) 34%, rgba(234,88,12,.10) 54%, transparent 70%);
+      }
+      html[data-section="texto"] .hero h1 .grad{
+        background:linear-gradient(92deg,var(--blue) 10%,var(--cyan) 55%,var(--blue) 95%);
+        background-size:200% 100%; -webkit-background-clip:text; background-clip:text;
+        filter:drop-shadow(0 0 18px rgba(234,88,12,.30));
+      }
+      html[data-section="texto"] .tool-card .ic,
+      html[data-section="texto"] .ws-title .ic,
+      html[data-section="texto"] .next-step .ns-ic{
+        background:linear-gradient(145deg,#fb923c,#ea580c);
+        box-shadow:0 10px 20px -8px rgba(234,88,12,.6), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      html[data-section="texto"] .tool-card:hover .ic{
+        box-shadow:0 16px 28px -8px rgba(234,88,12,.7), 0 0 22px rgba(251,146,60,.45), inset 0 1px 0 rgba(255,255,255,.4);
+      }
+      @media (hover:hover) and (min-width:641px){
+        html[data-section="texto"] .tool-card:hover, html[data-section="texto"] .tool-card:focus-visible{
+          box-shadow:0 28px 60px -18px rgba(154,52,18,.45), 0 0 0 1px rgba(234,88,12,.20), 0 0 44px -6px rgba(251,146,60,.35);
+          border-color:rgba(234,88,12,.40);
+        }
+      }
+      html[data-section="texto"] .tool-card::before{
+        background:radial-gradient(420px circle at var(--card-mx) var(--card-my), rgba(255,255,255,.85) 0%, rgba(253,186,116,.38) 28%, rgba(234,88,12,.10) 52%, transparent 68%);
+      }
+      html[data-section="texto"] .btn-primary,
+      html[data-section="texto"] .dz-paste-btn,
+      html[data-section="texto"] .next-step .ns-btn{
+        background:linear-gradient(180deg,#f97316,#c2410c);
+        box-shadow:0 14px 28px -10px rgba(234,88,12,.6), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      html[data-section="texto"] .btn-primary:hover{ box-shadow:0 18px 34px -10px rgba(234,88,12,.65), inset 0 1px 0 rgba(255,255,255,.35); }
+      html[data-section="texto"] .dl-btn{ background:var(--blue); box-shadow:0 8px 18px -8px rgba(234,88,12,.6); }
+      html[data-section="texto"] .dl-btn:hover{ background:var(--blue-strong); }
+      html[data-section="texto"] .tab.on{ background:var(--blue); box-shadow:0 10px 24px -8px rgba(234,88,12,.55); }
+      html[data-section="texto"] .seg button.on{ background:var(--blue); box-shadow:0 8px 18px -6px rgba(234,88,12,.55); }
+      html[data-section="texto"] .badge-pop{ background:var(--blue); box-shadow:0 8px 16px -6px rgba(234,88,12,.6); }
+      html[data-section="texto"] .island-thumb{ background:linear-gradient(180deg,#f97316,#c2410c); box-shadow:0 8px 18px -6px rgba(234,88,12,.6), inset 0 1px 0 rgba(255,255,255,.35); }
+      html[data-section="texto"] .island-cam{ background:radial-gradient(circle at 36% 34%, #fdba74 0 18%, #ea580c 45%, #431407 78%); box-shadow:inset 0 0 3px rgba(253,186,116,.7), 0 0 0 1px var(--stroke); }
+      html[data-section="texto"][data-theme="dark"] .island-status-dot{ background:#fb923c; box-shadow:0 0 10px rgba(251,146,60,.95); }
+      html[data-section="texto"] .dynamic-island:focus-visible{ outline-color:rgba(234,88,12,.65); }
+      html[data-section="texto"] .dropzone{ border-color:rgba(234,88,12,.38); background:var(--blue-soft); animation-name:dzPulseTxt; }
+      @keyframes dzPulseTxt{ 0%,100%{ box-shadow:0 0 0 0 rgba(234,88,12,0); } 50%{ box-shadow:0 0 0 7px rgba(234,88,12,.10); } }
+      html[data-section="texto"] .dropzone:hover, html[data-section="texto"] .dropzone.drag{ border-color:var(--blue); }
+      html[data-section="texto"] .dropzone.drag{ background:rgba(234,88,12,.16); box-shadow:0 0 0 6px rgba(234,88,12,.12); }
+      html[data-section="texto"] .dropzone:focus-visible{ outline-color:rgba(234,88,12,.45); }
+      html[data-section="texto"] .field select:focus, html[data-section="texto"] .field input:focus, html[data-section="texto"] .field textarea:focus{ border-color:var(--blue); box-shadow:0 0 0 4px rgba(234,88,12,.16); }
+      html[data-section="texto"] .next-step{
+        background:linear-gradient(135deg, rgba(234,88,12,.13), rgba(251,146,60,.10) 55%, rgba(255,255,255,.55));
+        border-color:rgba(234,88,12,.24);
+      }
+      html[data-section="texto"][data-theme="dark"] .next-step{ background:linear-gradient(135deg, rgba(251,146,60,.18), rgba(234,88,12,.08) 55%, rgba(16,7,2,.55)); border-color:rgba(251,146,60,.30); }
+      html[data-section="texto"] .next-step .ns-kicker{ color:var(--blue); }
+      html[data-section="texto"] .tool-card.featured{ border-color:rgba(234,88,12,.30); }
+      html[data-section="texto"][data-theme="light"] .tool-card.featured{ background:linear-gradient(160deg, rgba(255,255,255,.94), rgba(255,237,213,.78)); }
+      html[data-section="texto"][data-theme="dark"] .tool-card.featured{ background:linear-gradient(160deg, rgba(67,20,7,.88), rgba(23,10,2,.78)); border-color:rgba(251,146,60,.42); }
+      html[data-section="texto"] .tool-card.featured{ animation:cardIn .7s var(--spring) both, featHaloTxt 3.8s ease-in-out infinite; animation-delay:calc(var(--d,0)*55ms), 1s; }
+      @keyframes featHaloTxt{ 0%,100%{ box-shadow:0 18px 40px -16px rgba(234,88,12,.38), 0 0 0 0 rgba(251,146,60,0); } 50%{ box-shadow:0 22px 48px -14px rgba(234,88,12,.5), 0 0 34px -4px rgba(251,146,60,.4); } }
+      html[data-section="texto"] .chip svg{ stroke:var(--blue); }
+      html[data-section="texto"] .chip:hover{ box-shadow:0 10px 22px -10px rgba(234,88,12,.35); }
+      .drawer-item[data-site="texto"] .drawer-ic{ background:linear-gradient(145deg,#fb923c,#ea580c); box-shadow:0 10px 20px -8px rgba(234,88,12,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+      html[data-section="texto"] .drawer-item.on{ border-color:rgba(234,88,12,.4); }
+      /* componentes das ferramentas de texto */
+      .txt-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:10px; margin-top:14px; }
+      .txt-stat{ background:var(--glass); border:1px solid var(--stroke); border-radius:16px; padding:12px 14px; }
+      .txt-stat b{ display:block; font-size:1.3rem; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+      .txt-stat span{ color:var(--ink-2); font-size:.8rem; font-weight:600; }
+      .txt-out-head{ display:flex; align-items:center; gap:10px; margin:18px 0 8px; flex-wrap:wrap; }
+      .txt-out-head b{ flex:1; font-size:.95rem; }
+      .copy-btn{
+        display:inline-flex; align-items:center; gap:7px; font:inherit; font-weight:700; font-size:.86rem; cursor:pointer;
+        color:var(--blue); background:var(--glass); border:1px solid var(--stroke-strong); border-radius:999px;
+        padding:8px 15px; min-height:38px; transition:all .3s var(--spring);
+      }
+      .copy-btn:hover{ transform:translateY(-1px); }
+      .copy-btn:active{ transform:scale(.95); }
+      .copy-btn svg{ width:15px; height:15px; }
+      .diff-view{ text-align:left; font-size:.92rem; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+      .diff-view .dl{ display:block; padding:3px 10px; border-radius:8px; margin:2px 0; }
+      .diff-view .dl-add{ background:rgba(10,138,60,.13); }
+      .diff-view .dl-del{ background:rgba(215,0,21,.10); text-decoration:line-through; text-decoration-thickness:1px; }
+      .diff-view .dl-eq{ color:var(--ink-2); }
+
+      /* ============================================================
          MENU HAMBÚRGUER + GAVETA — Descola ⇄ Descola Vídeo
          ============================================================ */
       .menu-btn{
@@ -1074,7 +1191,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>
     </button>
     <button type="button" class="drawer-backdrop" id="drawer-backdrop" aria-label="Fechar menu" hidden></button>
-    <nav class="drawer" id="site-drawer" aria-label="Navegação entre Descola, Descola Vídeo e Descola Áudio" aria-hidden="true">
+    <nav class="drawer" id="site-drawer" aria-label="Navegação entre Descola, Descola Vídeo, Descola Áudio e Descola Texto" aria-hidden="true">
       <div class="drawer-head">
         <div class="dh-txt">
           <b>Descola</b>
@@ -1099,6 +1216,12 @@
       <button type="button" class="drawer-item" data-site="audio">
         <span class="drawer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7.5v9M12 5v14M16 8.5v7M20 10v4"/></svg></span>
         <span class="drawer-txt"><b>Descola Áudio</b><small>Transcrever, converter e editar áudio</small></span>
+        <span class="drawer-dot" aria-hidden="true"></span>
+        <span class="drawer-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="drawer-item" data-site="texto">
+        <span class="drawer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M5 4v3M19 4v3M12 4v16M9.5 20h5"/></svg></span>
+        <span class="drawer-txt"><b>Descola Texto</b><small>OCR, contador, resumo e corretor</small></span>
         <span class="drawer-dot" aria-hidden="true"></span>
         <span class="drawer-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
       </button>
@@ -1217,6 +1340,32 @@
       </div>
       <footer>
         <p><b>Descola Áudio</b> — ferramentas de áudio grátis, sem cadastro e sem marca d'água.<br />
+        Todo o processamento acontece no seu navegador: nenhum arquivo é enviado para servidores.</p>
+      </footer>
+    </main>
+
+    <!-- ============ DESCOLA TEXTO — ferramentas de texto ============ -->
+    <main id="view-texto" class="view">
+      <div class="wrap">
+        <section class="hero">
+          <h1>Descola <span class="grad">Texto</span></h1>
+          <p>Tire o texto de imagens e PDFs escaneados, conte palavras, resuma e corrija — direto no navegador, sem cadastro e sem marca d'água.</p>
+          <div class="chips">
+            <span class="chip" style="--d:0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis, sem limites</span>
+            <span class="chip" style="--d:1"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Sem cadastro</span>
+            <span class="chip" style="--d:2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Sem marca d'água</span>
+            <span class="chip" style="--d:3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Arquivos ficam no seu aparelho</span>
+          </div>
+        </section>
+
+        <section id="sec-txt">
+          <h2 class="section-label">Ferramentas de texto</h2>
+          <p class="section-sub">OCR em português, contador de palavras, resumidor, corretor básico e utilitários para limpar e comparar textos.</p>
+          <div class="grid" id="grid-texto"></div>
+        </section>
+      </div>
+      <footer>
+        <p><b>Descola Texto</b> — ferramentas de texto grátis, sem cadastro e sem marca d'água.<br />
         Todo o processamento acontece no seu navegador: nenhum arquivo é enviado para servidores.</p>
       </footer>
     </main>
@@ -1401,6 +1550,13 @@
       volume: IC('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/><path d="M18.6 4.6v3M17.1 6.1h3" stroke-width="1.7"/>'),
       noise: IC('<path d="M3 8c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2" opacity=".45"/><path d="M3 15.5h18" stroke-width="2.2"/><path d="m5 19.5 14-15" opacity=".45"/>'),
       voice: IC('<path d="M4 10v4h3.5L12 18.5v-13L7.5 10z"/><path d="M15.2 9.8a3.6 3.6 0 0 1 0 4.4M17.8 7.4a7 7 0 0 1 0 9.2"/>'),
+      scanText: IC('<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M7.5 9.5h9M7.5 13h9M7.5 16.5h5"/>'),
+      summary: IC('<path d="M8.5 6h12M8.5 12h12M8.5 18h7"/><path d="M3.8 6h.01M3.8 12h.01M3.8 18h.01" stroke-width="3"/>'),
+      spell: IC('<path d="M5 19 12 5l7 14"/><path d="M7.6 14h8.8"/><path d="m15.8 17.2 1.8 1.8 3.4-3.8"/>'),
+      caseIcon: IC('<path d="M6.5 5 3 19M6.5 5 10 19M4.4 14h4.2"/><path d="M19.5 19v-6.3a3 3 0 0 0-6 0V19"/><path d="M19.5 16.1a3.1 3.1 0 1 1 0-3.8"/>'),
+      dedupe: IC('<path d="M8.5 6h12.5M8.5 12h12.5M8.5 18h8"/><path d="M3.6 6h.01M3.6 12h.01" stroke-width="3"/><path d="m3.2 17.6 2.8 2.8M6 17.6l-2.8 2.8"/>'),
+      compare: IC('<rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/><path d="M5.8 9h2M5.8 13h2M16.3 9h2M16.3 13h2"/>'),
+      copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
       check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
       download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/></svg>',
       trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 13h9l1-13"/></svg>',
@@ -1422,10 +1578,10 @@
     /* ================= motor do workspace ================= */
     const els = {};
     function cacheEls() {
-      ["view-home","view-tool","view-video","view-audio","btn-back-label","dropzone","file-input","file-list","opts","actions","btn-run","btn-clear",
+      ["view-home","view-tool","view-video","view-audio","view-texto","btn-back-label","dropzone","file-input","file-list","opts","actions","btn-run","btn-clear",
        "progress-wrap","progress-bar","progress-txt","results","err-banner","editor-stage","stage-box",
        "editor-note","ws-icon","ws-name","ws-desc","dz-title","dz-sub","btn-back","search","empty-search",
-       "grid-pdf","grid-img","sec-pdf","sec-img","grid-all","grid-featured","sec-all","sec-featured","grid-vid","sec-vid","grid-audio","sec-aud","dz-paste","btn-paste"].forEach((id) => { els[id] = document.getElementById(id); });
+       "grid-pdf","grid-img","sec-pdf","sec-img","grid-all","grid-featured","sec-all","sec-featured","grid-vid","sec-vid","grid-audio","sec-aud","grid-texto","sec-txt","dz-paste","btn-paste"].forEach((id) => { els[id] = document.getElementById(id); });
     }
     function showError(msg) {
       els["err-banner"].textContent = msg;
@@ -1511,9 +1667,9 @@
       if (!tool) return;
       // Ferramentas de vídeo vivem no Descola Vídeo (verde), as de áudio no
       // Descola Áudio (roxo) e as de PDF/imagem no Descola principal (azul)
-      state.returnTo = tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : "main";
-      if (typeof setSection === "function") setSection(tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : "default");
-      if (els["btn-back-label"]) els["btn-back-label"].textContent = state.returnTo === "video" ? "Descola Vídeo" : state.returnTo === "audio" ? "Descola Áudio" : "Ferramentas";
+      state.returnTo = tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : tool.cat === "txt" ? "texto" : "main";
+      if (typeof setSection === "function") setSection(tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : tool.cat === "txt" ? "texto" : "default");
+      if (els["btn-back-label"]) els["btn-back-label"].textContent = state.returnTo === "video" ? "Descola Vídeo" : state.returnTo === "audio" ? "Descola Áudio" : state.returnTo === "texto" ? "Descola Texto" : "Ferramentas";
       resetWorkspace();
       state.tool = tool;
       els["ws-icon"].innerHTML = ICONS[tool.icon];
@@ -1532,6 +1688,7 @@
       els["view-home"].classList.remove("on");
       if (els["view-video"]) els["view-video"].classList.remove("on");
       if (els["view-audio"]) els["view-audio"].classList.remove("on");
+      if (els["view-texto"]) els["view-texto"].classList.remove("on");
       els["view-tool"].classList.add("on");
       // Ferramentas sem arquivo (texto para voz, gravador): escondem a área de
       // envio e já abrem com as opções e o botão de ação visíveis
@@ -1727,7 +1884,13 @@
       "remover-ruido": { kicker: "Próximo passo • Vire texto", headline: "Áudio limpinho, sem chiado!", text: "Com o som limpo, a transcrição automática fica muito mais precisa. Transforme essa gravação em texto agora.", target: "transcrever-audio", cta: "Transcrever áudio" },
       "aumentar-volume": { kicker: "Próximo passo • Formato certo", headline: "Volume no ponto!", text: "Converta o áudio ajustado para MP3, o formato que abre em qualquer lugar.", target: "converter-audio", cta: "Converter para MP3" },
       "converter-audio": { kicker: "Próximo passo • Só o trecho que importa", headline: "Formato convertido!", text: "Quer ficar só com a parte importante? Corte o início e o fim e salve apenas o trecho essencial.", target: "cortar-audio", cta: "Cortar áudio" },
-      "gravar-audio": { kicker: "Próximo passo • Vire texto", headline: "Gravação salva!", text: "Transforme o que você gravou em texto editável com a transcrição automática em português.", target: "transcrever-audio", cta: "Transcrever gravação" }
+      "gravar-audio": { kicker: "Próximo passo • Vire texto", headline: "Gravação salva!", text: "Transforme o que você gravou em texto editável com a transcrição automática em português.", target: "transcrever-audio", cta: "Transcrever gravação" },
+      "ocr-texto": { kicker: "Próximo passo • Confira o tamanho", headline: "Texto extraído da imagem!", text: "Veja quantas palavras e caracteres o documento tem e quanto tempo leva para ler — útil para trabalhos, contratos e redações.", target: "contador-texto", cta: "Contar palavras" },
+      "contador-texto": { kicker: "Próximo passo • Vá direto ao ponto", headline: "Contagem pronta!", text: "Texto longo demais? Gere um resumo automático com as frases mais importantes e leia só o essencial.", target: "resumir-texto", cta: "Resumir texto" },
+      "resumir-texto": { kicker: "Próximo passo • Deixe redondinho", headline: "Resumo gerado!", text: "Passe o corretor básico para ajeitar espaços, pontuação e maiúsculas antes de entregar ou publicar.", target: "corrigir-texto", cta: "Corrigir texto" },
+      "corrigir-texto": { kicker: "Próximo passo • Padronize a caixa", headline: "Texto corrigido!", text: "Precisa do título em caixa alta ou tudo padronizado? Converta maiúsculas e minúsculas do jeito certo em um toque.", target: "caixa-texto", cta: "Converter caixa" },
+      "caixa-texto": { kicker: "Próximo passo • Faxina no texto", headline: "Caixa convertida!", text: "Remova linhas duplicadas e vazias e deixe a lista limpa e organizada.", target: "limpar-linhas", cta: "Limpar linhas" },
+      "limpar-linhas": { kicker: "Próximo passo • Compare versões", headline: "Texto limpinho!", text: "Tem duas versões do mesmo texto? Compare lado a lado e veja exatamente o que mudou, linha por linha.", target: "comparar-textos", cta: "Comparar textos" }
     };
     async function goToNextStep(targetId) {
       const targetTool = (typeof TOOLS !== "undefined" ? TOOLS : []).find((t) => t.id === targetId);
@@ -1735,7 +1898,7 @@
       const carry = [];
       try {
         for (const r of state.results) {
-          if (!r.blob || !targetTool) continue;
+          if (!r.blob || !targetTool || targetTool.noFile) continue;
           if (r.blob.type === "application/zip" || (r.blob.type && r.blob.type.indexOf("audio/") === 0) || /\.zip$/i.test(r.name) || /\.svg$/i.test(r.name)) continue;
           const probe = new File([r.blob], r.name, { type: r.blob.type });
           let ok = true;
@@ -3653,6 +3816,404 @@
       return { svg, w, h, colorsUsed: used };
     }
 
+    /* ================= DESCOLA TEXTO — utilidades ================= */
+    const PT_STOPWORDS = new Set(("a o e é de do da dos das em no na nos nas um uma uns umas por pelo pela pelos pelas para com sem que se como mais mas ao aos à às seu sua seus suas ele ela eles elas foi foram ser são está estão isso esse essa este esta já também muito quando onde sobre entre depois antes durante apenas ainda assim então porque pois ou nem lhe lhes eu você nós meu minha teu tua lhe nosso nossa vosso ser ter há ano anos dia dias vez vezes outro outra outros outras pode podem deve devem faz fazem diz disse vai vão vem pelo pela").split(" "));
+    function txtStatsOf(text) {
+      const t = text || "";
+      const words = (t.trim().match(/\S+/g) || []).filter(Boolean);
+      const sentences = (t.match(/[^.!?…]+[.!?…]+/g) || []).length || (t.trim() ? 1 : 0);
+      const paragraphs = t.split(/\n\s*\n/).filter((x) => x.trim()).length;
+      const lines = t ? t.split("\n").length : 0;
+      return {
+        words: words.length,
+        chars: t.length,
+        charsNoSpace: t.replace(/\s/g, "").length,
+        sentences: sentences,
+        paragraphs: paragraphs,
+        lines: lines,
+        readMin: words.length ? Math.max(1, Math.round(words.length / 200)) : 0
+      };
+    }
+    function fieldTextarea(label, id, placeholder, hint) {
+      const wrap = document.createElement("div");
+      wrap.className = "field";
+      const l = document.createElement("label"); l.htmlFor = id; l.textContent = label;
+      const ta = document.createElement("textarea"); ta.id = id; ta.placeholder = placeholder || "";
+      wrap.appendChild(l); wrap.appendChild(ta);
+      if (hint) { const h = document.createElement("div"); h.className = "hint"; h.textContent = hint; wrap.appendChild(h); }
+      return { wrap, input: ta };
+    }
+    function txtOutArea(container, title, outId) {
+      const head = document.createElement("div"); head.className = "txt-out-head";
+      const b = document.createElement("b"); b.textContent = title;
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "copy-btn"; btn.innerHTML = ICONS.copy + " Copiar resultado";
+      const box = document.createElement("div");
+      box.className = "transcript-box"; box.id = outId;
+      btn.addEventListener("click", async () => {
+        const txt = box.textContent || "";
+        if (!txt) { toast("Ainda não há resultado para copiar."); return; }
+        try { await navigator.clipboard.writeText(txt); toast("Texto copiado."); }
+        catch (e) { toast("Não foi possível copiar automaticamente — selecione o texto e copie manualmente."); }
+      });
+      head.appendChild(b); head.appendChild(btn);
+      container.appendChild(head); container.appendChild(box);
+      return box;
+    }
+    function splitSentences(text) {
+      const norm = (text || "").replace(/\s+/g, " ").trim();
+      if (!norm) return [];
+      const parts = norm.match(/[^.!?…]+[.!?…]+["')\]]*\s*/g) || [norm];
+      return parts.map((s) => s.trim()).filter(Boolean);
+    }
+    function summarizeText(text, ratio) {
+      const sentences = splitSentences(text);
+      if (sentences.length <= 2) return sentences.join(" ");
+      const freq = {};
+      sentences.join(" ").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).forEach((w) => {
+        if (w.length > 2 && !PT_STOPWORDS.has(w)) freq[w] = (freq[w] || 0) + 1;
+      });
+      const scored = sentences.map((s, i) => {
+        const ws = s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+        let sc = 0; ws.forEach((w) => { if (freq[w]) sc += freq[w]; });
+        return { s, i, sc: ws.length ? sc / Math.sqrt(ws.length) : 0 };
+      });
+      const keep = Math.max(1, Math.round(sentences.length * ratio));
+      const chosen = scored.slice().sort((a, b) => b.sc - a.sc).slice(0, keep).sort((a, b) => a.i - b.i);
+      return chosen.map((c) => c.s).join(" ");
+    }
+    function basicCorrect(text) {
+      let fixes = 0;
+      const count = (re) => { const m = text.match(re); return m ? m.length : 0; };
+      let out = text;
+      fixes += count(/ {2,}/g); out = out.replace(/[ \t]{2,}/g, " ");
+      fixes += count(/\s+([,.;:!?…])/g); out = out.replace(/\s+([,.;:!?…])/g, "$1");
+      fixes += count(/([,;:!?])([^\s\d])/g); out = out.replace(/([,;:!?])([^\s\d])/g, "$1 $2");
+      fixes += count(/([.!?])([A-ZÀ-Ú])/g); out = out.replace(/([.!?])([A-ZÀ-Ú])/g, "$1 $2");
+      fixes += count(/\b(\w+)(\s+\1\b)+/gi); out = out.replace(/\b(\w+)(\s+\1\b)+/gi, "$1");
+      const cap = out.replace(/(^\s*[a-zà-ú])|([.!?…]\s*\n?\s*[a-zà-ú])/g, (m) => m.toUpperCase());
+      if (cap !== out) { fixes += 1; out = cap; }
+      out = out.split("\n").map((ln) => ln.replace(/[ \t]+$/g, "")).join("\n").trim();
+      return { text: out, fixes };
+    }
+    let _tessPromise = null;
+    function loadTesseractLib() {
+      if (typeof Tesseract !== "undefined") return Promise.resolve(Tesseract);
+      if (_tessPromise) return _tessPromise;
+      _tessPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js";
+        s.onload = () => (typeof Tesseract !== "undefined" ? resolve(Tesseract) : reject(new Error("load")));
+        s.onerror = () => { _tessPromise = null; reject(new Error("load")); };
+        document.head.appendChild(s);
+      }).catch(() => { _tessPromise = null; throw new Error("Não foi possível baixar o motor de OCR. Verifique sua conexão com a internet e tente novamente."); });
+      return _tessPromise;
+    }
+    async function ocrCanvas(Tess, canvas, progress, bandStart, bandEnd, label) {
+      const res = await Tess.recognize(canvas, "por", {
+        logger: (m) => {
+          if (m && m.status === "recognizing text" && typeof m.progress === "number") {
+            progress(bandStart + (bandEnd - bandStart) * m.progress, label + " " + Math.round(m.progress * 100) + "%");
+          }
+        }
+      });
+      return ((res && res.data && res.data.text) || "").trim();
+    }
+    function diffLines(aText, bText) {
+      const A = (aText || "").split("\n"), B = (bText || "").split("\n");
+      const n = A.length, m = B.length;
+      const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+      for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+        dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+      const ops = []; let i = 0, j = 0;
+      while (i < n && j < m) {
+        if (A[i] === B[j]) { ops.push({ k: "eq", t: A[i] }); i++; j++; }
+        else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ k: "del", t: A[i] }); i++; }
+        else { ops.push({ k: "add", t: B[j] }); j++; }
+      }
+      while (i < n) { ops.push({ k: "del", t: A[i] }); i++; }
+      while (j < m) { ops.push({ k: "add", t: B[j] }); j++; }
+      return ops;
+    }
+
+    const txtTools = [
+      {
+        id: "ocr-texto", cat: "txt", icon: "scanText",
+        name: "Tirar texto de imagem e PDF (OCR)",
+        desc: "Extraia o texto de fotos, prints e PDFs escaneados em português e baixe como .txt editável.",
+        dzTitle: "Arraste uma imagem ou PDF escaneado aqui", dzSub: "JPG, PNG, WebP ou PDF · o reconhecimento roda no seu aparelho",
+        accept: "image/*,.pdf,application/pdf", multiple: false,
+        validate: (f) => isImageFile(f) || isPdf(f) || isHeic(f), runLabel: "Extrair o texto",
+        renderOptions(container, state) {
+          const hint = document.createElement("p"); hint.className = "hint";
+          hint.textContent = "O OCR usa o motor Tesseract em português, baixado uma única vez e executado no seu aparelho — nenhum arquivo sai do navegador. Funciona melhor com texto nítido, reto e com bom contraste; em PDFs, cada página é reconhecida em sequência.";
+          container.appendChild(hint);
+          state.editor = state.editor || {};
+          state.editor.ocrBox = txtOutArea(container, "Texto reconhecido", "txt-ocr-out");
+        },
+        async setupEditor(state) {
+          const entry = state.files[0];
+          const stage = document.getElementById("stage-box");
+          stage.classList.remove("no-checker"); stage.innerHTML = "";
+          if (isPdf(entry.file)) {
+            stage.classList.add("no-checker");
+            const d = document.createElement("div");
+            d.style.padding = "26px"; d.style.textAlign = "center"; d.style.color = "var(--ink-2)";
+            d.textContent = "PDF pronto para o OCR — cada página será lida em sequência ao extrair.";
+            stage.appendChild(d);
+          } else {
+            const { img } = await fileToDrawableImage(entry.file);
+            stage.appendChild(img);
+          }
+          document.getElementById("editor-stage").classList.add("show");
+          document.getElementById("editor-note").textContent = "Confira se a imagem está nítida e reta — isso melhora muito o reconhecimento.";
+        },
+        async process(state, progress) {
+          progress(0.04, "Carregando o motor de OCR (só na primeira vez)…");
+          const Tess = await loadTesseractLib();
+          const entry = state.files[0];
+          let full = "";
+          if (isPdf(entry.file)) {
+            if (typeof pdfjsLib === "undefined") throw new Error("A biblioteca de PDF não carregou. Verifique sua conexão e tente de novo.");
+            const buf = await entry.file.arrayBuffer();
+            const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+            const total = doc.numPages;
+            for (let pg = 1; pg <= total; pg++) {
+              progress(0.08 + 0.85 * ((pg - 1) / total), "Lendo a página " + pg + " de " + total + "…");
+              const page = await doc.getPage(pg);
+              const vp = page.getViewport({ scale: 2 });
+              const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+              await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+              const txt = await ocrCanvas(Tess, c, progress, 0.08 + 0.85 * ((pg - 1) / total), 0.08 + 0.85 * (pg / total), "Página " + pg + ":");
+              full += (full ? "\n\n" : "") + txt;
+            }
+          } else {
+            const { img } = await fileToDrawableImage(entry.file);
+            const scale = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight));
+            const c = drawImageCanvas(img, img.naturalWidth * scale, img.naturalHeight * scale);
+            full = await ocrCanvas(Tess, c, progress, 0.10, 0.92, "Reconhecendo o texto:");
+          }
+          if (!full.trim()) throw new Error("Não encontrei texto legível neste arquivo. Tente uma imagem mais nítida, reta e com o texto maior.");
+          progress(0.96, "Gerando o arquivo de texto…");
+          if (state.editor && state.editor.ocrBox) state.editor.ocrBox.textContent = full;
+          const st = txtStatsOf(full);
+          return { results: [{ name: baseName(entry.name) + "-texto.txt", blob: new Blob([full], { type: "text/plain;charset=utf-8" }), note: st.words + " palavras reconhecidas" }], summary: "OCR concluído: " + st.words + " palavras e " + st.chars + " caracteres extraídos — confira o texto nas opções acima, copie ou baixe o .txt." };
+        }
+      },
+      {
+        id: "contador-texto", cat: "txt", icon: "hash", noFile: true,
+        name: "Contador de palavras e caracteres",
+        desc: "Cole o texto e veja na hora: palavras, caracteres, frases, parágrafos e tempo estimado de leitura.",
+        dzTitle: "", dzSub: "", accept: "", multiple: false,
+        runLabel: "Gerar relatório .txt",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          const f = fieldTextarea("Seu texto", "opt-count-text", "Cole ou digite o texto aqui — a contagem atualiza enquanto você escreve…");
+          container.appendChild(f.wrap);
+          const stats = document.createElement("div");
+          stats.className = "txt-stats"; stats.id = "txt-count-stats";
+          container.appendChild(stats);
+          state.editor.countStats = stats;
+          const paint = () => {
+            const st = txtStatsOf(f.input.value);
+            const items = [["Palavras", st.words], ["Caracteres", st.chars], ["Sem espaços", st.charsNoSpace], ["Frases", st.sentences], ["Parágrafos", st.paragraphs], ["Leitura", st.words ? "± " + st.readMin + " min" : "0 min"]];
+            stats.innerHTML = "";
+            items.forEach(([label, val]) => {
+              const d = document.createElement("div"); d.className = "txt-stat";
+              const b = document.createElement("b"); b.textContent = val;
+              const s = document.createElement("span"); s.textContent = label;
+              d.appendChild(b); d.appendChild(s); stats.appendChild(d);
+            });
+          };
+          f.input.addEventListener("input", paint);
+          paint();
+        },
+        async process(state, progress) {
+          const ta = document.getElementById("opt-count-text");
+          const text = ta ? ta.value : "";
+          if (!text.trim()) throw new Error("Cole ou digite um texto no campo acima para gerar o relatório.");
+          progress(0.6, "Contando…");
+          const st = txtStatsOf(text);
+          const report = "Relatório do texto\n\nPalavras: " + st.words + "\nCaracteres: " + st.chars + "\nCaracteres sem espaços: " + st.charsNoSpace + "\nFrases: " + st.sentences + "\nParágrafos: " + st.paragraphs + "\nLinhas: " + st.lines + "\nTempo estimado de leitura: ± " + st.readMin + " min (a 200 palavras por minuto)";
+          return { results: [{ name: "contagem.txt", blob: new Blob([report], { type: "text/plain;charset=utf-8" }), note: st.words + " palavras" }], summary: st.words + " palavras, " + st.chars + " caracteres e ± " + st.readMin + " min de leitura — os números também estão ao vivo nas opções acima." };
+        }
+      },
+      {
+        id: "resumir-texto", cat: "txt", icon: "summary", noFile: true,
+        name: "Resumir texto",
+        desc: "Resumo automático no seu aparelho: o algoritmo escolhe as frases mais importantes e monta o essencial.",
+        dzTitle: "", dzSub: "", accept: "", multiple: false,
+        runLabel: "Resumir agora",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.sumRatio = 0.35;
+          const f = fieldTextarea("Texto para resumir", "opt-sum-text", "Cole aqui o texto longo — artigo, capítulo, ata, trabalho…");
+          container.appendChild(f.wrap);
+          segControl(container, "Tamanho do resumo", [
+            { v: "0.2", t: "Curto — ±20% do texto" }, { v: "0.35", t: "Médio — ±35%" }, { v: "0.5", t: "Detalhado — ±50%" }
+          ], "0.35", (v) => { state.editor.sumRatio = parseFloat(v); });
+          state.editor.sumBox = txtOutArea(container, "Resumo", "txt-sum-out");
+        },
+        async process(state, progress) {
+          const ta = document.getElementById("opt-sum-text");
+          const text = ta ? ta.value.trim() : "";
+          if (!text) throw new Error("Cole um texto no campo acima para resumir.");
+          const sentences = splitSentences(text);
+          if (sentences.length < 3) throw new Error("Este texto é curto demais para resumir — ele precisa de pelo menos 3 frases.");
+          progress(0.5, "Analisando as frases mais importantes…");
+          const out = summarizeText(text, (state.editor && state.editor.sumRatio) || 0.35);
+          if (state.editor && state.editor.sumBox) state.editor.sumBox.textContent = out;
+          const before = txtStatsOf(text).words, after = txtStatsOf(out).words;
+          return { results: [{ name: "resumo.txt", blob: new Blob([out], { type: "text/plain;charset=utf-8" }), note: after + " de " + before + " palavras" }], summary: "Resumo pronto: de " + before + " para " + after + " palavras, mantendo as frases originais mais importantes." };
+        }
+      },
+      {
+        id: "corrigir-texto", cat: "txt", icon: "spell", noFile: true,
+        name: "Corretor básico de texto",
+        desc: "Ajeita o que mais entrega um texto: espaços duplicados, pontuação colada, palavras repetidas e maiúsculas no começo das frases.",
+        dzTitle: "", dzSub: "", accept: "", multiple: false,
+        runLabel: "Corrigir o texto",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          const f = fieldTextarea("Texto para corrigir", "opt-fix-text", "Cole o texto aqui — ex.: “ola  ,tudo bem ?eu fui fui ontem.”", "Correção básica e segura: espaços, pontuação, palavras repetidas seguidas e maiúscula após ponto final. Não reescreve o conteúdo.");
+          container.appendChild(f.wrap);
+          state.editor.fixBox = txtOutArea(container, "Texto corrigido", "txt-fix-out");
+        },
+        async process(state, progress) {
+          const ta = document.getElementById("opt-fix-text");
+          const text = ta ? ta.value : "";
+          if (!text.trim()) throw new Error("Cole um texto no campo acima para corrigir.");
+          progress(0.5, "Corrigindo…");
+          const { text: out, fixes } = basicCorrect(text);
+          if (state.editor && state.editor.fixBox) state.editor.fixBox.textContent = out;
+          return { results: [{ name: "texto-corrigido.txt", blob: new Blob([out], { type: "text/plain;charset=utf-8" }), note: fixes + (fixes === 1 ? " ajuste" : " ajustes") }], summary: fixes ? "Correção concluída com " + fixes + (fixes === 1 ? " ajuste" : " ajustes") + " — confira o resultado nas opções acima." : "Nada para corrigir: o texto já estava com espaços, pontuação e maiúsculas em ordem." };
+        }
+      },
+      {
+        id: "caixa-texto", cat: "txt", icon: "caseIcon", noFile: true,
+        name: "Maiúsculas e minúsculas",
+        desc: "Converta o texto inteiro: TUDO EM CAIXA ALTA, tudo em minúsculas, Primeira Letra De Cada Palavra ou frase normal.",
+        dzTitle: "", dzSub: "", accept: "", multiple: false,
+        runLabel: "Converter o texto",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.caseMode = "upper";
+          const f = fieldTextarea("Seu texto", "opt-case-text", "Digite ou cole o texto aqui…");
+          container.appendChild(f.wrap);
+          segControl(container, "Converter para", [
+            { v: "upper", t: "MAIÚSCULAS" }, { v: "lower", t: "minúsculas" },
+            { v: "title", t: "Primeira De Cada Palavra" }, { v: "sentence", t: "Frase (só a primeira)" },
+            { v: "invert", t: "iNVERTER cAIXA" }
+          ], "upper", (v) => { state.editor.caseMode = v; });
+          state.editor.caseBox = txtOutArea(container, "Texto convertido", "txt-case-out");
+        },
+        async process(state, progress) {
+          const ta = document.getElementById("opt-case-text");
+          const text = ta ? ta.value : "";
+          if (!text.trim()) throw new Error("Digite ou cole um texto no campo acima para converter.");
+          progress(0.5, "Convertendo…");
+          const mode = (state.editor && state.editor.caseMode) || "upper";
+          let out = text;
+          if (mode === "upper") out = text.toUpperCase();
+          else if (mode === "lower") out = text.toLowerCase();
+          else if (mode === "title") out = text.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase());
+          else if (mode === "sentence") out = text.toLowerCase().replace(/(^\s*\S)|([.!?…]\s*\n?\s*\S)/g, (m) => m.toUpperCase());
+          else if (mode === "invert") out = text.split("").map((ch) => ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase()).join("");
+          if (state.editor && state.editor.caseBox) state.editor.caseBox.textContent = out;
+          return { results: [{ name: "texto-convertido.txt", blob: new Blob([out], { type: "text/plain;charset=utf-8" }), note: txtStatsOf(out).chars + " caracteres" }], summary: "Conversão aplicada — o texto convertido está nas opções acima, pronto para copiar ou baixar." };
+        }
+      },
+      {
+        id: "limpar-linhas", cat: "txt", icon: "dedupe", noFile: true,
+        name: "Remover linhas duplicadas e vazias",
+        desc: "Faxina em listas e textos: tire linhas repetidas e em branco, apague espaços sobrando e ordene de A a Z se quiser.",
+        dzTitle: "", dzSub: "", accept: "", multiple: false,
+        runLabel: "Limpar o texto",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.cleanDup = true; state.editor.cleanEmpty = true; state.editor.cleanSort = false; state.editor.cleanTrim = true;
+          const f = fieldTextarea("Texto ou lista (uma linha por item)", "opt-clean-text", "Cole a lista ou o texto aqui, uma linha por item…");
+          container.appendChild(f.wrap);
+          segControl(container, "Remover linhas duplicadas", [{ v: "sim", t: "Sim" }, { v: "nao", t: "Não" }], "sim", (v) => { state.editor.cleanDup = v === "sim"; });
+          segControl(container, "Remover linhas vazias", [{ v: "sim", t: "Sim" }, { v: "nao", t: "Não" }], "sim", (v) => { state.editor.cleanEmpty = v === "sim"; });
+          segControl(container, "Apagar espaços no começo e no fim de cada linha", [{ v: "sim", t: "Sim" }, { v: "nao", t: "Não" }], "sim", (v) => { state.editor.cleanTrim = v === "sim"; });
+          segControl(container, "Ordenar de A a Z", [{ v: "nao", t: "Não" }, { v: "sim", t: "Sim, ordenar" }], "nao", (v) => { state.editor.cleanSort = v === "sim"; });
+          state.editor.cleanBox = txtOutArea(container, "Texto limpo", "txt-clean-out");
+        },
+        async process(state, progress) {
+          const ta = document.getElementById("opt-clean-text");
+          const raw = ta ? ta.value : "";
+          if (!raw.trim()) throw new Error("Cole um texto ou lista no campo acima para limpar.");
+          progress(0.5, "Limpando as linhas…");
+          const ed = state.editor || {};
+          let lines = raw.split("\n");
+          const before = lines.length;
+          if (ed.cleanTrim !== false) lines = lines.map((l) => l.trim());
+          if (ed.cleanEmpty !== false) lines = lines.filter((l) => l.length);
+          let removedDup = 0;
+          if (ed.cleanDup !== false) {
+            const seen = new Set(); const kept = [];
+            lines.forEach((l) => { if (seen.has(l)) removedDup++; else { seen.add(l); kept.push(l); } });
+            lines = kept;
+          }
+          if (ed.cleanSort) lines = lines.slice().sort((a, b) => a.localeCompare(b, "pt-BR"));
+          const out = lines.join("\n");
+          if (state.editor && state.editor.cleanBox) state.editor.cleanBox.textContent = out;
+          return { results: [{ name: "texto-limpo.txt", blob: new Blob([out], { type: "text/plain;charset=utf-8" }), note: lines.length + " linhas finais" }], summary: "De " + before + " para " + lines.length + " linhas" + (removedDup ? " — " + removedDup + (removedDup === 1 ? " duplicada removida" : " duplicadas removidas") : "") + ". Resultado nas opções acima." };
+        }
+      },
+      {
+        id: "comparar-textos", cat: "txt", icon: "compare", noFile: true,
+        name: "Comparar dois textos",
+        desc: "Cole duas versões do mesmo texto e veja, linha por linha, o que foi adicionado, removido ou mantido.",
+        dzTitle: "", dzSub: "", accept: "", multiple: false,
+        runLabel: "Comparar os textos",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          const g = document.createElement("div"); g.className = "opt-grid";
+          const a = fieldTextarea("Texto original", "opt-cmp-a", "Cole a primeira versão aqui…");
+          const b = fieldTextarea("Texto novo", "opt-cmp-b", "Cole a segunda versão aqui…");
+          g.appendChild(a.wrap); g.appendChild(b.wrap); container.appendChild(g);
+          const head = document.createElement("div"); head.className = "txt-out-head";
+          const hb = document.createElement("b"); hb.textContent = "Diferenças (verde = entrou · riscado = saiu)";
+          head.appendChild(hb); container.appendChild(head);
+          const box = document.createElement("div");
+          box.className = "transcript-box diff-view"; box.id = "txt-cmp-out";
+          box.textContent = "A comparação vai aparecer aqui.";
+          container.appendChild(box);
+          state.editor.cmpBox = box;
+        },
+        async process(state, progress) {
+          const a = document.getElementById("opt-cmp-a"), b = document.getElementById("opt-cmp-b");
+          const ta = a ? a.value : "", tb = b ? b.value : "";
+          if (!ta.trim() || !tb.trim()) throw new Error("Preencha os dois textos para comparar.");
+          if (ta.split("\n").length > 600 || tb.split("\n").length > 600) throw new Error("Cada texto pode ter até 600 linhas nesta comparação.");
+          progress(0.5, "Comparando linha por linha…");
+          const ops = diffLines(ta, tb);
+          let eq = 0, add = 0, del = 0;
+          const report = [];
+          const box = state.editor && state.editor.cmpBox;
+          if (box) box.innerHTML = "";
+          ops.forEach((op) => {
+            if (op.k === "eq") { eq++; report.push("  " + op.t); }
+            if (op.k === "add") { add++; report.push("+ " + op.t); }
+            if (op.k === "del") { del++; report.push("- " + op.t); }
+            if (box) {
+              const d = document.createElement("span");
+              d.className = "dl " + (op.k === "add" ? "dl-add" : op.k === "del" ? "dl-del" : "dl-eq");
+              d.textContent = (op.k === "add" ? "+ " : op.k === "del" ? "− " : "  ") + (op.t || " ");
+              box.appendChild(d);
+            }
+          });
+          const total = Math.max(1, eq + add + del);
+          const sim = Math.round((eq / total) * 100);
+          const repText = "Comparação de textos\nLinhas iguais: " + eq + "\nLinhas adicionadas: " + add + "\nLinhas removidas: " + del + "\nSimilaridade: " + sim + "%\n\n(+ entrou · − saiu)\n\n" + report.join("\n");
+          return { results: [{ name: "comparacao.txt", blob: new Blob([repText], { type: "text/plain;charset=utf-8" }), note: sim + "% igual" }], summary: eq + " linhas iguais, " + add + " adicionadas e " + del + " removidas — similaridade de " + sim + "%. Detalhes nas opções acima." };
+        }
+      }
+    ];
+
     const imgTools = [
       {
         id: "comprimir-imagem", cat: "img", icon: "compressImg",
@@ -4683,7 +5244,7 @@
     ];
 
     /* ================= registro + início ================= */
-    const TOOLS = pdfTools.concat(imgTools, typeof vidTools !== "undefined" ? vidTools : [], typeof audTools !== "undefined" ? audTools : []);
+    const TOOLS = pdfTools.concat(imgTools, typeof vidTools !== "undefined" ? vidTools : [], typeof audTools !== "undefined" ? audTools : [], typeof txtTools !== "undefined" ? txtTools : []);
     const PRIORITY = ["remover-fundo","juntar-pdf","comprimir-pdf","melhorar-qualidade","comprimir-imagem","jpg-para-pdf","vetorizar-imagem","converter-imagem","dividir-pdf","pdf-para-jpg","heic-para-jpg","redimensionar-imagem","recortar-imagem","numerar-pdf","girar-pdf","ajustar-imagem","girar-imagem"];
     const FEATURED_IDS = ["remover-fundo","juntar-pdf"];
     function byPriority(a, b) {
@@ -4703,15 +5264,15 @@
         b.addEventListener("click", () => openTool(tool.id));
         return b;
       };
-      const gp = $("#grid-pdf"), gi = $("#grid-img"), ga = $("#grid-all"), gf = $("#grid-featured"), gv = $("#grid-vid"), gu = $("#grid-audio");
-      gp.innerHTML = ""; gi.innerHTML = ""; if (ga) ga.innerHTML = ""; if (gf) gf.innerHTML = ""; if (gv) gv.innerHTML = ""; if (gu) gu.innerHTML = "";
+      const gp = $("#grid-pdf"), gi = $("#grid-img"), ga = $("#grid-all"), gf = $("#grid-featured"), gv = $("#grid-vid"), gu = $("#grid-audio"), gt = $("#grid-texto");
+      gp.innerHTML = ""; gi.innerHTML = ""; if (ga) ga.innerHTML = ""; if (gf) gf.innerHTML = ""; if (gv) gv.innerHTML = ""; if (gu) gu.innerHTML = ""; if (gt) gt.innerHTML = "";
       // Mais usadas no topo da aba Todas — Remover fundo primeiro, Juntar PDF em seguida
       FEATURED_IDS.forEach((id, i) => {
         const t = TOOLS.find((x) => x.id === id);
         if (t && gf) gf.appendChild(mk(t, i, true));
       });
       // Todas as demais (PDF e imagem), em ordem de prioridade de uso — vídeos ficam na aba própria
-      const rest = TOOLS.filter((t) => FEATURED_IDS.indexOf(t.id) === -1 && t.cat !== "vid").slice().sort(byPriority);
+      const rest = TOOLS.filter((t) => FEATURED_IDS.indexOf(t.id) === -1 && t.cat !== "vid" && t.cat !== "txt").slice().sort(byPriority);
       rest.forEach((t, i) => { if (ga) ga.appendChild(mk(t, i, false)); });
       // Abas PDF / Imagem também ordenadas por prioridade (Remover fundo lidera Imagem, Juntar lidera PDF)
       TOOLS.filter((t) => t.cat === "pdf").slice().sort(byPriority).forEach((t, i) => gp.appendChild(mk(t, i, FEATURED_IDS.indexOf(t.id) >= 0)));
@@ -4722,6 +5283,9 @@
       // Descola Áudio — Transcrever e Converter em destaque
       const AUD_FEATURED = ["transcrever-audio", "converter-audio"];
       TOOLS.filter((t) => t.cat === "aud").forEach((t, i) => { if (gu) gu.appendChild(mk(t, i, AUD_FEATURED.indexOf(t.id) >= 0)); });
+      // Descola Texto — OCR e Contador em destaque
+      const TXT_FEATURED = ["ocr-texto", "contador-texto"];
+      TOOLS.filter((t) => t.cat === "txt").forEach((t, i) => { if (gt) gt.appendChild(mk(t, i, TXT_FEATURED.indexOf(t.id) >= 0)); });
       applyFilter();
     }
     function applyFilter() {
@@ -4859,16 +5423,18 @@
       }
     }
     function showSite(site) {
-      currentSite = site === "video" ? "video" : site === "audio" ? "audio" : "main";
-      setSection(currentSite === "video" ? "video" : currentSite === "audio" ? "audio" : "default");
+      currentSite = site === "video" ? "video" : site === "audio" ? "audio" : site === "texto" ? "texto" : "main";
+      setSection(currentSite === "video" ? "video" : currentSite === "audio" ? "audio" : currentSite === "texto" ? "texto" : "default");
       var home = document.getElementById("view-home");
       var vid = document.getElementById("view-video");
       var aud = document.getElementById("view-audio");
+      var txt = document.getElementById("view-texto");
       var tool = document.getElementById("view-tool");
       if (tool) tool.classList.remove("on");
       if (home) home.classList.toggle("on", currentSite === "main");
       if (vid) vid.classList.toggle("on", currentSite === "video");
       if (aud) aud.classList.toggle("on", currentSite === "audio");
+      if (txt) txt.classList.toggle("on", currentSite === "texto");
       $$(".drawer-item").forEach(function (b) { b.classList.toggle("on", b.dataset.site === currentSite); });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
