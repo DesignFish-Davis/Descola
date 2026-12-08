@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Montserrat:wght@500;700;900&family=Pacifico&family=Permanent+Marker&display=swap" rel="stylesheet" />
     <title>Ferramentas PDF e Imagem</title>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
@@ -1010,6 +1013,42 @@
       .ved-swatch:hover{ transform:scale(1.12); }
       .ved-swatch.on{ border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft), 0 6px 14px -6px rgba(0,0,0,.4); transform:scale(1.1); }
       .ved-result-video{ width:100%; border-radius:16px; background:#000; display:block; margin-bottom:12px; max-height:52vh; }
+      /* ===== Editor estilo CapCut: trilhas, clipes, camadas ===== */
+      .ved-tracks{ margin-top:14px; display:flex; flex-direction:column; gap:6px; }
+      .ved-track{ display:flex; align-items:center; gap:8px; }
+      .ved-track .tk-label{ flex:none; width:64px; font-size:.7rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); text-align:right; }
+      .ved-track .tk-lane{ position:relative; flex:1; height:26px; border-radius:9px; background:rgba(120,140,170,.14); border:1px solid var(--stroke); overflow:hidden; }
+      .ved-track .tk-clip{ position:absolute; top:2px; bottom:2px; border-radius:6px; background:linear-gradient(180deg,#22c55e,#15803d); color:#fff; font-size:.68rem; font-weight:700; display:flex; align-items:center; padding:0 7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; border:1px solid rgba(255,255,255,.25); }
+      .ved-track .tk-clip.sel{ outline:2px solid #fff; outline-offset:-2px; box-shadow:0 0 0 2px var(--blue); }
+      .ved-track .tk-clip.txt{ background:linear-gradient(180deg,#0ea5e9,#0369a1); }
+      .ved-track .tk-clip.aud{ background:linear-gradient(180deg,#a855f7,#7e22ce); }
+      .ved-track .tk-clip.stk{ background:linear-gradient(180deg,#f59e0b,#b45309); }
+      .ved-track .tk-head{ position:absolute; top:0; bottom:0; width:2px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.4); z-index:2; }
+      .ved-clip-list,.ved-layer-list{ display:flex; flex-direction:column; gap:8px; }
+      .ved-clip-row,.ved-layer-row{ display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:14px; background:var(--glass-strong); border:1px solid var(--stroke); font-size:.88rem; }
+      .ved-clip-row.sel,.ved-layer-row.sel{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+      .ved-clip-row .nm,.ved-layer-row .nm{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+      .ved-clip-row small,.ved-layer-row small{ color:var(--ink-2); font-size:.76rem; white-space:nowrap; }
+      .ved-icon-btn{ flex:none; width:32px; height:32px; min-height:32px; border-radius:10px; border:1px solid var(--stroke); background:var(--glass); color:var(--ink-2); cursor:pointer; display:grid; place-items:center; font:inherit; font-size:.8rem; font-weight:700; }
+      .ved-icon-btn:hover{ color:var(--ink); } .ved-icon-btn:active{ transform:scale(.92); }
+      .ved-icon-btn svg{ width:14px; height:14px; }
+      .ved-filter-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(74px,1fr)); gap:8px; }
+      .ved-filter-chip{ font:inherit; font-size:.76rem; font-weight:700; cursor:pointer; padding:10px 4px; min-height:44px; border-radius:13px; border:1px solid var(--stroke-strong); background:var(--glass-strong); color:var(--ink); transition:all .25s var(--spring); }
+      .ved-filter-chip:hover{ transform:translateY(-1px); }
+      .ved-filter-chip.on{ background:var(--blue); color:#fff; border-color:transparent; }
+      .ved-wide{ grid-column:1 / -1; }
+      .ved-textarea{ width:100%; font:inherit; color:var(--ink); background:var(--glass-strong); border:1px solid var(--stroke-strong); border-radius:14px; padding:11px 14px; min-height:64px; outline:none; resize:vertical; }
+      .ved-textarea:focus{ border-color:var(--blue); box-shadow:0 0 0 4px rgba(22,163,74,.16); }
+      .ved-check-row{ display:flex; align-items:center; gap:10px; font-size:.9rem; font-weight:600; }
+      .ved-switch{ position:relative; width:48px; height:28px; min-height:28px; border-radius:99px; border:1px solid var(--stroke-strong); background:rgba(120,140,170,.3); cursor:pointer; padding:0; flex:none; }
+      .ved-switch::after{ content:""; position:absolute; top:2px; left:2px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.3); transition:transform .3s var(--spring); }
+      .ved-switch.on{ background:var(--blue); } .ved-switch.on::after{ transform:translateX(20px); }
+      .cap-table-wrap{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+      .cap-row{ display:flex; gap:12px; padding:14px 16px; border-radius:18px; background:var(--card); border:1px solid var(--stroke); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); align-items:flex-start; }
+      .cap-row .cap-badge{ flex:none; font-size:.7rem; font-weight:800; letter-spacing:.04em; padding:5px 9px; border-radius:99px; color:#fff; margin-top:2px; }
+      .cap-badge.a{ background:#16a34a; } .cap-badge.b{ background:#d97706; } .cap-badge.c{ background:#6b7280; }
+      .cap-row b{ display:block; font-size:.98rem; }
+      .cap-row p{ margin:3px 0 0; color:var(--ink-2); font-size:.88rem; line-height:1.45; }
       @media (max-width:640px){
         .ved-panel{ padding:18px; }
         .ved-time{ min-width:84px; font-size:.84rem; }
@@ -1131,8 +1170,8 @@
     <main id="view-video" class="view">
       <div class="wrap">
         <section class="hero">
-          <h1>Descola <span class="grad">Vídeo</span>: seu editor, direto no navegador.</h1>
-          <p>Corte trechos, escreva por cima do vídeo, ajuste cor e velocidade, enquadre para qualquer rede social e exporte — sem enviar nada para servidores.</p>
+          <h1>Descola <span class="grad">Vídeo</span>: editor estilo CapCut, direto no navegador.</h1>
+          <p>Linha do tempo com vários clipes e trilhas, textos animados, legendas, música, narração, filtros e transições — enquadre para qualquer rede social e exporte sem marca d'água, sem enviar nada para servidores.</p>
           <div class="chips">
             <span class="chip" style="--d:0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis, sem limites</span>
             <span class="chip" style="--d:1"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Sem cadastro</span>
@@ -1143,7 +1182,7 @@
 
         <section aria-label="Editor de vídeo">
           <h2 class="section-label">Editor de vídeo</h2>
-          <p class="section-sub">Importe um vídeo e monte a sua edição — a prévia mostra tudo em tempo real, antes de exportar.</p>
+          <p class="section-sub">Importe vídeos e fotos, monte na linha do tempo, divida clipes, adicione textos, legendas, figurinhas, música e narração — a prévia mostra tudo em tempo real, antes de exportar.</p>
           <div class="panel ved-panel">
             <div class="dropzone" id="ved-drop" role="button" tabindex="0" aria-label="Adicionar vídeo para editar">
               <div class="dz-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m10.5 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg></div>
@@ -1164,6 +1203,8 @@
               <div class="ved-stage" id="ved-stage">
                 <video id="ved-video" playsinline preload="auto"></video>
                 <div class="ved-overlay pos-bottom" id="ved-overlay" aria-hidden="true"><span id="ved-overlay-txt"></span></div>
+                <div id="ved-layer-overlay" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
+                <div id="ved-caption-overlay" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:5%;display:none;justify-content:center;padding:0 6%;pointer-events:none;text-align:center"><span id="ved-caption-txt" style="font-weight:900;line-height:1.25;background:rgba(0,0,0,.72);color:#fff;padding:.35em .7em;border-radius:.5em;max-width:100%"></span></div>
               </div>
 
               <div class="ved-transport">
@@ -1181,6 +1222,13 @@
                 </div>
                 <div class="ved-tl-labels"><span id="ved-tl-start">Início 0:00</span><span id="ved-tl-end">Fim 0:00</span></div>
               </div>
+
+              <div class="ved-tracks" id="ved-tracks" aria-label="Trilhas da linha do tempo">
+                <div class="ved-track"><span class="tk-label">Vídeo</span><div class="tk-lane" id="ved-track-video"></div></div>
+                <div class="ved-track"><span class="tk-label">Texto</span><div class="tk-lane" id="ved-track-text"></div></div>
+                <div class="ved-track"><span class="tk-label">Áudio</span><div class="tk-lane" id="ved-track-audio"></div></div>
+              </div>
+              <p class="hint" style="margin-top:8px">Linha do tempo com várias trilhas, como no CapCut: clipes de vídeo em sequência, textos e figurinhas com tempo próprio e a trilha de música por baixo. Toque num clipe da trilha para selecioná-lo.</p>
 
               <div class="ved-groups">
                 <div class="ved-group">
@@ -1287,12 +1335,149 @@
                     </div>
                   </div>
                   <div class="field">
-                    <label>Áudio</label>
+                    <label>Áudio do clipe</label>
                     <div class="seg ved-seg" data-key="audio">
                       <button type="button" data-v="on" class="on">Manter o som</button>
                       <button type="button" data-v="off">Sem som</button>
                     </div>
                   </div>
+                </div>
+
+                <div class="ved-group">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16"/></svg></span>Clipes da linha do tempo</h3>
+                  <div class="ved-clip-list" id="ved-clip-list"></div>
+                  <div class="ved-mini-row">
+                    <button type="button" class="ved-mini" id="ved-add-clip">+ Adicionar clipe ou foto</button>
+                    <button type="button" class="ved-mini" id="ved-split">Dividir no ponto atual</button>
+                    <button type="button" class="ved-mini" id="ved-freeze">Congelar quadro (foto)</button>
+                  </div>
+                  <input type="file" id="ved-clip-input" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v,image/*" multiple hidden />
+                  <p class="hint">Junte vários vídeos e fotos num vídeo só, reordene com as setas, duplique ou apague. “Dividir” parte o clipe selecionado onde a prévia está — o jeito CapCut de cortar no meio.</p>
+                </div>
+
+                <div class="ved-group">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6z"/></svg></span>Filtros</h3>
+                  <div class="ved-filter-grid" id="ved-filters"></div>
+                  <div class="field">
+                    <label for="ved-vig">Vinheta <span class="range-val" id="ved-vig-val">0%</span></label>
+                    <input type="range" id="ved-vig" min="0" max="70" step="1" value="0" />
+                  </div>
+                  <div class="field">
+                    <label>Fundo fora da proporção</label>
+                    <div class="seg ved-seg2" data-key="bgmode">
+                      <button type="button" data-v="blur" class="on">Desfocado</button>
+                      <button type="button" data-v="black">Preto</button>
+                      <button type="button" data-v="green">Verde</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ved-group">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6l2-7 2 14 2-7h4"/></svg></span>Transição entre clipes</h3>
+                  <div class="field">
+                    <label>Estilo</label>
+                    <div class="seg ved-seg2" data-key="transition">
+                      <button type="button" data-v="none" class="on">Nenhuma</button>
+                      <button type="button" data-v="fade">Esmaecer</button>
+                      <button type="button" data-v="black">Via preto</button>
+                      <button type="button" data-v="zoom">Zoom</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ved-trans-dur">Duração <span class="range-val" id="ved-trans-dur-val">0,5s</span></label>
+                    <input type="range" id="ved-trans-dur" min="0.2" max="1.2" step="0.1" value="0.5" />
+                  </div>
+                  <p class="hint">A transição entra na virada de um clipe para o outro na exportação.</p>
+                </div>
+
+                <div class="ved-group ved-wide">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9.5 20h5"/></svg></span>Textos e figurinhas (camadas)</h3>
+                  <div class="ved-layer-list" id="ved-layer-list"></div>
+                  <div class="opt-grid">
+                    <div class="field">
+                      <label for="ved-layer-text">Novo texto ou legenda</label>
+                      <input type="text" id="ved-layer-text" placeholder="Ex.: Assiste até o fim!" maxlength="80" autocomplete="off" />
+                    </div>
+                    <div class="field">
+                      <label for="ved-layer-font">Fonte</label>
+                      <select id="ved-layer-font">
+                        <option value="system">Padrão do sistema</option>
+                        <option value="Anton">Anton (impacto)</option>
+                        <option value="Bebas Neue">Bebas (condensada)</option>
+                        <option value="Montserrat">Montserrat (moderna)</option>
+                        <option value="Pacifico">Pacifico (manuscrita)</option>
+                        <option value="Permanent Marker">Marcador</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Animação</label>
+                      <div class="seg ved-seg2" data-key="lanim">
+                        <button type="button" data-v="none" class="on">Nenhuma</button>
+                        <button type="button" data-v="fade">Surgir</button>
+                        <button type="button" data-v="pop">Estourar</button>
+                        <button type="button" data-v="slide">Deslizar</button>
+                        <button type="button" data-v="type">Datilografar</button>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Estilo viral</label>
+                      <div class="ved-check-row"><button type="button" class="ved-switch" id="ved-layer-viral" aria-label="Estilo viral com fundo e contorno"></button><span>Fundo escuro + contorno (estilo legenda de Reels)</span></div>
+                    </div>
+                  </div>
+                  <div class="ved-mini-row">
+                    <button type="button" class="ved-mini" id="ved-add-layer">+ Adicionar texto no tempo atual</button>
+                    <button type="button" class="ved-mini" id="ved-add-sticker">+ Figurinha 😀</button>
+                  </div>
+                  <div class="ved-swatches" id="ved-emoji-row" style="margin-top:4px"></div>
+                  <p class="hint">Cada camada tem começo e fim próprios (3 segundos a partir do ponto da prévia — ajuste na lista). Figurinhas usam os emojis do seu aparelho, sem baixar nada.</p>
+                </div>
+
+                <div class="ved-group ved-wide">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></span>Música, narração e legendas</h3>
+                  <div class="opt-grid">
+                    <div class="field">
+                      <label>Música de fundo (arquivo seu)</label>
+                      <div class="ved-mini-row">
+                        <button type="button" class="ved-mini" id="ved-music-btn">Escolher música</button>
+                        <button type="button" class="ved-mini" id="ved-music-clear">Remover</button>
+                      </div>
+                      <input type="file" id="ved-music-input" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden />
+                      <small id="ved-music-name" style="color:var(--ink-2)">Nenhuma música — use músicas suas ou livres de direitos.</small>
+                    </div>
+                    <div class="field">
+                      <label for="ved-music-vol">Volume da música <span class="range-val" id="ved-music-vol-val">70%</span></label>
+                      <input type="range" id="ved-music-vol" min="0" max="100" step="1" value="70" />
+                      <label for="ved-music-fade" style="margin-top:8px">Fade de saída (segundos) <span class="range-val" id="ved-music-fade-val">1s</span></label>
+                      <input type="range" id="ved-music-fade" min="0" max="4" step="0.5" value="1" />
+                    </div>
+                    <div class="field">
+                      <label>Narração (voiceover)</label>
+                      <div class="ved-mini-row">
+                        <button type="button" class="ved-mini" id="ved-voice-btn">● Gravar narração</button>
+                        <button type="button" class="ved-mini" id="ved-voice-clear">Apagar</button>
+                      </div>
+                      <small id="ved-voice-name" style="color:var(--ink-2)">Grave pelo microfone e a narração entra por cima do vídeo.</small>
+                    </div>
+                    <div class="field">
+                      <label>Legendas (uma por linha: texto)</label>
+                      <textarea class="ved-textarea" id="ved-captions" placeholder="Primeira legenda&#10;Segunda legenda&#10;Terceira legenda"></textarea>
+                      <div class="ved-mini-row" style="margin-top:8px">
+                        <button type="button" class="ved-mini" id="ved-srt-btn">Importar arquivo .SRT</button>
+                        <input type="file" id="ved-srt-input" accept=".srt,text/plain" hidden />
+                      </div>
+                      <small style="color:var(--ink-2)">Sem SRT, as legendas são divididas igualmente pelo tempo do vídeo. Com SRT, usam os tempos do arquivo.</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ved-group ved-wide">
+                  <h3><span class="ved-gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/></svg></span>Projeto</h3>
+                  <div class="ved-mini-row">
+                    <button type="button" class="ved-mini" id="ved-proj-save">Baixar arquivo do projeto</button>
+                    <button type="button" class="ved-mini" id="ved-proj-load">Abrir projeto salvo</button>
+                    <input type="file" id="ved-proj-input" accept=".json,application/json" hidden />
+                  </div>
+                  <p class="hint">O projeto (cortes, textos, camadas, música escolhida e ajustes) é salvo num arquivo JSON no seu aparelho — sem conta e sem nuvem. Para reabrir, os arquivos de vídeo/música precisam ser escolhidos de novo.</p>
                 </div>
               </div>
 
@@ -1315,6 +1500,21 @@
               <div class="results" id="ved-results"></div>
             </div>
           </div>
+        </section>
+
+        <section aria-label="CapCut comparado ao Descola Vídeo">
+          <h2 class="section-label">CapCut × Descola Vídeo: o que entra, o que vem depois</h2>
+          <p class="section-sub">Inventário pesquisado em 8 de dezembro de 2026 nas fontes públicas do CapCut e em análises de 2026. Preços e o que é grátis ou Pro no CapCut variam por região, aparelho e data — as fontes divergem, então trate os valores como referência, não como promessa.</p>
+          <div class="cap-table-wrap">
+            <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Edição e linha do tempo</b><p>Cortar, dividir, juntar vários clipes e fotos, reordenar, duplicar, congelar quadro, proporções 9:16, 16:9, 1:1 e 4:5 com fundo desfocado, velocidade, girar e espelhar — o núcleo gratuito do CapCut, aqui sem marca d'água e sem login.</p></div></div>
+            <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Texto, legendas e figurinhas</b><p>Camadas de texto com fontes abertas (Anton, Bebas, Montserrat, Pacifico, Marcador), animações de entrada, estilo de legenda viral, legendas manuais e importação de SRT, além de figurinhas de emoji do próprio aparelho.</p></div></div>
+            <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Áudio do seu arquivo</b><p>Música de fundo escolhida por você, volume e fade, narração gravada no microfone e som original liga/desliga. A biblioteca de músicas em alta do CapCut é licenciada e não pode ser redistribuída num site gratuito — por isso aqui só entram arquivos seus ou livres de direitos.</p></div></div>
+            <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Filtros, cor e transições</b><p>Presets de cor, brilho, contraste, saturação e vinheta, e transições entre clipes (esmaecer, via preto e zoom) aplicadas na exportação.</p></div></div>
+            <div class="cap-row"><span class="cap-badge a">JÁ TEM</span><div><b>Exportar e projeto</b><p>Exportação no próprio aparelho, sem marca d'água, e projeto salvo em arquivo JSON para reabrir depois. No CapCut, nuvem e sincronização entre aparelhos fazem parte dos planos pagos (referência pesquisada: Pro a US$ 19,99/mês com 1.200 créditos de IA e 1 TB; valores variam por região).</p></div></div>
+            <div class="cap-row"><span class="cap-badge b">FASE 2</span><div><b>IA leve, sob demanda</b><p>Legenda automática com Whisper no navegador (modelo base de ~73–80 MB, baixado só se você pedir), remover fundo de pessoa, redução de ruído e voz sintetizada em português. Entram depois, como opção, porque pesam no download e variam muito de aparelho para aparelho.</p></div></div>
+            <div class="cap-row"><span class="cap-badge c">FORA</span><div><b>O que não dá num site sem servidor</b><p>Gerar vídeo ou imagem por IA, avatares realistas, dublagem com sincronização de lábios, clonagem de voz, catálogo de músicas e modelos da comunidade, colaboração em nuvem e exportação HDR/HEVC confiável. Isso depende de servidores, modelos proprietários e licenças — prometer aqui seria propaganda enganosa.</p></div></div>
+          </div>
+          <p class="section-sub" style="margin-top:14px">Limites honestos deste editor: a exportação roda em tempo real no navegador (um trecho de 1 minuto leva cerca de 1 minuto), o formato de saída é WebM ou MP4 conforme o navegador, e vídeos muito longos ou em 4K podem pesar em celulares simples. Fontes da pesquisa: páginas oficiais e de recursos do CapCut (capcut.com), análises de planos e recursos de 2026 e documentação das tecnologias web usadas (WebCodecs, MediaRecorder e Canvas).</p>
         </section>
 
         <section id="sec-vid">
@@ -4287,10 +4487,19 @@
         start: 0, end: 0, text: "", pos: "bottom", size: 6, color: "#ffffff",
         bright: 100, contrast: 100, sat: 100, speed: 1,
         rot: 0, flipH: false, flipV: false,
-        aspect: 0, mute: false, quality: 0, busy: false, outUrl: null
+        aspect: 0, mute: false, quality: 0, busy: false, outUrl: null,
+        /* --- extensão estilo CapCut --- */
+        clips: [], clipIdx: 0, clipSeq: 0,
+        texts: [], stickers: [], layerSeq: 0, selLayer: -1,
+        filterPreset: "Original", fxExtra: "", vig: 0, bgmode: "blur",
+        transition: "none", transDur: 0.5,
+        musicFile: null, musicUrl: null, musicVol: 0.7, musicFade: 1,
+        voiceBlob: null, voiceUrl: null,
+        captionText: "", captionList: null,
+        pendingProject: null
       };
       var E = {};
-      ["ved-drop","ved-input","ved-file","ved-file-name","ved-file-meta","ved-swap","ved-work","ved-stage","ved-video","ved-overlay","ved-overlay-txt","ved-play","ved-play-ic","ved-seek","ved-time","ved-tl-sel","ved-tl-head","ved-tl-start","ved-tl-end","ved-start","ved-start-val","ved-end","ved-end-val","ved-mark-start","ved-mark-end","ved-text","ved-size","ved-size-val","ved-bright","ved-bright-val","ved-contrast","ved-contrast-val","ved-sat","ved-sat-val","ved-rot-l","ved-rot-r","ved-flip-h","ved-flip-v","ved-error","ved-export","ved-reset","ved-progress-wrap","ved-progress-bar","ved-progress-txt","ved-results"].forEach(function (id) { E[id] = document.getElementById(id); });
+      ["ved-drop","ved-input","ved-file","ved-file-name","ved-file-meta","ved-swap","ved-work","ved-stage","ved-video","ved-overlay","ved-overlay-txt","ved-play","ved-play-ic","ved-seek","ved-time","ved-tl-sel","ved-tl-head","ved-tl-start","ved-tl-end","ved-start","ved-start-val","ved-end","ved-end-val","ved-mark-start","ved-mark-end","ved-text","ved-size","ved-size-val","ved-bright","ved-bright-val","ved-contrast","ved-contrast-val","ved-sat","ved-sat-val","ved-rot-l","ved-rot-r","ved-flip-h","ved-flip-v","ved-error","ved-export","ved-reset","ved-progress-wrap","ved-progress-bar","ved-progress-txt","ved-results","ved-tracks","ved-track-video","ved-track-text","ved-track-audio","ved-clip-list","ved-clip-input","ved-layer-list","ved-layer-overlay","ved-caption-overlay","ved-caption-txt","ved-filters","ved-vig","ved-vig-val","ved-trans-dur","ved-trans-dur-val","ved-layer-text","ved-layer-font","ved-layer-viral","ved-music-input","ved-music-name","ved-music-vol","ved-music-vol-val","ved-music-fade","ved-music-fade-val","ved-voice-name","ved-captions","ved-srt-input","ved-proj-input"].forEach(function (id) { E[id] = document.getElementById(id); });
       var video = E["ved-video"];
       if (!video) return;
 
@@ -4302,7 +4511,22 @@
       }
       function setRange(inp, v) { if (!inp) return; inp.value = v; paintRange(inp); }
       function vedFilterStr() {
-        return "brightness(" + (ved.bright / 100) + ") contrast(" + (ved.contrast / 100) + ") saturate(" + (ved.sat / 100) + ")";
+        return "brightness(" + (ved.bright / 100) + ") contrast(" + (ved.contrast / 100) + ") saturate(" + (ved.sat / 100) + ")" + (ved.fxExtra ? " " + ved.fxExtra : "");
+      }
+      /* ---------- modelo de clipes / tempo global ---------- */
+      function segDur(c) { if (!c) return 0; if (c.kind === "image") return Math.max(0.3, c.end - c.start); return Math.max(0, (c.end - c.start) / (c.speed || 1)); }
+      function totalDur() { return ved.clips.reduce(function (a, c) { return a + segDur(c); }, 0) || ved.dur || 0; }
+      function clipOffset(idx) { var t = 0; for (var i = 0; i < idx && i < ved.clips.length; i++) t += segDur(ved.clips[i]); return t; }
+      function curClip() { return ved.clips[ved.clipIdx] || null; }
+      function globalTime() {
+        var c = curClip(); if (!c) return video.currentTime || 0;
+        if (c.kind === "image") return clipOffset(ved.clipIdx);
+        return clipOffset(ved.clipIdx) + Math.max(0, ((video.currentTime || 0) - c.start) / (c.speed || 1));
+      }
+      function syncVedFromClip() {
+        var c = curClip(); if (!c) return;
+        ved.start = c.start; ved.end = c.end; ved.speed = c.speed || 1; ved.dur = c.srcDur || ved.dur;
+        if (c.kind === "video") { ved.file = c.file; }
       }
       function vedRefreshPreview() {
         video.style.filter = vedFilterStr();
@@ -4319,19 +4543,115 @@
         var w = stage.clientWidth || 0;
         if (w) txt.style.fontSize = Math.max(11, Math.round(w * ved.size / 100)) + "px";
         ov.style.display = ved.text ? "flex" : "none";
+        vedRenderLayersPreview();
       }
       function vedRefreshTimeline() {
-        var d = ved.dur || 0;
-        if (d > 0) {
-          E["ved-tl-sel"].style.left = (ved.start / d * 100) + "%";
-          E["ved-tl-sel"].style.width = (Math.max(0, ved.end - ved.start) / d * 100) + "%";
-          E["ved-tl-head"].style.left = ((video.currentTime || 0) / d * 100) + "%";
+        var total = totalDur();
+        var c = curClip();
+        if (total > 0 && c) {
+          var off = clipOffset(ved.clipIdx);
+          E["ved-tl-sel"].style.left = (off / total * 100) + "%";
+          E["ved-tl-sel"].style.width = (segDur(c) / total * 100) + "%";
+          E["ved-tl-head"].style.left = (globalTime() / total * 100) + "%";
         }
-        E["ved-tl-start"].textContent = "Início " + fmtTime(ved.start);
-        E["ved-tl-end"].textContent = "Fim " + fmtTime(ved.end);
+        E["ved-tl-start"].textContent = "Clipe: " + fmtTime(ved.start);
+        E["ved-tl-end"].textContent = "Até " + fmtTime(ved.end);
         E["ved-start-val"].textContent = fmtTime(ved.start);
         E["ved-end-val"].textContent = fmtTime(ved.end);
-        E["ved-time"].textContent = fmtTime(video.currentTime || 0) + " / " + fmtTime(d);
+        E["ved-time"].textContent = fmtTime(globalTime()) + " / " + fmtTime(total);
+        vedRenderTracks(); vedRenderLayersPreview();
+      }
+      function vedRenderTracks() {
+        var total = totalDur(); if (!total) return;
+        var lane = E["ved-track-video"]; if (!lane) return;
+        lane.innerHTML = "";
+        ved.clips.forEach(function (c, i) {
+          var el = document.createElement("div");
+          el.className = "tk-clip" + (i === ved.clipIdx ? " sel" : "");
+          el.style.left = (clipOffset(i) / total * 100) + "%";
+          el.style.width = Math.max(3, segDur(c) / total * 100) + "%";
+          el.textContent = (c.kind === "image" ? "🖼 " : "") + c.name;
+          el.title = c.name + " · " + fmtTime(segDur(c));
+          el.addEventListener("click", function () { vedSelectClip(i, true); });
+          lane.appendChild(el);
+        });
+        var head = document.createElement("div"); head.className = "tk-head";
+        head.style.left = (globalTime() / total * 100) + "%"; lane.appendChild(head);
+        var tl = E["ved-track-text"]; tl.innerHTML = "";
+        ved.texts.forEach(function (t) {
+          var el2 = document.createElement("div"); el2.className = "tk-clip txt";
+          el2.style.left = (t.start / total * 100) + "%"; el2.style.width = Math.max(3, (t.end - t.start) / total * 100) + "%";
+          el2.textContent = t.value; tl.appendChild(el2);
+        });
+        ved.stickers.forEach(function (s) {
+          var el3 = document.createElement("div"); el3.className = "tk-clip stk";
+          el3.style.left = (s.start / total * 100) + "%"; el3.style.width = Math.max(3, (s.end - s.start) / total * 100) + "%";
+          el3.textContent = s.emoji; tl.appendChild(el3);
+        });
+        var head2 = document.createElement("div"); head2.className = "tk-head"; head2.style.left = (globalTime() / total * 100) + "%"; tl.appendChild(head2);
+        var al = E["ved-track-audio"]; al.innerHTML = "";
+        if (ved.musicFile) {
+          var am = document.createElement("div"); am.className = "tk-clip aud"; am.style.left = "0%"; am.style.width = "100%";
+          am.textContent = "🎵 " + ved.musicFile.name; al.appendChild(am);
+        }
+        if (ved.voiceUrl) {
+          var av = document.createElement("div"); av.className = "tk-clip aud"; av.style.left = "0%"; av.style.width = "60%";
+          av.textContent = "🎙 Narração"; al.appendChild(av);
+        }
+        var head3 = document.createElement("div"); head3.className = "tk-head"; head3.style.left = (globalTime() / total * 100) + "%"; al.appendChild(head3);
+      }
+      function layerAnimStyle(l, t) {
+        var pIn = Math.min(1, Math.max(0, (t - l.start) / 0.35));
+        var st = { opacity: 1, transform: "" };
+        if (l.anim === "fade") st.opacity = pIn;
+        else if (l.anim === "pop") { var s = 0.5 + 0.5 * pIn; st.transform = "scale(" + s + ")"; st.opacity = pIn; }
+        else if (l.anim === "slide") { st.transform = "translateY(" + ((1 - pIn) * 26) + "px)"; st.opacity = pIn; }
+        return st;
+      }
+      function activeCaption(t) {
+        var list = vedCaptionList(); if (!list) return "";
+        for (var i = 0; i < list.length; i++) if (t >= list[i].start && t < list[i].end) return list[i].text;
+        return "";
+      }
+      function vedCaptionList() {
+        if (ved.captionList && ved.captionList.length) return ved.captionList;
+        var raw = (E["ved-captions"] ? E["ved-captions"].value : "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+        if (!raw.length) return null;
+        var total = totalDur(); if (!total) return null;
+        var step = total / raw.length;
+        return raw.map(function (text, i) { return { start: i * step, end: (i + 1) * step, text: text }; });
+      }
+      function vedRenderLayersPreview() {
+        var box = E["ved-layer-overlay"]; if (!box) return;
+        var t = globalTime();
+        box.innerHTML = "";
+        if (ved.vig > 0) {
+          var vg = document.createElement("div");
+          vg.style.cssText = "position:absolute;inset:0;background:radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0," + (ved.vig / 100) + ") 100%)";
+          box.appendChild(vg);
+        }
+        ved.texts.forEach(function (l) {
+          if (t < l.start || t >= l.end) return;
+          var sp = document.createElement("span");
+          var disp = l.value;
+          if (l.anim === "type") { var n = Math.floor(Math.min(1, (t - l.start) / Math.max(0.4, l.value.length * 0.06)) * l.value.length); disp = l.value.slice(0, Math.max(1, n)); }
+          sp.textContent = disp;
+          var a = layerAnimStyle(l, t);
+          var font = l.font === "system" ? "-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif" : "'" + l.font + "',sans-serif";
+          sp.style.cssText = "position:absolute;left:50%;transform:translateX(-50%) " + a.transform + ";opacity:" + a.opacity + ";font-family:" + font + ";font-weight:900;color:" + l.color + ";text-align:center;max-width:92%;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.6);" + (l.pos === "top" ? "top:5%;" : l.pos === "center" ? "top:44%;" : "bottom:12%;") + "font-size:clamp(13px,4.6vw,30px);padding:.18em .5em;border-radius:.45em;" + (l.viral ? "background:rgba(0,0,0,.78);-webkit-text-stroke:1px rgba(0,0,0,.4);" : "");
+          box.appendChild(sp);
+        });
+        ved.stickers.forEach(function (s) {
+          if (t < s.start || t >= s.end) return;
+          var sp2 = document.createElement("span");
+          sp2.textContent = s.emoji;
+          var a2 = layerAnimStyle(s, t);
+          sp2.style.cssText = "position:absolute;left:" + s.x + "%;top:" + s.y + "%;transform:translate(-50%,-50%) " + a2.transform + ";opacity:" + a2.opacity + ";font-size:clamp(24px,7vw,52px);line-height:1";
+          box.appendChild(sp2);
+        });
+        var cap = activeCaption(t);
+        var co = E["ved-caption-overlay"];
+        if (co) { if (cap) { E["ved-caption-txt"].textContent = cap; co.style.display = "flex"; var fs = Math.max(12, Math.round((E["ved-stage"].clientWidth || 320) * 0.045)); E["ved-caption-txt"].style.fontSize = fs + "px"; } else co.style.display = "none"; }
       }
       function vedClearResults() {
         if (ved.outUrl) { URL.revokeObjectURL(ved.outUrl); ved.outUrl = null; }
@@ -4339,6 +4659,8 @@
         E["ved-results"].classList.remove("show");
       }
       function vedResetEdits() {
+        ved.clips.forEach(function (c) { c.start = 0; c.end = c.kind === "image" ? 3 : (c.srcDur || c.end); c.speed = 1; });
+        if (curClip()) syncVedFromClip();
         ved.start = 0; ved.end = ved.dur || 0;
         ved.text = ""; ved.pos = "bottom"; ved.size = 6; ved.color = "#ffffff";
         ved.bright = 100; ved.contrast = 100; ved.sat = 100; ved.speed = 1;
@@ -4363,18 +4685,169 @@
         E["ved-flip-h"].classList.remove("on");
         E["ved-flip-v"].classList.remove("on");
         try { video.playbackRate = 1; } catch (e) {}
+        ved.texts = []; ved.stickers = []; ved.selLayer = -1;
+        ved.filterPreset = "Original"; ved.fxExtra = ""; ved.vig = 0; ved.bgmode = "blur";
+        ved.transition = "none"; ved.transDur = 0.5;
+        if (ved.musicUrl) { try { URL.revokeObjectURL(ved.musicUrl); } catch (e) {} }
+        ved.musicFile = null; ved.musicUrl = null; ved.musicVol = 0.7; ved.musicFade = 1;
+        ved.voiceBlob = null; if (ved.voiceUrl) { try { URL.revokeObjectURL(ved.voiceUrl); } catch (e) {} } ved.voiceUrl = null;
+        ved.captionList = null;
+        if (E["ved-captions"]) E["ved-captions"].value = "";
+        if (E["ved-music-name"]) E["ved-music-name"].textContent = "Nenhuma música — use músicas suas ou livres de direitos.";
+        if (E["ved-voice-name"]) E["ved-voice-name"].textContent = "Grave pelo microfone e a narração entra por cima do vídeo.";
+        if (E["ved-vig"]) { setRange(E["ved-vig"], 0); E["ved-vig-val"].textContent = "0%"; }
+        $$(".ved-filter-chip").forEach(function (ch) { ch.classList.toggle("on", ch.dataset.name === "Original"); });
+        $$(".ved-seg2").forEach(function (seg) {
+          var def2 = seg.dataset.key === "bgmode" ? "blur" : seg.dataset.key === "transition" ? "none" : "none";
+          $$("button", seg).forEach(function (b) { b.classList.toggle("on", b.dataset.v === def2); });
+        });
         vedRefreshPreview();
         vedRefreshTimeline();
+        vedRenderClipList(); vedRenderLayerList();
       }
+      /* ---------- clipes: seleção, lista, adicionar ---------- */
+      var vedImgPreview = null;
+      function vedShowClipInStage(c) {
+        var stage = E["ved-stage"];
+        if (vedImgPreview) { vedImgPreview.remove(); vedImgPreview = null; }
+        if (c && c.kind === "image") {
+          video.style.display = "none";
+          vedImgPreview = document.createElement("img");
+          vedImgPreview.src = c.url; vedImgPreview.alt = "";
+          vedImgPreview.style.cssText = "max-width:100%;max-height:54vh;display:block;object-fit:contain";
+          stage.insertBefore(vedImgPreview, E["ved-overlay"]);
+        } else { video.style.display = ""; }
+      }
+      function vedSelectClip(idx, seekStart) {
+        if (idx < 0 || idx >= ved.clips.length) return;
+        ved.clipIdx = idx;
+        var c = curClip();
+        syncVedFromClip();
+        vedShowClipInStage(c);
+        if (c.kind === "video") {
+          if (video.src !== c.url) video.src = c.url;
+          try { video.playbackRate = c.speed || 1; } catch (e) {}
+          if (seekStart) { try { video.currentTime = c.start; } catch (e) {} }
+          [E["ved-seek"], E["ved-start"], E["ved-end"]].forEach(function (r) { if (r) { r.max = c.srcDur || 0; } });
+        } else {
+          [E["ved-start"], E["ved-end"]].forEach(function (r) { if (r) { r.max = Math.max(c.srcDur || 3, c.end); } });
+        }
+        setRange(E["ved-start"], ved.start); setRange(E["ved-end"], ved.end);
+        setRange(E["ved-seek"], globalTime());
+        if (E["ved-seek"]) E["ved-seek"].max = totalDur();
+        vedRenderClipList(); vedRefreshTimeline();
+      }
+      function vedRenderClipList() {
+        var box = E["ved-clip-list"]; if (!box) return;
+        box.innerHTML = "";
+        ved.clips.forEach(function (c, i) {
+          var row = document.createElement("div");
+          row.className = "ved-clip-row" + (i === ved.clipIdx ? " sel" : "");
+          var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = (i + 1) + ". " + c.name;
+          var sm = document.createElement("small"); sm.textContent = fmtTime(segDur(c)) + (c.kind === "image" ? " · foto" : (c.speed !== 1 ? " · " + c.speed + "×" : ""));
+          row.appendChild(nm); row.appendChild(sm);
+          [["↑", "up"], ["↓", "down"], ["⧉", "dup"], ["✕", "del"]].forEach(function (pair) {
+            var b = document.createElement("button"); b.type = "button"; b.className = "ved-icon-btn"; b.textContent = pair[0];
+            b.title = pair[1] === "up" ? "Mover para antes" : pair[1] === "down" ? "Mover para depois" : pair[1] === "dup" ? "Duplicar clipe" : "Remover clipe";
+            b.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              if (pair[1] === "up" && i > 0) { var t1 = ved.clips[i - 1]; ved.clips[i - 1] = ved.clips[i]; ved.clips[i] = t1; if (ved.clipIdx === i) ved.clipIdx = i - 1; else if (ved.clipIdx === i - 1) ved.clipIdx = i; }
+              if (pair[1] === "down" && i < ved.clips.length - 1) { var t2 = ved.clips[i + 1]; ved.clips[i + 1] = ved.clips[i]; ved.clips[i] = t2; if (ved.clipIdx === i) ved.clipIdx = i + 1; else if (ved.clipIdx === i + 1) ved.clipIdx = i; }
+              if (pair[1] === "dup") { var cp = Object.assign({}, c, { id: ++ved.clipSeq }); ved.clips.splice(i + 1, 0, cp); }
+              if (pair[1] === "del") {
+                if (ved.clips.length <= 1) { toast("O vídeo precisa de pelo menos um clipe."); return; }
+                ved.clips.splice(i, 1); if (ved.clipIdx >= ved.clips.length) ved.clipIdx = ved.clips.length - 1;
+              }
+              syncVedFromClip(); vedRenderClipList(); vedRefreshTimeline();
+              if (E["ved-seek"]) E["ved-seek"].max = totalDur();
+            });
+            row.appendChild(b);
+          });
+          row.addEventListener("click", function () { vedSelectClip(i, true); });
+          box.appendChild(row);
+        });
+      }
+      function vedMakeClip(file) {
+        return new Promise(function (resolve) {
+          var url = URL.createObjectURL(file);
+          if (/^image\//.test(file.type || "") || /\.(png|jpe?g|webp|gif)$/i.test(file.name)) {
+            resolve({ id: ++ved.clipSeq, file: file, url: url, name: file.name, kind: "image", srcDur: 15, start: 0, end: 3, speed: 1 });
+            return;
+          }
+          var v = document.createElement("video");
+          v.preload = "metadata"; v.src = url;
+          v.onloadedmetadata = function () { var d = v.duration || 0; resolve({ id: ++ved.clipSeq, file: file, url: url, name: file.name, kind: "video", srcDur: d, start: 0, end: d, speed: 1, w: v.videoWidth || 0, h: v.videoHeight || 0 }); };
+          v.onerror = function () { resolve({ id: ++ved.clipSeq, file: file, url: url, name: file.name, kind: "video", srcDur: 0, start: 0, end: 0, speed: 1 }); };
+        });
+      }
+      async function vedAddFiles(files) {
+        for (var i = 0; i < files.length; i++) {
+          var c = await vedMakeClip(files[i]);
+          if (ved.pendingProject && ved.pendingProject.clipTrims && ved.pendingProject.clipTrims[ved.clips.length]) {
+            var tr = ved.pendingProject.clipTrims[ved.clips.length];
+            c.start = Math.min(tr.start || 0, Math.max(0, (c.srcDur || tr.end || 0) - 0.3)); c.end = Math.min(tr.end || c.srcDur, c.srcDur || tr.end); c.speed = tr.speed || 1;
+          }
+          ved.clips.push(c);
+        }
+        vedRenderClipList(); vedRefreshTimeline();
+        if (E["ved-seek"]) E["ved-seek"].max = totalDur();
+        toast(files.length + (files.length > 1 ? " clipes adicionados à linha do tempo." : " clipe adicionado à linha do tempo."));
+      }
+      function vedRenderLayerList() {
+        var box = E["ved-layer-list"]; if (!box) return;
+        box.innerHTML = "";
+        var all = ved.texts.map(function (l, i) { return { type: "text", i: i, l: l }; }).concat(ved.stickers.map(function (s, i) { return { type: "sticker", i: i, l: s }; }));
+        if (!all.length) { box.innerHTML = '<p class="hint" style="margin:0">Nenhuma camada ainda. Adicione um texto ou uma figurinha — eles aparecem por cima do vídeo, cada um no seu tempo.</p>'; return; }
+        all.forEach(function (item) {
+          var l = item.l;
+          var row = document.createElement("div"); row.className = "ved-layer-row";
+          var nm = document.createElement("span"); nm.className = "nm";
+          nm.textContent = item.type === "text" ? "“" + l.value + "”" : l.emoji + " figurinha";
+          var sm = document.createElement("small"); sm.textContent = fmtTime(l.start) + " → " + fmtTime(l.end);
+          row.appendChild(nm); row.appendChild(sm);
+          [["−1s", -1], ["+1s", 1]].forEach(function (pair) {
+            var b = document.createElement("button"); b.type = "button"; b.className = "ved-icon-btn"; b.textContent = pair[0]; b.style.width = "auto"; b.style.padding = "0 8px";
+            b.title = "Ajustar duração da camada";
+            b.addEventListener("click", function () { l.end = Math.max(l.start + 0.5, l.end + pair[1]); vedRenderLayerList(); vedRefreshTimeline(); });
+            row.appendChild(b);
+          });
+          var del = document.createElement("button"); del.type = "button"; del.className = "ved-icon-btn"; del.textContent = "✕"; del.title = "Remover camada";
+          del.addEventListener("click", function () {
+            if (item.type === "text") ved.texts.splice(item.i, 1); else ved.stickers.splice(item.i, 1);
+            vedRenderLayerList(); vedRefreshTimeline();
+          });
+          row.appendChild(del);
+          row.addEventListener("click", function () { try { vedJumpToGlobal(l.start); } catch (e) {} });
+          box.appendChild(row);
+        });
+      }
+      function vedJumpToGlobal(t) {
+        var acc = 0;
+        for (var i = 0; i < ved.clips.length; i++) {
+          var d = segDur(ved.clips[i]);
+          if (t < acc + d || i === ved.clips.length - 1) {
+            var c = ved.clips[i];
+            vedSelectClip(i, false);
+            if (c.kind === "video") { try { video.currentTime = c.start + (t - acc) * (c.speed || 1); } catch (e) {} }
+            return;
+          }
+          acc += d;
+        }
+      }
+
       function vedLoadFile(file) {
         if (!file) return;
         if (!isVideoFile(file)) { toast("Este arquivo não é um vídeo. Use MP4, WebM ou MOV."); return; }
         vedClearResults();
         vedClearError();
+        ved.clips.forEach(function (c) { if (c.url && c.url !== ved.url) { try { URL.revokeObjectURL(c.url); } catch (e) {} } });
         if (ved.url) URL.revokeObjectURL(ved.url);
         ved.file = file;
         ved.url = URL.createObjectURL(file);
         ved.dur = 0;
+        ved.clips = [{ id: ++ved.clipSeq, file: file, url: ved.url, name: file.name, kind: "video", srcDur: 0, start: 0, end: 0, speed: 1 }];
+        ved.clipIdx = 0;
+        ved._mainLoad = true;
         video.src = ved.url;
         E["ved-file-name"].textContent = file.name;
         E["ved-file-meta"].textContent = fmtBytes(file.size);
@@ -4388,12 +4861,21 @@
       var ICON_PLAY = "M8 5.5v13l11-6.5z";
       var ICON_PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
       video.addEventListener("loadedmetadata", function () {
+        var c = curClip();
+        if (c && c.kind === "video" && video.src === c.url) {
+          if (!c.srcDur) { c.srcDur = video.duration || 0; c.end = c.srcDur; c.w = video.videoWidth || 0; c.h = video.videoHeight || 0; }
+        }
+        if (!ved._mainLoad) { syncVedFromClip(); vedRenderClipList(); vedRefreshTimeline(); return; }
+        ved._mainLoad = false;
         ved.dur = video.duration || 0;
         ved.w = video.videoWidth || 0;
         ved.h = video.videoHeight || 0;
-        [E["ved-seek"], E["ved-start"], E["ved-end"]].forEach(function (r) { if (r) { r.max = ved.dur; paintRange(r); } });
+        if (c) { c.srcDur = ved.dur; c.end = ved.dur; c.w = ved.w; c.h = ved.h; }
+        [E["ved-start"], E["ved-end"]].forEach(function (r) { if (r) { r.max = ved.dur; paintRange(r); } });
+        if (E["ved-seek"]) { E["ved-seek"].max = totalDur(); }
         E["ved-file-meta"].textContent = fmtBytes(ved.file ? ved.file.size : 0) + (ved.w ? " · " + ved.w + " × " + ved.h + " px" : "") + " · " + fmtTime(ved.dur);
         vedResetEdits();
+        vedRenderClipList();
       });
       video.addEventListener("error", function () {
         if (ved.file) vedError("Não foi possível abrir este vídeo. Formatos aceitos: MP4, WebM e MOV.");
@@ -4402,44 +4884,60 @@
       video.addEventListener("pause", function () { E["ved-play-ic"].setAttribute("d", ICON_PLAY); });
       video.addEventListener("ended", function () { E["ved-play-ic"].setAttribute("d", ICON_PLAY); });
       video.addEventListener("timeupdate", function () {
-        if (!ved.dur) return;
+        var c = curClip(); if (!c || c.kind !== "video") return;
         if (!video.paused && video.currentTime >= ved.end - 0.02 && ved.end > ved.start) {
-          try { video.currentTime = ved.start + 0.01; } catch (e) {}
+          if (ved.clipIdx < ved.clips.length - 1) {
+            var wasPlaying = !video.paused;
+            vedSelectClip(ved.clipIdx + 1, true);
+            if (wasPlaying) { try { video.play(); } catch (e) {} }
+          } else {
+            try { video.currentTime = ved.start + 0.01; } catch (e) {}
+          }
         }
-        setRange(E["ved-seek"], video.currentTime || 0);
+        setRange(E["ved-seek"], globalTime());
         vedRefreshTimeline();
+        vedSyncMusicPreview();
       });
       E["ved-play"].addEventListener("click", function () {
-        if (!ved.file) return;
+        if (!ved.file && !ved.clips.length) return;
+        var c = curClip();
+        if (c && c.kind === "image") { toast("Este clipe é uma foto. Selecione um clipe de vídeo ou exporte para ver o resultado."); return; }
         if (video.paused) {
           if (video.currentTime >= ved.end - 0.05 || video.currentTime < ved.start) { try { video.currentTime = ved.start; } catch (e) {} }
           video.play();
         } else video.pause();
       });
       E["ved-seek"].addEventListener("input", function () {
-        try { video.currentTime = parseFloat(this.value) || 0; } catch (e) {}
+        vedJumpToGlobal(parseFloat(this.value) || 0);
         paintRange(this);
         vedRefreshTimeline();
       });
 
-      /* corte */
+      /* corte (edita o clipe selecionado) */
       E["ved-start"].addEventListener("input", function () {
         ved.start = Math.min(parseFloat(this.value) || 0, Math.max(0, ved.end - 0.3));
-        this.value = ved.start; paintRange(this); vedRefreshTimeline();
+        this.value = ved.start; paintRange(this);
+        var c = curClip(); if (c) { c.start = ved.start; }
+        vedRenderClipList(); vedRefreshTimeline();
       });
       E["ved-end"].addEventListener("input", function () {
-        ved.end = Math.max(Math.min(parseFloat(this.value) || 0, ved.dur || 0), ved.start + 0.3);
-        this.value = ved.end; paintRange(this); vedRefreshTimeline();
+        var c0 = curClip();
+        ved.end = Math.max(Math.min(parseFloat(this.value) || 0, (c0 && c0.srcDur) || ved.dur || 0), ved.start + 0.3);
+        this.value = ved.end; paintRange(this);
+        if (c0) { c0.end = ved.end; }
+        vedRenderClipList(); vedRefreshTimeline();
       });
       E["ved-mark-start"].addEventListener("click", function () {
         ved.start = Math.min(video.currentTime || 0, Math.max(0, ved.end - 0.3));
-        setRange(E["ved-start"], ved.start); vedRefreshTimeline();
-        toast("Início marcado em " + fmtTime(ved.start) + ".");
+        var c = curClip(); if (c) c.start = ved.start;
+        setRange(E["ved-start"], ved.start); vedRenderClipList(); vedRefreshTimeline();
+        toast("Início do clipe marcado em " + fmtTime(ved.start) + ".");
       });
       E["ved-mark-end"].addEventListener("click", function () {
         ved.end = Math.max(video.currentTime || 0, ved.start + 0.3);
-        setRange(E["ved-end"], ved.end); vedRefreshTimeline();
-        toast("Fim marcado em " + fmtTime(ved.end) + ".");
+        var c = curClip(); if (c) c.end = ved.end;
+        setRange(E["ved-end"], ved.end); vedRenderClipList(); vedRefreshTimeline();
+        toast("Fim do clipe marcado em " + fmtTime(ved.end) + ".");
       });
 
       /* texto */
@@ -4483,7 +4981,7 @@
           b.classList.add("on");
           var key = seg.dataset.key, v = b.dataset.v;
           if (key === "pos") ved.pos = v;
-          else if (key === "speed") { ved.speed = parseFloat(v) || 1; try { video.playbackRate = ved.speed; } catch (err) {} }
+          else if (key === "speed") { ved.speed = parseFloat(v) || 1; var cc = curClip(); if (cc) cc.speed = ved.speed; try { video.playbackRate = ved.speed; } catch (err) {} vedRenderClipList(); }
           else if (key === "aspect") {
             if (v === "0") ved.aspect = 0;
             else { var p = v.split("/"); ved.aspect = parseFloat(p[0]) / parseFloat(p[1]); }
@@ -4491,6 +4989,219 @@
           else if (key === "quality") ved.quality = parseInt(v, 10) || 0;
           else if (key === "audio") ved.mute = v === "off";
           vedRefreshPreview();
+        });
+      });
+
+      /* ---------- filtros, transições, camadas, áudio, projeto ---------- */
+      var FILTERS = [
+        ["Original", ""], ["Vívido", "saturate(1.45) contrast(1.08)"], ["Quente", "sepia(.32) saturate(1.25) hue-rotate(-8deg)"],
+        ["Frio", "hue-rotate(12deg) saturate(1.1) brightness(1.03)"], ["P&B", "grayscale(1)"], ["Sépia", "sepia(.75) contrast(1.05)"],
+        ["Vintage", "sepia(.45) contrast(.92) brightness(1.06) saturate(.8)"], ["Cinema", "contrast(1.18) saturate(.85) brightness(.97)"],
+        ["Suave", "brightness(1.08) contrast(.92) saturate(.9)"], ["Drama", "contrast(1.3) brightness(.92) saturate(.9)"],
+        ["Neon", "saturate(1.9) contrast(1.12)"], ["Pastel", "brightness(1.1) saturate(.65) contrast(.9)"],
+        ["Noturno", "brightness(.82) contrast(1.12) hue-rotate(8deg)"], ["Dourado", "sepia(.5) saturate(1.4) brightness(1.05)"],
+        ["Rosa", "hue-rotate(-18deg) saturate(1.3) brightness(1.05)"], ["Verde", "hue-rotate(28deg) saturate(1.25)"],
+        ["Azul", "hue-rotate(18deg) saturate(1.2) brightness(1.02)"], ["Alto contraste", "contrast(1.45)"], ["Desbotado", "contrast(.8) saturate(.6) brightness(1.08)"], ["Nítido", "contrast(1.15) saturate(1.1)"]
+      ];
+      (function buildFilters() {
+        var grid = E["ved-filters"]; if (!grid) return;
+        FILTERS.forEach(function (f) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "ved-filter-chip" + (f[0] === "Original" ? " on" : "");
+          b.dataset.name = f[0]; b.textContent = f[0];
+          b.addEventListener("click", function () {
+            ved.filterPreset = f[0]; ved.fxExtra = f[1];
+            $$(".ved-filter-chip").forEach(function (x) { x.classList.toggle("on", x === b); });
+            vedRefreshPreview();
+          });
+          grid.appendChild(b);
+        });
+      })();
+      if (E["ved-vig"]) E["ved-vig"].addEventListener("input", function () { ved.vig = parseFloat(this.value) || 0; E["ved-vig-val"].textContent = this.value + "%"; paintRange(this); vedRenderLayersPreview(); });
+      if (E["ved-trans-dur"]) E["ved-trans-dur"].addEventListener("input", function () { ved.transDur = parseFloat(this.value) || 0.5; E["ved-trans-dur-val"].textContent = String(this.value).replace(".", ",") + "s"; paintRange(this); });
+      $$(".ved-seg2").forEach(function (seg) {
+        seg.addEventListener("click", function (e) {
+          var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
+          $$("button", seg).forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on");
+          if (seg.dataset.key === "bgmode") ved.bgmode = b.dataset.v;
+          else if (seg.dataset.key === "transition") ved.transition = b.dataset.v;
+        });
+      });
+      /* clipes: adicionar / dividir / congelar */
+      var clipInput = E["ved-clip-input"];
+      document.getElementById("ved-add-clip").addEventListener("click", function () { clipInput.click(); });
+      clipInput.addEventListener("change", function () { if (clipInput.files && clipInput.files.length) vedAddFiles(Array.from(clipInput.files)); clipInput.value = ""; });
+      document.getElementById("ved-split").addEventListener("click", function () {
+        var c = curClip(); if (!c) return;
+        var t = c.kind === "image" ? c.start + segDur(c) / 2 : (video.currentTime || 0);
+        if (t <= c.start + 0.15 || t >= c.end - 0.15) { toast("Posicione a prévia no meio do clipe para dividir."); return; }
+        var second = Object.assign({}, c, { id: ++ved.clipSeq, start: t });
+        c.end = t;
+        ved.clips.splice(ved.clipIdx + 1, 0, second);
+        syncVedFromClip(); setRange(E["ved-start"], ved.start); setRange(E["ved-end"], ved.end);
+        vedRenderClipList(); vedRefreshTimeline();
+        toast("Clipe dividido em dois no ponto atual.");
+      });
+      document.getElementById("ved-freeze").addEventListener("click", function () {
+        var c = curClip(); if (!c || c.kind !== "video" || !video.videoWidth) { toast("Abra um clipe de vídeo para congelar um quadro."); return; }
+        var cv = document.createElement("canvas"); cv.width = video.videoWidth; cv.height = video.videoHeight;
+        cv.getContext("2d").drawImage(video, 0, 0);
+        cv.toBlob(function (blob) {
+          if (!blob) return;
+          var f = new File([blob], "quadro-congelado.png", { type: "image/png" });
+          vedAddFiles([f]).then(function () { var nc = ved.clips[ved.clips.length - 1]; nc.end = nc.start + 2; vedRenderClipList(); vedRefreshTimeline(); });
+          toast("Quadro congelado adicionado como foto de 2 segundos.");
+        }, "image/png");
+      });
+      /* camadas de texto e figurinhas */
+      var EMOJIS = ["😀", "🔥", "❤️", "⭐", "🎉", "👏", "💯", "🚀", "🎵", "⚽", "🍕", "🐶", "🌈", "💡", "📌", "👀"];
+      var emojiSel = "🔥";
+      (function buildEmojis() {
+        var row = document.getElementById("ved-emoji-row"); if (!row) return;
+        EMOJIS.forEach(function (em) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "ved-swatch" + (em === emojiSel ? " on" : "");
+          b.style.cssText = "font-size:19px;display:grid;place-items:center;background:var(--glass-strong)"; b.textContent = em; b.setAttribute("aria-label", "Figurinha " + em);
+          b.addEventListener("click", function () { emojiSel = em; $$("#ved-emoji-row .ved-swatch").forEach(function (x) { x.classList.toggle("on", x === b); }); });
+          row.appendChild(b);
+        });
+      })();
+      var viralOn = false;
+      if (E["ved-layer-viral"]) E["ved-layer-viral"].addEventListener("click", function () { viralOn = !viralOn; this.classList.toggle("on", viralOn); });
+      document.getElementById("ved-add-layer").addEventListener("click", function () {
+        var val = (E["ved-layer-text"].value || "").trim();
+        if (!val) { toast("Escreva o texto da camada primeiro."); E["ved-layer-text"].focus(); return; }
+        var animBtn = document.querySelector('.ved-seg2[data-key="lanim"] button.on');
+        var t0 = Math.round(globalTime() * 10) / 10;
+        ved.texts.push({ value: val, start: t0, end: Math.min(totalDur() || t0 + 3, t0 + 3), pos: ved.pos, color: ved.color, font: E["ved-layer-font"].value, anim: animBtn ? animBtn.dataset.v : "none", viral: viralOn });
+        E["ved-layer-text"].value = "";
+        vedRenderLayerList(); vedRefreshTimeline();
+        toast("Texto adicionado na linha do tempo.");
+      });
+      document.getElementById("ved-add-sticker").addEventListener("click", function () {
+        var t0 = Math.round(globalTime() * 10) / 10;
+        ved.stickers.push({ emoji: emojiSel, start: t0, end: Math.min(totalDur() || t0 + 3, t0 + 3), x: 78, y: 22, anim: "pop" });
+        vedRenderLayerList(); vedRefreshTimeline();
+        toast("Figurinha adicionada na linha do tempo.");
+      });
+      /* música */
+      var musicAudio = document.createElement("audio"); musicAudio.preload = "auto"; musicAudio.style.display = "none"; document.body.appendChild(musicAudio);
+      var voiceAudio = document.createElement("audio"); voiceAudio.preload = "auto"; voiceAudio.style.display = "none"; document.body.appendChild(voiceAudio);
+      function vedSyncMusicPreview() {
+        try {
+          if (ved.musicUrl) { musicAudio.volume = ved.musicVol; if (!video.paused) { if (musicAudio.paused) musicAudio.play().catch(function () {}); } else musicAudio.pause(); }
+          if (ved.voiceUrl) { voiceAudio.volume = 1; if (!video.paused) { if (voiceAudio.paused) voiceAudio.play().catch(function () {}); } else voiceAudio.pause(); }
+        } catch (e) {}
+      }
+      video.addEventListener("play", vedSyncMusicPreview);
+      video.addEventListener("pause", vedSyncMusicPreview);
+      document.getElementById("ved-music-btn").addEventListener("click", function () { E["ved-music-input"].click(); });
+      E["ved-music-input"].addEventListener("change", function () {
+        var f = this.files && this.files[0]; this.value = "";
+        if (!f) return;
+        if (ved.musicUrl) URL.revokeObjectURL(ved.musicUrl);
+        ved.musicFile = f; ved.musicUrl = URL.createObjectURL(f);
+        musicAudio.src = ved.musicUrl;
+        E["ved-music-name"].textContent = "🎵 " + f.name + " · " + fmtBytes(f.size);
+        vedRefreshTimeline(); toast("Música adicionada ao projeto.");
+      });
+      document.getElementById("ved-music-clear").addEventListener("click", function () {
+        if (ved.musicUrl) URL.revokeObjectURL(ved.musicUrl);
+        ved.musicFile = null; ved.musicUrl = null; musicAudio.removeAttribute("src");
+        E["ved-music-name"].textContent = "Nenhuma música — use músicas suas ou livres de direitos.";
+        vedRefreshTimeline();
+      });
+      if (E["ved-music-vol"]) E["ved-music-vol"].addEventListener("input", function () { ved.musicVol = (parseFloat(this.value) || 0) / 100; E["ved-music-vol-val"].textContent = this.value + "%"; paintRange(this); });
+      if (E["ved-music-fade"]) E["ved-music-fade"].addEventListener("input", function () { ved.musicFade = parseFloat(this.value) || 0; E["ved-music-fade-val"].textContent = String(this.value).replace(".", ",") + "s"; paintRange(this); });
+      /* narração */
+      var recStream = null, recChunks = [], mediaRec = null, recording = false;
+      document.getElementById("ved-voice-btn").addEventListener("click", async function () {
+        if (recording) { try { mediaRec.stop(); } catch (e) {} return; }
+        try {
+          recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (e) { toast("Não consegui acessar o microfone. Verifique a permissão do navegador."); return; }
+        recChunks = [];
+        mediaRec = new MediaRecorder(recStream);
+        mediaRec.ondataavailable = function (ev) { if (ev.data && ev.data.size) recChunks.push(ev.data); };
+        mediaRec.onstop = function () {
+          recording = false;
+          this.textContent = "● Gravar narração";
+          recStream.getTracks().forEach(function (t) { t.stop(); });
+          ved.voiceBlob = new Blob(recChunks, { type: mediaRec.mimeType || "audio/webm" });
+          if (ved.voiceUrl) URL.revokeObjectURL(ved.voiceUrl);
+          ved.voiceUrl = URL.createObjectURL(ved.voiceBlob);
+          voiceAudio.src = ved.voiceUrl;
+          E["ved-voice-name"].textContent = "🎙 Narração gravada (" + fmtBytes(ved.voiceBlob.size) + ") — entra por cima do vídeo na exportação.";
+          vedRefreshTimeline(); toast("Narração gravada.");
+        }.bind(this);
+        mediaRec.start(); recording = true;
+        this.textContent = "■ Parar gravação";
+        toast("Gravando… toque em “Parar gravação” quando terminar.");
+      });
+      document.getElementById("ved-voice-clear").addEventListener("click", function () {
+        ved.voiceBlob = null; if (ved.voiceUrl) URL.revokeObjectURL(ved.voiceUrl); ved.voiceUrl = null;
+        voiceAudio.removeAttribute("src");
+        E["ved-voice-name"].textContent = "Grave pelo microfone e a narração entra por cima do vídeo.";
+        vedRefreshTimeline();
+      });
+      /* legendas SRT */
+      document.getElementById("ved-srt-btn").addEventListener("click", function () { E["ved-srt-input"].click(); });
+      E["ved-srt-input"].addEventListener("change", function () {
+        var f = this.files && this.files[0]; this.value = "";
+        if (!f) return;
+        f.text().then(function (txt) {
+          var blocks = txt.replace(/\r/g, "").split(/\n\s*\n/); var list = [];
+          blocks.forEach(function (b) {
+            var m = b.match(/(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)/);
+            if (!m) return;
+            var s = (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4]) / 1000;
+            var en = (+m[5]) * 3600 + (+m[6]) * 60 + (+m[7]) + (+m[8]) / 1000;
+            var text = b.split("\n").filter(function (ln) { return ln.indexOf("-->") < 0 && !/^\d+$/.test(ln.trim()); }).join(" ").trim();
+            if (text) list.push({ start: s, end: en, text: text });
+          });
+          if (list.length) { ved.captionList = list; toast(list.length + " legendas importadas do SRT."); vedRenderLayersPreview(); }
+          else toast("Não encontrei legendas válidas neste arquivo .SRT.");
+        });
+      });
+      if (E["ved-captions"]) E["ved-captions"].addEventListener("input", function () { ved.captionList = null; vedRenderLayersPreview(); });
+      /* projeto JSON */
+      document.getElementById("ved-proj-save").addEventListener("click", function () {
+        var proj = {
+          app: "descola-video", version: 2,
+          clips: ved.clips.map(function (c) { return { name: c.name, kind: c.kind, start: c.start, end: c.end, speed: c.speed }; }),
+          legacyText: ved.text ? { value: ved.text, pos: ved.pos, size: ved.size, color: ved.color } : null,
+          texts: ved.texts, stickers: ved.stickers,
+          captions: E["ved-captions"] ? E["ved-captions"].value : "", captionList: ved.captionList,
+          bright: ved.bright, contrast: ved.contrast, sat: ved.sat, filterPreset: ved.filterPreset, fxExtra: ved.fxExtra, vig: ved.vig,
+          transition: ved.transition, transDur: ved.transDur, bgmode: ved.bgmode,
+          aspect: ved.aspect, quality: ved.quality, mute: ved.mute, musicVol: ved.musicVol, musicFade: ved.musicFade,
+          musicName: ved.musicFile ? ved.musicFile.name : null
+        };
+        downloadBlob(new Blob([JSON.stringify(proj, null, 2)], { type: "application/json" }), "projeto-descola-video.json");
+        toast("Projeto baixado. Guarde o arquivo para continuar depois.");
+      });
+      document.getElementById("ved-proj-load").addEventListener("click", function () { E["ved-proj-input"].click(); });
+      E["ved-proj-input"].addEventListener("change", function () {
+        var f = this.files && this.files[0]; this.value = "";
+        if (!f) return;
+        f.text().then(function (txt) {
+          try {
+            var p = JSON.parse(txt);
+            if (p.app !== "descola-video") throw new Error("formato");
+            ved.pendingProject = { clipTrims: p.clips || [] };
+            ved.texts = Array.isArray(p.texts) ? p.texts : []; ved.stickers = Array.isArray(p.stickers) ? p.stickers : [];
+            ved.captionList = p.captionList || null;
+            if (E["ved-captions"]) E["ved-captions"].value = p.captions || "";
+            ved.bright = p.bright || 100; ved.contrast = p.contrast || 100; ved.sat = p.sat || 100;
+            ved.fxExtra = p.fxExtra || ""; ved.filterPreset = p.filterPreset || "Original"; ved.vig = p.vig || 0;
+            ved.transition = p.transition || "none"; ved.transDur = p.transDur || 0.5; ved.bgmode = p.bgmode || "blur";
+            ved.aspect = p.aspect || 0; ved.quality = p.quality || 0; ved.mute = !!p.mute;
+            ved.musicVol = p.musicVol != null ? p.musicVol : 0.7; ved.musicFade = p.musicFade != null ? p.musicFade : 1;
+            setRange(E["ved-bright"], ved.bright); setRange(E["ved-contrast"], ved.contrast); setRange(E["ved-sat"], ved.sat);
+            E["ved-bright-val"].textContent = ved.bright + "%"; E["ved-contrast-val"].textContent = ved.contrast + "%"; E["ved-sat-val"].textContent = ved.sat + "%";
+            if (E["ved-vig"]) { setRange(E["ved-vig"], ved.vig); E["ved-vig-val"].textContent = ved.vig + "%"; }
+            $$(".ved-filter-chip").forEach(function (ch) { ch.classList.toggle("on", ch.dataset.name === ved.filterPreset); });
+            vedRenderLayerList(); vedRefreshPreview(); vedRefreshTimeline();
+            toast("Projeto aberto. Adicione os clipes na mesma ordem para recuperar os cortes" + (p.musicName ? "; a música era “" + p.musicName + "” — escolha o arquivo de novo." : "."));
+          } catch (e) { toast("Este arquivo não é um projeto do Descola Vídeo."); }
         });
       });
 
@@ -4535,7 +5246,7 @@
         var banner = document.createElement("div");
         banner.className = "done-banner";
         banner.innerHTML = '<div class="ok-ic">' + ICONS.check + '</div><div><b>Vídeo editado pronto!</b><span></span></div>';
-        banner.querySelector("span").textContent = "Trecho de " + fmtTime(Math.max(0, ved.end - ved.start)) + " · " + out.w + " × " + out.h + " px · " + fmtBytes(out.blob.size) + " — sem marca d'água.";
+        banner.querySelector("span").textContent = "Vídeo de " + fmtTime(out.duration || totalDur()) + " · " + out.w + " × " + out.h + " px · " + fmtBytes(out.blob.size) + " — sem marca d'água.";
         box.appendChild(banner);
         var vid = document.createElement("video");
         vid.className = "ved-result-video";
@@ -4560,25 +5271,198 @@
         box.classList.add("show");
         box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
+      /* ---------- exportação completa (multiclipe + camadas + áudio) ---------- */
+      async function vedExportPro(onProgress) {
+        if (typeof MediaRecorder === "undefined") throw new Error("Este navegador não suporta gravação de vídeo. Tente no Chrome ou Edge atualizados.");
+        var mime = pickVideoMime(); if (mime === null) throw new Error("Este navegador não suporta processar vídeo.");
+        var total = totalDur(); if (total < 0.3) throw new Error("A linha do tempo ficou curta demais.");
+        var firstVid = ved.clips.find(function (c) { return c.kind === "video"; });
+        var baseW = (firstVid && firstVid.w) || ved.w || 1280, baseH = (firstVid && firstVid.h) || ved.h || 720;
+        var cap = ved.quality === 720 ? 720 : ved.quality === 480 ? 480 : 1080;
+        var sc = Math.min(1, cap / Math.max(baseH, 1), 1920 / Math.max(baseW, 1));
+        var fw = Math.max(2, Math.round(baseW * sc / 2) * 2), fh = Math.max(2, Math.round(baseH * sc / 2) * 2);
+        var outW = fw, outH = fh;
+        if (ved.aspect) { var r = ved.aspect; if (fw / fh > r) outH = Math.round(fw / r); else outW = Math.round(fh * r); outW = Math.max(2, outW - (outW % 2)); outH = Math.max(2, outH - (outH % 2)); }
+        var canvas = document.createElement("canvas"); canvas.width = outW; canvas.height = outH;
+        var ctx = canvas.getContext("2d");
+        var cStream = canvas.captureStream(30);
+        var tracks = cStream.getVideoTracks().slice();
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var actx = null, aDest = null, vidGain = null, musGain = null, voiGain = null;
+        var hv = document.createElement("video"); hv.playsInline = true; hv.preload = "auto";
+        var mEl = document.createElement("audio"); mEl.preload = "auto"; if (ved.musicUrl) mEl.src = ved.musicUrl;
+        var vEl = document.createElement("audio"); vEl.preload = "auto"; if (ved.voiceUrl) vEl.src = ved.voiceUrl;
+        if (AC) {
+          try {
+            actx = new AC(); await actx.resume();
+            aDest = actx.createMediaStreamDestination();
+            var vs = actx.createMediaElementSource(hv); vidGain = actx.createGain(); vidGain.gain.value = ved.mute ? 0 : 1; vs.connect(vidGain); vidGain.connect(aDest);
+            if (ved.musicUrl) { var ms = actx.createMediaElementSource(mEl); musGain = actx.createGain(); musGain.gain.value = ved.musicVol; ms.connect(musGain); musGain.connect(aDest); }
+            if (ved.voiceUrl) { var vos = actx.createMediaElementSource(vEl); voiGain = actx.createGain(); voiGain.gain.value = 1; vos.connect(voiGain); voiGain.connect(aDest); }
+            aDest.stream.getAudioTracks().forEach(function (t) { tracks.push(t); });
+          } catch (e) { actx = null; }
+        }
+        var stream = new MediaStream(tracks);
+        var rec; try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 3500000, audioBitsPerSecond: 128000 } : { videoBitsPerSecond: 3500000 }); } catch (e) { rec = new MediaRecorder(stream); }
+        var chunks = []; rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        var stopped = new Promise(function (res) { rec.onstop = res; });
+        var filterStr = vedFilterStr();
+        var captions = vedCaptionList();
+        function drawOverlays(gt) {
+          ved.texts.forEach(function (l) {
+            if (gt < l.start || gt >= l.end) return;
+            var disp = l.value;
+            if (l.anim === "type") { var n = Math.floor(Math.min(1, (gt - l.start) / Math.max(0.4, l.value.length * 0.06)) * l.value.length); disp = l.value.slice(0, Math.max(1, n)); }
+            var a = layerAnimStyle(l, gt);
+            var fs = Math.round(outW * ved.size / 100 * 0.9);
+            ctx.save(); ctx.globalAlpha = a.opacity;
+            ctx.font = "900 " + fs + "px " + (l.font === "system" ? "-apple-system,'Segoe UI',Arial,sans-serif" : "'" + l.font + "',sans-serif");
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            var ty = l.pos === "top" ? outH * 0.09 : l.pos === "center" ? outH / 2 : outH * 0.88;
+            if (l.anim === "slide") ty += (1 - Math.min(1, (gt - l.start) / 0.35)) * 26;
+            if (l.viral) { var tw = ctx.measureText(disp).width; ctx.fillStyle = "rgba(0,0,0,.78)"; var bx = outW / 2 - tw / 2 - fs * 0.4, by = ty - fs * 0.75; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, tw + fs * 0.8, fs * 1.5, fs * 0.3); else ctx.rect(bx, by, tw + fs * 0.8, fs * 1.5); ctx.fill(); }
+            ctx.lineWidth = Math.max(2, fs / 7); ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(disp, outW / 2, ty);
+            ctx.fillStyle = l.color; ctx.fillText(disp, outW / 2, ty);
+            ctx.restore();
+          });
+          ved.stickers.forEach(function (s) {
+            if (gt < s.start || gt >= s.end) return;
+            var a2 = layerAnimStyle(s, gt);
+            ctx.save(); ctx.globalAlpha = a2.opacity;
+            ctx.font = Math.round(outW * 0.09) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(s.emoji, outW * s.x / 100, outH * s.y / 100);
+            ctx.restore();
+          });
+          if (captions) {
+            for (var i = 0; i < captions.length; i++) {
+              if (gt >= captions[i].start && gt < captions[i].end) {
+                var cap = captions[i].text; var cfs = Math.max(15, Math.round(outW * 0.042));
+                ctx.save(); ctx.font = "900 " + cfs + "px -apple-system,'Segoe UI',Arial,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                var words = cap.split(" "); var lines = []; var line = "";
+                words.forEach(function (w) { var test = line ? line + " " + w : w; if (ctx.measureText(test).width > outW * 0.86 && line) { lines.push(line); line = w; } else line = test; });
+                if (line) lines.push(line);
+                var lh = cfs * 1.35, bh = lh * lines.length + cfs * 0.5, byy = outH - bh - outH * 0.05;
+                ctx.fillStyle = "rgba(0,0,0,.72)"; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(outW * 0.06, byy, outW * 0.88, bh, 12); else ctx.rect(outW * 0.06, byy, outW * 0.88, bh); ctx.fill();
+                ctx.fillStyle = "#fff";
+                lines.forEach(function (ln, li) { ctx.fillText(ln, outW / 2, byy + lh * (li + 0.5) + cfs * 0.25); });
+                ctx.restore(); break;
+              }
+            }
+          }
+          if (ved.text) {
+            var fs2 = Math.max(14, Math.round(outW * (ved.size || 6) / 100));
+            ctx.save(); ctx.font = "800 " + fs2 + "px -apple-system,'Segoe UI',Arial,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            var ty2 = ved.pos === "top" ? fs2 * 1.15 : ved.pos === "center" ? outH / 2 : outH - fs2 * 1.15;
+            ctx.lineWidth = Math.max(2, fs2 / 8); ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeText(ved.text, outW / 2, ty2);
+            ctx.fillStyle = ved.color || "#fff"; ctx.fillText(ved.text, outW / 2, ty2); ctx.restore();
+          }
+          if (ved.vig > 0) { var g = ctx.createRadialGradient(outW / 2, outH / 2, Math.min(outW, outH) * 0.36, outW / 2, outH / 2, Math.max(outW, outH) * 0.72); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0," + (ved.vig / 100) + ")"); ctx.fillStyle = g; ctx.fillRect(0, 0, outW, outH); }
+        }
+        function drawFrame(drawable, dw, dh, gt, transP) {
+          ctx.save();
+          if (ved.bgmode === "green") { ctx.fillStyle = "#052e16"; ctx.fillRect(0, 0, outW, outH); }
+          else if (ved.bgmode === "black" || !ved.aspect) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, outW, outH); }
+          else { try { ctx.filter = "blur(24px) brightness(.75)"; var bs = Math.max(outW / dw, outH / dh) * 1.15; ctx.drawImage(drawable, (outW - dw * bs) / 2, (outH - dh * bs) / 2, dw * bs, dh * bs); } catch (e) {} try { ctx.filter = "none"; } catch (e) {} }
+          var fit = Math.min(outW / dw, outH / dh);
+          var w2 = dw * fit, h2 = dh * fit;
+          var alpha = 1, scale = 1;
+          if (transP != null) {
+            if (ved.transition === "fade") alpha = transP;
+            else if (ved.transition === "black") { alpha = 1; }
+            else if (ved.transition === "zoom") scale = 0.92 + 0.08 * transP;
+          }
+          ctx.globalAlpha = alpha;
+          try { ctx.filter = filterStr; } catch (e) {}
+          ctx.translate(outW / 2, outH / 2);
+          var rot = ved.rot || 0;
+          ctx.rotate(rot * Math.PI / 180); ctx.scale((ved.flipH ? -1 : 1) * scale, (ved.flipV ? -1 : 1) * scale);
+          try { ctx.drawImage(drawable, -w2 / 2, -h2 / 2, w2, h2); } catch (e) {}
+          ctx.restore();
+          if (transP != null && ved.transition === "black") { ctx.fillStyle = "rgba(0,0,0," + (1 - transP) + ")"; ctx.fillRect(0, 0, outW, outH); }
+          drawOverlays(gt);
+        }
+        rec.start(250);
+        var t0 = performance.now();
+        if (ved.musicUrl) { try { mEl.currentTime = 0; await mEl.play(); } catch (e) {} }
+        if (ved.voiceUrl) { try { vEl.currentTime = 0; await vEl.play(); } catch (e) {} }
+        var elapsedBase = 0;
+        for (var ci = 0; ci < ved.clips.length; ci++) {
+          var c = ved.clips[ci];
+          var sd = segDur(c);
+          if (c.kind === "image") {
+            var img = await new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = c.url; });
+            var imgStart = performance.now();
+            await new Promise(function (res) {
+              var loop = function () {
+                var lt = (performance.now() - imgStart) / 1000;
+                var gt = elapsedBase + lt;
+                var tp = (ci > 0 && ved.transition !== "none" && lt < ved.transDur) ? lt / ved.transDur : null;
+                drawFrame(img, img.naturalWidth, img.naturalHeight, gt, tp);
+                onProgress(Math.min(1, gt / total), "Processando vídeo… " + fmtTime(gt) + " de " + fmtTime(total));
+                if (musGain && ved.musicFade > 0 && total - gt < ved.musicFade) musGain.gain.value = ved.musicVol * Math.max(0, (total - gt) / ved.musicFade);
+                if (lt >= sd) { res(); return; }
+                requestAnimationFrame(loop);
+              };
+              loop();
+            });
+          } else {
+            hv.src = c.url;
+            await new Promise(function (res) { if (hv.readyState >= 1) res(); else hv.onloadedmetadata = res; setTimeout(res, 2500); });
+            await new Promise(function (res) { var onS = function () { hv.removeEventListener("seeked", onS); res(); }; hv.addEventListener("seeked", onS); try { hv.currentTime = c.start; } catch (e) { res(); } setTimeout(res, 1800); });
+            hv.playbackRate = c.speed || 1;
+            await hv.play().catch(function () {});
+            await new Promise(function (res) {
+              var loop = function () {
+                var lt2 = Math.max(0, ((hv.currentTime || 0) - c.start) / (c.speed || 1));
+                var gt = elapsedBase + lt2;
+                var tp = (ci > 0 && ved.transition !== "none" && lt2 < ved.transDur) ? lt2 / ved.transDur : null;
+                if (hv.videoWidth) drawFrame(hv, hv.videoWidth, hv.videoHeight, gt, tp);
+                onProgress(Math.min(1, gt / total), "Processando vídeo… " + fmtTime(gt) + " de " + fmtTime(total));
+                if (musGain && ved.musicFade > 0 && total - gt < ved.musicFade) musGain.gain.value = ved.musicVol * Math.max(0, (total - gt) / ved.musicFade);
+                if ((hv.currentTime || 0) >= c.end - 0.03 || hv.ended) { try { hv.pause(); } catch (e) {} res(); return; }
+                requestAnimationFrame(loop);
+              };
+              loop();
+            });
+          }
+          elapsedBase += sd;
+        }
+        try { mEl.pause(); } catch (e) {} try { vEl.pause(); } catch (e) {}
+        try { if (rec.state !== "inactive") rec.stop(); } catch (e) {}
+        await stopped;
+        if (actx) { try { await actx.close(); } catch (e) {} }
+        var type = rec.mimeType || mime || "video/webm";
+        var blob = new Blob(chunks, { type: type.split(";")[0] });
+        if (!blob.size) throw new Error("A gravação do vídeo ficou vazia. Tente novamente.");
+        return { blob: blob, ext: recorderExt(type), duration: total, w: outW, h: outH };
+      }
+
       E["ved-export"].addEventListener("click", async function () {
-        if (!ved.file || ved.busy) return;
+        if (!ved.clips.length || ved.busy) return;
         vedClearError();
-        if (ved.end - ved.start < 0.3) { vedError("O trecho ficou curto demais. Ajuste o início e o fim do corte."); return; }
+        if (totalDur() < 0.3) { vedError("A linha do tempo ficou curta demais. Ajuste os cortes dos clipes."); return; }
         try { video.pause(); } catch (e) {}
+        try { musicAudio.pause(); voiceAudio.pause(); } catch (e) {}
         ved.busy = true;
         E["ved-export"].disabled = true;
         vedSetProgress(0.02, "Preparando a exportação…");
         try {
-          var q = ved.quality === 720 ? { maxWidth: 1280, maxHeight: 720 } : ved.quality === 480 ? { maxWidth: 854, maxHeight: 480 } : {};
-          var hasFilter = ved.bright !== 100 || ved.contrast !== 100 || ved.sat !== 100;
-          var out = await transcodeVideo({ file: ved.file }, {
-            start: ved.start, end: ved.end, speed: ved.speed,
-            rotate: ved.rot, flipH: ved.flipH, flipV: ved.flipV, mute: ved.mute,
-            maxWidth: q.maxWidth, maxHeight: q.maxHeight, bitrate: 3500000,
-            filter: hasFilter ? vedFilterStr() : undefined,
-            aspectRatio: ved.aspect || undefined,
-            text: ved.text ? { value: ved.text, color: ved.color, sizePct: ved.size, pos: ved.pos } : undefined
-          }, function (f, t) { vedSetProgress(f, t); });
+          var usePro = ved.clips.length > 1 || ved.texts.length || ved.stickers.length || ved.musicUrl || ved.voiceUrl || vedCaptionList() || ved.transition !== "none" || ved.vig > 0 || ved.bgmode !== "blur" || ved.fxExtra;
+          var out;
+          if (usePro) {
+            out = await vedExportPro(function (f, t) { vedSetProgress(0.03 + 0.94 * f, t); });
+          } else {
+            var q = ved.quality === 720 ? { maxWidth: 1280, maxHeight: 720 } : ved.quality === 480 ? { maxWidth: 854, maxHeight: 480 } : {};
+            var hasFilter = ved.bright !== 100 || ved.contrast !== 100 || ved.sat !== 100;
+            out = await transcodeVideo({ file: ved.file }, {
+              start: ved.start, end: ved.end, speed: ved.speed,
+              rotate: ved.rot, flipH: ved.flipH, flipV: ved.flipV, mute: ved.mute,
+              maxWidth: q.maxWidth, maxHeight: q.maxHeight, bitrate: 3500000,
+              filter: hasFilter ? vedFilterStr() : undefined,
+              aspectRatio: ved.aspect || undefined,
+              text: ved.text ? { value: ved.text, color: ved.color, sizePct: ved.size, pos: ved.pos } : undefined
+            }, function (f, t) { vedSetProgress(f, t); });
+          }
           vedSetProgress(1, "Concluído");
           await sleep(250);
           vedHideProgress();
