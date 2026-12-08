@@ -853,6 +853,130 @@
       .stage-box .vid-preview{ width:100%; }
 
       /* ============================================================
+         ABA ÁUDIO — mesma estética, paleta roxa
+         Claro: roxo + branco · Noturno: roxo + preto
+         Ativa quando data-section="audio" no <html>
+         ============================================================ */
+      :root[data-section="audio"][data-theme="light"]{
+        color-scheme:light;
+        --bg:#f4f1fd; --bg-grad-1:#ddd6fe; --bg-grad-2:#ede9fe;
+        --ink:#1d1033; --ink-2:#57497a; --ink-3:#8d7fb3;
+        --blue:#7c3aed; --blue-strong:#6d28d9; --blue-soft:rgba(124,58,237,.12);
+        --cyan:#a78bfa;
+        --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.85); --card:rgba(255,255,255,.70);
+        --stroke:rgba(76,29,149,.12); --stroke-strong:rgba(76,29,149,.20);
+        --shadow:0 18px 50px -18px rgba(76,29,149,.30); --shadow-sm:0 8px 28px -10px rgba(76,29,149,.24);
+        --ok:#7c3aed;
+      }
+      :root[data-section="audio"][data-theme="dark"]{
+        color-scheme:dark;
+        --bg:#050309; --bg-grad-1:#2e1065; --bg-grad-2:#12071f;
+        --ink:#f6f2ff; --ink-2:#bfb0e2; --ink-3:#7d6ba3;
+        --blue:#a78bfa; --blue-strong:#c4b5fd; --blue-soft:rgba(167,139,250,.17);
+        --cyan:#c4b5fd;
+        --glass:rgba(24,13,44,.58); --glass-strong:rgba(14,7,28,.86); --card:rgba(26,15,48,.60);
+        --stroke:rgba(167,139,250,.16); --stroke-strong:rgba(167,139,250,.28);
+        --shadow:0 18px 50px -18px rgba(0,0,0,.85); --shadow-sm:0 8px 28px -10px rgba(0,0,0,.7);
+        --ok:#a78bfa;
+      }
+      html[data-section="audio"] .blob.b1{ background:radial-gradient(circle at 35% 35%,#c4b5fd,#7c3aed 70%); }
+      html[data-section="audio"] .blob.b2{ background:radial-gradient(circle at 40% 40%,#ddd6fe,#9333ea 70%); }
+      html[data-section="audio"] .blob.b3{ background:radial-gradient(circle at 40% 40%,#ede9fe,#8b5cf6 70%); }
+      html[data-section="audio"][data-theme="dark"] .cursor-glow{
+        background:radial-gradient(circle, rgba(196,181,253,.30) 0%, rgba(124,58,237,.15) 32%, rgba(124,58,237,.05) 52%, transparent 68%);
+      }
+      html[data-section="audio"][data-theme="light"] .cursor-glow{
+        background:radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(196,181,253,.32) 34%, rgba(124,58,237,.10) 54%, transparent 70%);
+      }
+      html[data-section="audio"] .hero h1 .grad{
+        background:linear-gradient(92deg,var(--blue) 10%,var(--cyan) 55%,var(--blue) 95%);
+        background-size:200% 100%; -webkit-background-clip:text; background-clip:text;
+        filter:drop-shadow(0 0 18px rgba(124,58,237,.30));
+      }
+      html[data-section="audio"] .tool-card .ic,
+      html[data-section="audio"] .ws-title .ic,
+      html[data-section="audio"] .next-step .ns-ic{
+        background:linear-gradient(145deg,#a78bfa,#7c3aed);
+        box-shadow:0 10px 20px -8px rgba(124,58,237,.6), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      html[data-section="audio"] .tool-card:hover .ic{
+        box-shadow:0 16px 28px -8px rgba(124,58,237,.7), 0 0 22px rgba(167,139,250,.45), inset 0 1px 0 rgba(255,255,255,.4);
+      }
+      @media (hover:hover) and (min-width:641px){
+        html[data-section="audio"] .tool-card:hover, html[data-section="audio"] .tool-card:focus-visible{
+          box-shadow:0 28px 60px -18px rgba(76,29,149,.45), 0 0 0 1px rgba(124,58,237,.20), 0 0 44px -6px rgba(167,139,250,.35);
+          border-color:rgba(124,58,237,.40);
+        }
+      }
+      html[data-section="audio"] .tool-card::before{
+        background:radial-gradient(420px circle at var(--card-mx) var(--card-my), rgba(255,255,255,.85) 0%, rgba(196,181,253,.38) 28%, rgba(124,58,237,.10) 52%, transparent 68%);
+      }
+      html[data-section="audio"] .btn-primary,
+      html[data-section="audio"] .dz-paste-btn,
+      html[data-section="audio"] .next-step .ns-btn{
+        background:linear-gradient(180deg,#8b5cf6,#6d28d9);
+        box-shadow:0 14px 28px -10px rgba(124,58,237,.6), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      html[data-section="audio"] .btn-primary:hover{ box-shadow:0 18px 34px -10px rgba(124,58,237,.65), inset 0 1px 0 rgba(255,255,255,.35); }
+      html[data-section="audio"] .dl-btn{ background:var(--blue); box-shadow:0 8px 18px -8px rgba(124,58,237,.6); }
+      html[data-section="audio"] .dl-btn:hover{ background:var(--blue-strong); }
+      html[data-section="audio"] .tab.on{ background:var(--blue); box-shadow:0 10px 24px -8px rgba(124,58,237,.55); }
+      html[data-section="audio"] .seg button.on{ background:var(--blue); box-shadow:0 8px 18px -6px rgba(124,58,237,.55); }
+      html[data-section="audio"] .badge-pop{ background:var(--blue); box-shadow:0 8px 16px -6px rgba(124,58,237,.6); }
+      html[data-section="audio"] .island-thumb{ background:linear-gradient(180deg,#8b5cf6,#6d28d9); box-shadow:0 8px 18px -6px rgba(124,58,237,.6), inset 0 1px 0 rgba(255,255,255,.35); }
+      html[data-section="audio"] .island-cam{ background:radial-gradient(circle at 36% 34%, #c4b5fd 0 18%, #7c3aed 45%, #2e1065 78%); box-shadow:inset 0 0 3px rgba(196,181,253,.7), 0 0 0 1px var(--stroke); }
+      html[data-section="audio"][data-theme="dark"] .island-status-dot{ background:#a78bfa; box-shadow:0 0 10px rgba(167,139,250,.95); }
+      html[data-section="audio"] .dynamic-island:focus-visible{ outline-color:rgba(124,58,237,.65); }
+      html[data-section="audio"] .dropzone{ border-color:rgba(124,58,237,.38); background:var(--blue-soft); animation-name:dzPulseAud; }
+      @keyframes dzPulseAud{ 0%,100%{ box-shadow:0 0 0 0 rgba(124,58,237,0); } 50%{ box-shadow:0 0 0 7px rgba(124,58,237,.10); } }
+      html[data-section="audio"] .dropzone:hover, html[data-section="audio"] .dropzone.drag{ border-color:var(--blue); }
+      html[data-section="audio"] .dropzone.drag{ background:rgba(124,58,237,.16); box-shadow:0 0 0 6px rgba(124,58,237,.12); }
+      html[data-section="audio"] .dropzone:focus-visible{ outline-color:rgba(124,58,237,.45); }
+      html[data-section="audio"] .field select:focus, html[data-section="audio"] .field input:focus, html[data-section="audio"] .field textarea:focus{ border-color:var(--blue); box-shadow:0 0 0 4px rgba(124,58,237,.16); }
+      html[data-section="audio"] .next-step{
+        background:linear-gradient(135deg, rgba(124,58,237,.13), rgba(167,139,250,.10) 55%, rgba(255,255,255,.55));
+        border-color:rgba(124,58,237,.24);
+      }
+      html[data-section="audio"][data-theme="dark"] .next-step{ background:linear-gradient(135deg, rgba(167,139,250,.18), rgba(124,58,237,.08) 55%, rgba(14,7,28,.55)); border-color:rgba(167,139,250,.30); }
+      html[data-section="audio"] .next-step .ns-kicker{ color:var(--blue); }
+      html[data-section="audio"] .tool-card.featured{ border-color:rgba(124,58,237,.30); }
+      html[data-section="audio"][data-theme="light"] .tool-card.featured{ background:linear-gradient(160deg, rgba(255,255,255,.94), rgba(237,233,254,.78)); }
+      html[data-section="audio"][data-theme="dark"] .tool-card.featured{ background:linear-gradient(160deg, rgba(46,16,101,.88), rgba(18,7,31,.78)); border-color:rgba(167,139,250,.42); }
+      html[data-section="audio"] .tool-card.featured{ animation:cardIn .7s var(--spring) both, featHaloAud 3.8s ease-in-out infinite; animation-delay:calc(var(--d,0)*55ms), 1s; }
+      @keyframes featHaloAud{ 0%,100%{ box-shadow:0 18px 40px -16px rgba(124,58,237,.38), 0 0 0 0 rgba(167,139,250,0); } 50%{ box-shadow:0 22px 48px -14px rgba(124,58,237,.5), 0 0 34px -4px rgba(167,139,250,.4); } }
+      html[data-section="audio"] .chip svg{ stroke:var(--blue); }
+      html[data-section="audio"] .chip:hover{ box-shadow:0 10px 22px -10px rgba(124,58,237,.35); }
+      .drawer-item[data-site="audio"] .drawer-ic{ background:linear-gradient(145deg,#a78bfa,#7c3aed); box-shadow:0 10px 20px -8px rgba(124,58,237,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+      html[data-section="audio"] .drawer-item.on{ border-color:rgba(124,58,237,.4); }
+      /* prévia de áudio: player + forma de onda + transcrição */
+      .stage-box audio{ width:100%; display:block; }
+      .aud-preview{ width:100%; padding:16px; display:flex; flex-direction:column; gap:12px; }
+      .wave-canvas{ width:100%; height:96px; display:block; border-radius:14px; background:var(--glass); border:1px solid var(--stroke); }
+      .field textarea{
+        width:100%; font:inherit; color:var(--ink); background:var(--glass-strong);
+        border:1px solid var(--stroke-strong); border-radius:14px; padding:12px 14px; min-height:130px; outline:none; resize:vertical;
+        transition:border-color .25s, box-shadow .25s; line-height:1.55;
+      }
+      .transcript-box{
+        width:100%; min-height:180px; max-height:320px; overflow:auto; text-align:left;
+        font:inherit; font-size:.95rem; line-height:1.6; color:var(--ink);
+        background:var(--glass); border:1px solid var(--stroke); border-radius:14px; padding:14px 16px; white-space:pre-wrap;
+      }
+      .transcript-box:empty::before{ content:"A transcrição vai aparecer aqui."; color:var(--ink-3); }
+      .rec-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; }
+      .rec-btn{
+        display:inline-flex; align-items:center; gap:9px; font:inherit; font-weight:700; cursor:pointer;
+        color:#fff; background:linear-gradient(180deg,#f87171,#dc2626); border:0; border-radius:999px;
+        padding:12px 22px; min-height:48px; box-shadow:0 12px 24px -10px rgba(220,38,38,.6), inset 0 1px 0 rgba(255,255,255,.35);
+        transition:all .3s var(--spring);
+      }
+      .rec-btn:active{ transform:scale(.96); }
+      .rec-btn .rec-dot{ width:11px; height:11px; border-radius:50%; background:#fff; }
+      .rec-btn.recording .rec-dot{ animation:recBlink 1s ease-in-out infinite; }
+      @keyframes recBlink{ 0%,100%{ opacity:1; } 50%{ opacity:.25; } }
+      .rec-time{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--ink-2); }
+
+      /* ============================================================
          MENU HAMBÚRGUER + GAVETA — Descola ⇄ Descola Vídeo
          ============================================================ */
       .menu-btn{
@@ -950,7 +1074,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>
     </button>
     <button type="button" class="drawer-backdrop" id="drawer-backdrop" aria-label="Fechar menu" hidden></button>
-    <nav class="drawer" id="site-drawer" aria-label="Navegação entre Descola e Descola Vídeo" aria-hidden="true">
+    <nav class="drawer" id="site-drawer" aria-label="Navegação entre Descola, Descola Vídeo e Descola Áudio" aria-hidden="true">
       <div class="drawer-head">
         <div class="dh-txt">
           <b>Descola</b>
@@ -969,6 +1093,12 @@
       <button type="button" class="drawer-item" data-site="video">
         <span class="drawer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/><path d="m10.5 9.8 5 2.2-5 2.2z" fill="currentColor" stroke="none"/></svg></span>
         <span class="drawer-txt"><b>Descola Vídeo</b><small>Ferramentas rápidas de vídeo</small></span>
+        <span class="drawer-dot" aria-hidden="true"></span>
+        <span class="drawer-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="drawer-item" data-site="audio">
+        <span class="drawer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 7.5v9M12 5v14M16 8.5v7M20 10v4"/></svg></span>
+        <span class="drawer-txt"><b>Descola Áudio</b><small>Transcrever, converter e editar áudio</small></span>
         <span class="drawer-dot" aria-hidden="true"></span>
         <span class="drawer-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
       </button>
@@ -1065,6 +1195,32 @@
       </footer>
     </main>
 
+    <!-- ============ DESCOLA ÁUDIO — ferramentas de áudio ============ -->
+    <main id="view-audio" class="view">
+      <div class="wrap">
+        <section class="hero">
+          <h1>Descola <span class="grad">Áudio</span></h1>
+          <p>Transcreva, converta e edite áudio direto no navegador — reunião, aula, podcast ou voice note, sem cadastro e sem marca d'água.</p>
+          <div class="chips">
+            <span class="chip" style="--d:0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Grátis, sem limites</span>
+            <span class="chip" style="--d:1"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Sem cadastro</span>
+            <span class="chip" style="--d:2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Sem marca d'água</span>
+            <span class="chip" style="--d:3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Arquivos ficam no seu aparelho</span>
+          </div>
+        </section>
+
+        <section id="sec-aud">
+          <h2 class="section-label">Ferramentas de áudio</h2>
+          <p class="section-sub">Transcrever para texto, converter para MP3 ou WAV, cortar, juntar, limpar o ruído e mais.</p>
+          <div class="grid" id="grid-audio"></div>
+        </section>
+      </div>
+      <footer>
+        <p><b>Descola Áudio</b> — ferramentas de áudio grátis, sem cadastro e sem marca d'água.<br />
+        Todo o processamento acontece no seu navegador: nenhum arquivo é enviado para servidores.</p>
+      </footer>
+    </main>
+
     <!-- ============ WORKSPACE ============ -->
     <main id="view-tool" class="view">
       <div class="wrap">
@@ -1131,6 +1287,7 @@
     <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.4.5/gifshot.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
     <script>
     "use strict";
     /* ================= utilidades ================= */
@@ -1238,6 +1395,12 @@
       mute: IC('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="m16 9.8 5 4.4M21 9.8l-5 4.4"/>'),
       camera: IC('<rect x="3" y="7" width="18" height="13" rx="2.5"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.5 7 10 4.5h4L15.5 7"/>'),
       gauge: IC('<path d="M4.5 19a9 9 0 1 1 15 0"/><path d="M12 15.5 15.8 9"/><circle cx="12" cy="15.5" r="1.6"/><path d="M5 19h14"/>'),
+      wave: IC('<path d="M4 10v4M8 7.5v9M12 5v14M16 8.5v7M20 10v4"/>'),
+      transcript: IC('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 15.5h6M9 8.5h3"/>'),
+      mic: IC('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>'),
+      volume: IC('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/><path d="M18.6 4.6v3M17.1 6.1h3" stroke-width="1.7"/>'),
+      noise: IC('<path d="M3 8c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2" opacity=".45"/><path d="M3 15.5h18" stroke-width="2.2"/><path d="m5 19.5 14-15" opacity=".45"/>'),
+      voice: IC('<path d="M4 10v4h3.5L12 18.5v-13L7.5 10z"/><path d="M15.2 9.8a3.6 3.6 0 0 1 0 4.4M17.8 7.4a7 7 0 0 1 0 9.2"/>'),
       check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
       download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/></svg>',
       trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6.5 7l1 13h9l1-13"/></svg>',
@@ -1259,10 +1422,10 @@
     /* ================= motor do workspace ================= */
     const els = {};
     function cacheEls() {
-      ["view-home","view-tool","view-video","btn-back-label","dropzone","file-input","file-list","opts","actions","btn-run","btn-clear",
+      ["view-home","view-tool","view-video","view-audio","btn-back-label","dropzone","file-input","file-list","opts","actions","btn-run","btn-clear",
        "progress-wrap","progress-bar","progress-txt","results","err-banner","editor-stage","stage-box",
        "editor-note","ws-icon","ws-name","ws-desc","dz-title","dz-sub","btn-back","search","empty-search",
-       "grid-pdf","grid-img","sec-pdf","sec-img","grid-all","grid-featured","sec-all","sec-featured","grid-vid","sec-vid","dz-paste","btn-paste"].forEach((id) => { els[id] = document.getElementById(id); });
+       "grid-pdf","grid-img","sec-pdf","sec-img","grid-all","grid-featured","sec-all","sec-featured","grid-vid","sec-vid","grid-audio","sec-aud","dz-paste","btn-paste"].forEach((id) => { els[id] = document.getElementById(id); });
     }
     function showError(msg) {
       els["err-banner"].textContent = msg;
@@ -1346,11 +1509,11 @@
     function openTool(id) {
       const tool = TOOLS.find((t) => t.id === id);
       if (!tool) return;
-      // Ferramentas de vídeo vivem no Descola Vídeo (paleta verde) e voltam para lá;
-      // as de PDF/imagem vivem no Descola principal (paleta azul)
-      state.returnTo = tool.cat === "vid" ? "video" : "main";
-      if (typeof setSection === "function") setSection(tool.cat === "vid" ? "video" : "default");
-      if (els["btn-back-label"]) els["btn-back-label"].textContent = state.returnTo === "video" ? "Descola Vídeo" : "Ferramentas";
+      // Ferramentas de vídeo vivem no Descola Vídeo (verde), as de áudio no
+      // Descola Áudio (roxo) e as de PDF/imagem no Descola principal (azul)
+      state.returnTo = tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : "main";
+      if (typeof setSection === "function") setSection(tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : "default");
+      if (els["btn-back-label"]) els["btn-back-label"].textContent = state.returnTo === "video" ? "Descola Vídeo" : state.returnTo === "audio" ? "Descola Áudio" : "Ferramentas";
       resetWorkspace();
       state.tool = tool;
       els["ws-icon"].innerHTML = ICONS[tool.icon];
@@ -1368,14 +1531,26 @@
       input.value = "";
       els["view-home"].classList.remove("on");
       if (els["view-video"]) els["view-video"].classList.remove("on");
+      if (els["view-audio"]) els["view-audio"].classList.remove("on");
       els["view-tool"].classList.add("on");
+      // Ferramentas sem arquivo (texto para voz, gravador): escondem a área de
+      // envio e já abrem com as opções e o botão de ação visíveis
+      els["dropzone"].style.display = tool.noFile ? "none" : "";
+      if (tool.noFile) {
+        els["opts"].innerHTML = "";
+        if (tool.renderOptions) tool.renderOptions(els["opts"], state);
+        els["opts"].classList.add("show");
+        els["btn-run"].innerHTML = tool.runLabel || "Processar";
+        els["actions"].classList.add("show");
+        if (tool.setupEditor) { try { tool.setupEditor(state); } catch (e) {} }
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     function goHome() {
       resetWorkspace();
       state.tool = null;
-      // volta para o site de onde a ferramenta foi aberta (Descola ou Descola Vídeo)
-      if (typeof showSite === "function") showSite(state.returnTo === "video" ? "video" : "main");
+      // volta para o site de onde a ferramenta foi aberta (Descola, Vídeo ou Áudio)
+      if (typeof showSite === "function") showSite(state.returnTo || "main");
       else {
         els["view-tool"].classList.remove("on");
         els["view-home"].classList.add("on");
@@ -1546,7 +1721,13 @@
       "extrair-audio": { kicker: "Próximo passo • Só o vídeo, sem som", headline: "Áudio extraído com sucesso!", text: "Precisa da versão silenciosa desse vídeo para usar como fundo ou montagem? Gere ela agora.", target: "silenciar-video", cta: "Silenciar vídeo" },
       "silenciar-video": { kicker: "Próximo passo • Trecho animado", headline: "Vídeo silencioso pronto!", text: "Transforme um trecho dele em GIF animado para compartilhar em qualquer conversa.", target: "video-para-gif", cta: "Criar GIF" },
       "capturar-frame": { kicker: "Próximo passo • Deixe a foto impecável", headline: "Frame capturado em alta qualidade!", text: "Melhore a qualidade dessa imagem para usar como capa, thumbnail ou post.", target: "melhorar-qualidade", cta: "Melhorar qualidade" },
-      "velocidade-video": { kicker: "Próximo passo • Compartilhe leve", headline: "Velocidade ajustada!", text: "Comprima o resultado para compartilhar o vídeo acelerado (ou em câmera lenta) sem arquivo pesado.", target: "comprimir-video", cta: "Comprimir vídeo" }
+      "velocidade-video": { kicker: "Próximo passo • Compartilhe leve", headline: "Velocidade ajustada!", text: "Comprima o resultado para compartilhar o vídeo acelerado (ou em câmera lenta) sem arquivo pesado.", target: "comprimir-video", cta: "Comprimir vídeo" },
+      "cortar-audio": { kicker: "Próximo passo • Som na medida", headline: "Trecho cortado com sucesso!", text: "Se o volume ficou baixo demais, aumente agora e normalize o áudio para ouvir bem em qualquer aparelho.", target: "aumentar-volume", cta: "Aumentar volume" },
+      "juntar-audios": { kicker: "Próximo passo • Formato certo", headline: "Áudios unidos em um só arquivo!", text: "Converta o resultado para MP3 e compartilhe em qualquer player, app ou rede social.", target: "converter-audio", cta: "Converter para MP3" },
+      "remover-ruido": { kicker: "Próximo passo • Vire texto", headline: "Áudio limpinho, sem chiado!", text: "Com o som limpo, a transcrição automática fica muito mais precisa. Transforme essa gravação em texto agora.", target: "transcrever-audio", cta: "Transcrever áudio" },
+      "aumentar-volume": { kicker: "Próximo passo • Formato certo", headline: "Volume no ponto!", text: "Converta o áudio ajustado para MP3, o formato que abre em qualquer lugar.", target: "converter-audio", cta: "Converter para MP3" },
+      "converter-audio": { kicker: "Próximo passo • Só o trecho que importa", headline: "Formato convertido!", text: "Quer ficar só com a parte importante? Corte o início e o fim e salve apenas o trecho essencial.", target: "cortar-audio", cta: "Cortar áudio" },
+      "gravar-audio": { kicker: "Próximo passo • Vire texto", headline: "Gravação salva!", text: "Transforme o que você gravou em texto editável com a transcrição automática em português.", target: "transcrever-audio", cta: "Transcrever gravação" }
     };
     async function goToNextStep(targetId) {
       const targetTool = (typeof TOOLS !== "undefined" ? TOOLS : []).find((t) => t.id === targetId);
@@ -1650,7 +1831,7 @@
     }
     async function runTool() {
       const tool = state.tool;
-      if (!tool || state.busy || !state.files.length) return;
+      if (!tool || state.busy || (!state.files.length && !tool.noFile)) return;
       clearError();
       clearResults();
       state.busy = true;
@@ -2520,6 +2701,596 @@
           const speed = (state.editor && state.editor.vspeed) || 2;
           const out = await transcodeVideo(state.files[0], { speed, bitrate: 3500000 }, progress);
           return { results: [{ name: baseName(state.files[0].name) + "-" + String(speed).replace(".", "_") + "x." + out.ext, blob: out.blob, note: "nova duração ≈ " + fmtTime(out.duration) }], summary: "Vídeo gerado a " + String(speed).replace(".", ",") + "× — duração de aproximadamente " + fmtTime(out.duration) + "." };
+        }
+      }
+    ];
+</script>
+<script>
+    "use strict";
+    /* ================= FERRAMENTAS DE ÁUDIO (Descola Áudio) ================= */
+    const AUD_ACCEPT = "audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/webm,audio/flac,audio/aac,.mp3,.wav,.m4a,.ogg,.oga,.webm,.flac,.aac";
+    const AUD_VID_ACCEPT = AUD_ACCEPT + ",video/mp4,video/webm,video/quicktime,.mp4,.mov,.m4v";
+    const isAudioFile = (f) => /^audio\//.test(f.type || "") || /\.(mp3|wav|m4a|ogg|oga|flac|aac)$/i.test(f.name || "");
+
+    let _actx = null;
+    function getAudioCtx() {
+      if (!_actx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error("Este navegador não suporta processamento de áudio (Web Audio). Tente no Chrome, Edge ou Safari atualizados.");
+        _actx = new AC();
+      }
+      if (_actx.state === "suspended") { _actx.resume().catch(() => {}); }
+      return _actx;
+    }
+    async function decodeAudioFile(file) {
+      const ctx = getAudioCtx();
+      const buf = await file.arrayBuffer();
+      try {
+        return await ctx.decodeAudioData(buf.slice(0));
+      } catch (e) {
+        throw new Error("Não foi possível ler o áudio de “" + file.name + "”. Formatos aceitos: MP3, WAV, M4A, OGG, WebM e FLAC.");
+      }
+    }
+    async function getDecoded(state) {
+      const entry = state.files[0];
+      state.editor = state.editor || {};
+      if (state.editor.decoded && state.editor.decodedFile === entry.file) return state.editor.decoded;
+      const b = await decodeAudioFile(entry.file);
+      state.editor.decoded = b;
+      state.editor.decodedFile = entry.file;
+      return b;
+    }
+    function encodeWavBlob(buffer) {
+      const nCh = Math.min(2, buffer.numberOfChannels), sr = buffer.sampleRate, len = buffer.length;
+      const blockAlign = nCh * 2, dataLen = len * blockAlign;
+      const ab = new ArrayBuffer(44 + dataLen), v = new DataView(ab);
+      const ws = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+      ws(0, "RIFF"); v.setUint32(4, 36 + dataLen, true); ws(8, "WAVE"); ws(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * blockAlign, true); v.setUint16(32, blockAlign, true);
+      v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, dataLen, true);
+      const chans = [];
+      for (let c = 0; c < nCh; c++) chans.push(buffer.getChannelData(c));
+      let off = 44;
+      for (let i = 0; i < len; i++) {
+        for (let c = 0; c < nCh; c++) {
+          const s = Math.max(-1, Math.min(1, chans[c][i]));
+          v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2;
+        }
+      }
+      return new Blob([ab], { type: "audio/wav" });
+    }
+    function encodeMp3Blob(buffer, kbps) {
+      if (typeof lamejs === "undefined" || !lamejs.Mp3Encoder) throw new Error("O codificador de MP3 não carregou. Verifique sua conexão e tente de novo — ou escolha o formato WAV.");
+      const nCh = Math.min(2, buffer.numberOfChannels);
+      const left = buffer.getChannelData(0), right = nCh > 1 ? buffer.getChannelData(1) : left;
+      let enc;
+      try { enc = new lamejs.Mp3Encoder(nCh, buffer.sampleRate, kbps || 192); }
+      catch (e) { throw new Error("Não foi possível iniciar o codificador de MP3 neste navegador. Escolha o formato WAV."); }
+      const to16 = (f32) => { const o = new Int16Array(f32.length); for (let i = 0; i < f32.length; i++) { const s = Math.max(-1, Math.min(1, f32[i])); o[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; } return o; };
+      const parts = [], BLOCK = 1152;
+      for (let i = 0; i < left.length; i += BLOCK) {
+        const l = to16(left.subarray(i, i + BLOCK)), r = to16(right.subarray(i, i + BLOCK));
+        const d = nCh > 1 ? enc.encodeBuffer(l, r) : enc.encodeBuffer(l);
+        if (d.length) parts.push(new Int8Array(d));
+      }
+      const end = enc.flush();
+      if (end.length) parts.push(new Int8Array(end));
+      return new Blob(parts, { type: "audio/mpeg" });
+    }
+    function encodeAudioBuffer(buffer, format, kbps) {
+      return format === "mp3" ? { blob: encodeMp3Blob(buffer, kbps), ext: "mp3" } : { blob: encodeWavBlob(buffer), ext: "wav" };
+    }
+    function sliceAudioBuffer(buffer, start, end) {
+      const sr = buffer.sampleRate;
+      const s = Math.max(0, Math.floor(start * sr)), e = Math.min(buffer.length, Math.ceil(end * sr));
+      const len = Math.max(1, e - s);
+      const out = getAudioCtx().createBuffer(buffer.numberOfChannels, len, sr);
+      for (let c = 0; c < buffer.numberOfChannels; c++) out.getChannelData(c).set(buffer.getChannelData(c).subarray(s, e));
+      return out;
+    }
+    async function renderAudioFx(buffer, setup) {
+      const oc = new OfflineAudioContext(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+      const src = oc.createBufferSource(); src.buffer = buffer;
+      const tail = setup(oc, src);
+      (tail || src).connect(oc.destination);
+      src.start();
+      return oc.startRendering();
+    }
+    async function convertAudioSR(buffer, targetSR, targetCh) {
+      const ch = targetCh || buffer.numberOfChannels;
+      if (buffer.sampleRate === targetSR && buffer.numberOfChannels === ch) return buffer;
+      const len = Math.max(1, Math.round(buffer.duration * targetSR));
+      const oc = new OfflineAudioContext(ch, len, targetSR);
+      const src = oc.createBufferSource(); src.buffer = buffer;
+      src.connect(oc.destination); src.start();
+      return oc.startRendering();
+    }
+    function drawWaveform(canvas, buffer) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const data = buffer.getChannelData(0);
+      const step = Math.max(1, Math.floor(data.length / w));
+      let color = "#7c3aed";
+      try { color = getComputedStyle(document.documentElement).getPropertyValue("--blue").trim() || color; } catch (e) {}
+      ctx.fillStyle = color;
+      for (let x = 0; x < w; x++) {
+        let min = 1, max = -1;
+        const off = x * step, stride = Math.max(1, Math.floor(step / 24));
+        for (let i = 0; i < step; i += stride) { const val = data[off + i] || 0; if (val < min) min = val; if (val > max) max = val; }
+        const y1 = ((1 - max) * h) / 2, y2 = ((1 - min) * h) / 2;
+        ctx.fillRect(x, y1, 1, Math.max(1.5, y2 - y1));
+      }
+    }
+    async function setupAudioPreview(state, noteText) {
+      const entry = state.files[0];
+      const stage = document.getElementById("stage-box");
+      stage.classList.add("no-checker"); stage.innerHTML = "";
+      const wrap = document.createElement("div"); wrap.className = "aud-preview";
+      const canvas = document.createElement("canvas"); canvas.className = "wave-canvas"; canvas.width = 880; canvas.height = 160;
+      const url = URL.createObjectURL(entry.file);
+      const audio = document.createElement("audio");
+      audio.controls = true; audio.src = url; audio.preload = "metadata";
+      wrap.appendChild(canvas); wrap.appendChild(audio); stage.appendChild(wrap);
+      document.getElementById("editor-stage").classList.add("show");
+      state.editor = state.editor || {};
+      state.editor.previewAudio = audio; state.editor.previewUrl = url;
+      let info = "";
+      try {
+        const buf = await getDecoded(state);
+        drawWaveform(canvas, buf);
+        info = " Duração: " + fmtTime(buf.duration) + " · " + (buf.sampleRate / 1000).toFixed(1).replace(".", ",") + " kHz.";
+        const endEl = document.getElementById("opt-aud-end");
+        if (endEl && !endEl.value) endEl.value = Math.floor(buf.duration);
+      } catch (e) { canvas.style.display = "none"; }
+      document.getElementById("editor-note").textContent = (noteText || "Prévia do áudio original.") + info;
+      return audio;
+    }
+    function audFormatFields(container) {
+      const g = document.createElement("div"); g.className = "opt-grid";
+      const fmt = fieldSelect("Formato de saída", "opt-aud-fmt", [
+        { v: "wav", t: "WAV — sem perdas, arquivo maior" },
+        { v: "mp3", t: "MP3 — leve, abre em tudo" }
+      ], "wav");
+      const br = fieldSelect("Qualidade do MP3", "opt-aud-br", [
+        { v: "128", t: "128 kbps — leve" }, { v: "192", t: "192 kbps — recomendada" }, { v: "320", t: "320 kbps — máxima" }
+      ], "192", "Só é usado quando o formato escolhido é MP3.");
+      g.appendChild(fmt.wrap); g.appendChild(br.wrap);
+      container.appendChild(g);
+    }
+    function audOutFormat() {
+      const f = document.getElementById("opt-aud-fmt"), b = document.getElementById("opt-aud-br");
+      return { format: f ? f.value : "wav", kbps: b ? parseInt(b.value, 10) : 192 };
+    }
+
+    /* ---------- transcrição: modelo Whisper no navegador (download único) ---------- */
+    let _tfPromise = null, _transcriberPromise = null;
+    function loadTransformersLib() {
+      if (window.Transformers && window.Transformers.pipeline) return Promise.resolve();
+      if (_tfPromise) return _tfPromise;
+      _tfPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js";
+        s.onload = () => resolve();
+        s.onerror = () => { _tfPromise = null; reject(new Error("Não foi possível baixar a biblioteca de transcrição. Verifique sua conexão com a internet e tente novamente.")); };
+        document.head.appendChild(s);
+      });
+      return _tfPromise;
+    }
+    function getTranscriber(progress) {
+      if (_transcriberPromise) return _transcriberPromise;
+      const T = window.Transformers;
+      try { T.env.allowLocalModels = false; } catch (e) {}
+      _transcriberPromise = T.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", {
+        quantized: true,
+        progress_callback: (p) => {
+          if (p && p.status === "progress" && typeof p.progress === "number") {
+            progress(0.10 + 0.18 * (p.progress / 100), "Baixando o modelo de voz… " + Math.round(p.progress) + "% (só na primeira vez)");
+          }
+        }
+      }).catch((e) => { _transcriberPromise = null; throw new Error("Falha ao preparar o modelo de transcrição. Tente novamente em instantes."); });
+      return _transcriberPromise;
+    }
+    async function audioTo16kMono(buffer) {
+      const len = Math.max(1, Math.round(buffer.duration * 16000));
+      const oc = new OfflineAudioContext(1, len, 16000);
+      const src = oc.createBufferSource(); src.buffer = buffer;
+      src.connect(oc.destination); src.start();
+      const rendered = await oc.startRendering();
+      return new Float32Array(rendered.getChannelData(0));
+    }
+    function fmtSrtTime(s) {
+      s = Math.max(0, s || 0);
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = Math.floor(s % 60), ms = Math.round((s - Math.floor(s)) * 1000);
+      const p = (n, l) => String(n).padStart(l || 2, "0");
+      return p(h) + ":" + p(m) + ":" + p(ss) + "," + p(ms, 3);
+    }
+
+    const audTools = [
+      {
+        id: "transcrever-audio", cat: "aud", icon: "transcript",
+        name: "Transcrever áudio e vídeo",
+        desc: "Transforme gravações, reuniões, aulas e vídeos em texto em português — com opção de legenda SRT com tempos.",
+        dzTitle: "Arraste um áudio ou vídeo aqui", dzSub: "MP3, WAV, M4A, MP4, MOV e mais · até 30 minutos por arquivo",
+        accept: AUD_VID_ACCEPT, multiple: false,
+        validate: (f) => isAudioFile(f) || isVideoFile(f), runLabel: "Transcrever agora",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.tsStamps = false;
+          const g = document.createElement("div"); g.className = "opt-grid";
+          const lang = fieldSelect("Idioma da fala", "opt-tr-lang", [
+            { v: "portuguese", t: "Português" }, { v: "english", t: "Inglês" }, { v: "spanish", t: "Espanhol" }, { v: "auto", t: "Detectar automaticamente" }
+          ], "portuguese", "Na primeira vez, o modelo de voz (cerca de 40 MB) é baixado e fica salvo no navegador. A transcrição roda no seu aparelho e pode levar alguns minutos em arquivos longos.");
+          g.appendChild(lang.wrap); container.appendChild(g);
+          segControl(container, "Gerar também legenda com tempos (.srt)", [
+            { v: "nao", t: "Não, só o texto" }, { v: "sim", t: "Sim, gerar SRT" }
+          ], "nao", (v) => { state.editor.tsStamps = v === "sim"; });
+        },
+        async setupEditor(state) {
+          await setupAudioPreview(state, "Confira o áudio antes de transcrever.");
+          const stage = document.getElementById("stage-box");
+          const box = document.createElement("div");
+          box.className = "transcript-box"; box.id = "transcript-view";
+          box.style.margin = "0 16px 16px";
+          box.style.width = "calc(100% - 32px)";
+          stage.appendChild(box);
+          state.editor = state.editor || {};
+          state.editor.transcriptBox = box;
+        },
+        async process(state, progress) {
+          progress(0.03, "Preparando o áudio…");
+          const buffer = await getDecoded(state);
+          if (buffer.duration > 1800) throw new Error("Este arquivo tem mais de 30 minutos. Corte o trecho mais importante com a ferramenta Cortar áudio e transcreva em partes.");
+          const samples = await audioTo16kMono(buffer);
+          progress(0.08, "Carregando a biblioteca de transcrição…");
+          await loadTransformersLib();
+          const transcriber = await getTranscriber(progress);
+          progress(0.32, "Transcrevendo… arquivos longos podem levar alguns minutos.");
+          const lang = document.getElementById("opt-tr-lang").value;
+          const wantStamps = !!(state.editor && state.editor.tsStamps);
+          const opts = { chunk_length_s: 30, stride_length_s: 5, return_timestamps: wantStamps };
+          if (lang !== "auto") { opts.language = lang; opts.task = "transcribe"; }
+          const out = await transcriber(samples, opts);
+          const text = ((out && out.text) || "").trim();
+          if (!text) throw new Error("Não consegui identificar fala neste arquivo. Confira se o volume está audível e tente de novo.");
+          progress(0.94, "Gerando os arquivos de texto…");
+          if (state.editor && state.editor.transcriptBox) state.editor.transcriptBox.textContent = text;
+          const base = baseName(state.files[0].name);
+          const results = [{ name: base + "-transcricao.txt", blob: new Blob([text], { type: "text/plain;charset=utf-8" }), note: text.split(/\s+/).length + " palavras" }];
+          if (wantStamps && out.chunks && out.chunks.length) {
+            const srt = out.chunks.map((c, i) => (i + 1) + "\n" + fmtSrtTime(c.timestamp[0]) + " --> " + fmtSrtTime(c.timestamp[1]) + "\n" + (c.text || "").trim() + "\n").join("\n");
+            results.push({ name: base + "-legenda.srt", blob: new Blob([srt], { type: "text/plain;charset=utf-8" }), note: out.chunks.length + " trechos com tempo" });
+          }
+          const words = text.split(/\s+/).length;
+          return { results, summary: "Transcrição pronta: " + words + " palavras de " + fmtTime(buffer.duration) + " de áudio, sem marca d'água." };
+        }
+      },
+      {
+        id: "converter-audio", cat: "aud", icon: "convert",
+        name: "Converter áudio para MP3 / WAV",
+        desc: "Converta MP3, WAV, M4A, OGG, FLAC e WebM entre formatos — inclusive o áudio de vídeos.",
+        dzTitle: "Arraste um áudio aqui", dzSub: "MP3, WAV, M4A, OGG, FLAC ou WebM",
+        accept: AUD_ACCEPT, multiple: false,
+        validate: isAudioFile, runLabel: "Converter áudio",
+        renderOptions(container) { audFormatFields(container); },
+        setupEditor(state) { return setupAudioPreview(state, "Confira o áudio antes de converter."); },
+        async process(state, progress) {
+          progress(0.15, "Lendo o áudio…");
+          const buffer = await getDecoded(state);
+          const { format, kbps } = audOutFormat();
+          progress(0.45, "Convertendo para " + format.toUpperCase() + "…");
+          const out = encodeAudioBuffer(buffer, format, kbps);
+          return { results: [{ name: baseName(state.files[0].name) + "." + out.ext, blob: out.blob, note: fmtTime(buffer.duration) }], summary: "Áudio convertido de " + fmtBytes(state.files[0].size) + " para " + fmtBytes(out.blob.size) + " em " + format.toUpperCase() + "." };
+        }
+      },
+      {
+        id: "cortar-audio", cat: "aud", icon: "scissors",
+        name: "Cortar áudio",
+        desc: "Fique só com o trecho que importa: defina o início e o fim em segundos e salve o pedaço.",
+        dzTitle: "Arraste um áudio aqui", dzSub: "MP3, WAV, M4A e mais · use a prévia e a forma de onda para achar os tempos",
+        accept: AUD_ACCEPT, multiple: false,
+        validate: isAudioFile, runLabel: "Cortar áudio",
+        renderOptions(container) {
+          const g = document.createElement("div"); g.className = "opt-grid";
+          const a = fieldText("Início (segundos)", "opt-aud-start", "0", "Ex.: 5");
+          const b = fieldText("Fim (segundos)", "opt-aud-end", "", "Ex.: 20");
+          a.input.inputMode = "numeric"; b.input.inputMode = "numeric";
+          g.appendChild(a.wrap); g.appendChild(b.wrap); container.appendChild(g);
+          audFormatFields(container);
+        },
+        setupEditor(state) { return setupAudioPreview(state, "Use a prévia para encontrar o início e o fim do trecho."); },
+        async process(state, progress) {
+          const start = parseFloat((document.getElementById("opt-aud-start").value || "0").replace(",", "."));
+          const end = parseFloat((document.getElementById("opt-aud-end").value || "").replace(",", "."));
+          if (isNaN(start) || isNaN(end) || end <= start) throw new Error("Informe um início e um fim válidos, com o fim maior que o início (em segundos).");
+          progress(0.2, "Lendo o áudio…");
+          const buffer = await getDecoded(state);
+          if (start >= buffer.duration) throw new Error("O início informado está além da duração do áudio (" + fmtTime(buffer.duration) + ").");
+          progress(0.55, "Cortando o trecho…");
+          const sliced = sliceAudioBuffer(buffer, start, Math.min(end, buffer.duration));
+          const { format, kbps } = audOutFormat();
+          const out = encodeAudioBuffer(sliced, format, kbps);
+          return { results: [{ name: baseName(state.files[0].name) + "-cortado." + out.ext, blob: out.blob, note: fmtTime(sliced.duration) }], summary: "Trecho de " + fmtTime(start) + " a " + fmtTime(Math.min(end, buffer.duration)) + " salvo com sucesso." };
+        }
+      },
+      {
+        id: "juntar-audios", cat: "aud", icon: "merge", reorder: true,
+        name: "Juntar áudios",
+        desc: "Una vários arquivos de áudio em um só, na ordem que você quiser — episódios, partes de aula, mensagens.",
+        dzTitle: "Arraste 2 ou mais áudios aqui", dzSub: "ou toque para escolher · use as setas para ordenar",
+        accept: AUD_ACCEPT, multiple: true,
+        validate: isAudioFile, runLabel: "Juntar áudios",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.joinGap = 0;
+          segControl(container, "Pausa entre os áudios", [
+            { v: "0", t: "Nenhuma" }, { v: "0.5", t: "0,5 segundo" }, { v: "1", t: "1 segundo" }, { v: "2", t: "2 segundos" }
+          ], "0", (v) => { state.editor.joinGap = parseFloat(v); });
+          audFormatFields(container);
+        },
+        setupEditor(state) { return setupAudioPreview(state, "Prévia do primeiro áudio da lista."); },
+        async process(state, progress) {
+          if (state.files.length < 2) throw new Error("Adicione pelo menos 2 arquivos de áudio para juntar.");
+          const decoded = [];
+          let targetSR = 44100, targetCh = 1;
+          for (let i = 0; i < state.files.length; i++) {
+            progress(0.05 + (i / state.files.length) * 0.45, "Lendo " + state.files[i].name + "…");
+            const b = await decodeAudioFile(state.files[i].file);
+            decoded.push(b);
+            targetSR = Math.max(targetSR, b.sampleRate);
+            targetCh = Math.max(targetCh, Math.min(2, b.numberOfChannels));
+          }
+          const gap = (state.editor && state.editor.joinGap) || 0;
+          const gapLen = Math.round(gap * targetSR);
+          const parts = [];
+          let totalLen = 0;
+          for (let i = 0; i < decoded.length; i++) {
+            progress(0.55 + (i / decoded.length) * 0.25, "Unindo parte " + (i + 1) + " de " + decoded.length + "…");
+            const conv = await convertAudioSR(decoded[i], targetSR, targetCh);
+            parts.push(conv);
+            totalLen += conv.length + (i < decoded.length - 1 ? gapLen : 0);
+          }
+          const outBuf = getAudioCtx().createBuffer(targetCh, totalLen, targetSR);
+          let offset = 0;
+          parts.forEach((p) => {
+            for (let c = 0; c < targetCh; c++) outBuf.getChannelData(c).set(p.getChannelData(Math.min(c, p.numberOfChannels - 1)), offset);
+            offset += p.length + gapLen;
+          });
+          progress(0.88, "Gerando o arquivo final…");
+          const { format, kbps } = audOutFormat();
+          const out = encodeAudioBuffer(outBuf, format, kbps);
+          return { results: [{ name: "audios-juntados." + out.ext, blob: out.blob, note: fmtTime(outBuf.duration) }], summary: state.files.length + " áudios unidos em um arquivo de " + fmtTime(outBuf.duration) + "." };
+        }
+      },
+      {
+        id: "remover-ruido", cat: "aud", icon: "noise",
+        name: "Remover ruído do áudio",
+        desc: "Atenua chiado, ventilador e ruído constante de fundo para a voz ficar limpa e em destaque.",
+        dzTitle: "Arraste um áudio aqui", dzSub: "MP3, WAV, M4A e mais · ideal para gravações de celular e reuniões",
+        accept: AUD_ACCEPT, multiple: false,
+        validate: isAudioFile, runLabel: "Limpar o áudio",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.nrLevel = "leve";
+          segControl(container, "Intensidade da limpeza", [
+            { v: "leve", t: "Leve — preserva a voz natural" }, { v: "forte", t: "Forte — ruído bem mais alto que a voz" }
+          ], "leve", (v) => { state.editor.nrLevel = v; });
+          const note = document.createElement("p"); note.className = "hint";
+          note.textContent = "A limpeza usa filtros de frequência e compressão de dinâmica no seu navegador: reduz o ruído constante (chiado, ar-condicionado, ventilador) e equilibra a voz. Ruídos variáveis, como música de fundo, são apenas atenuados.";
+          container.appendChild(note);
+          audFormatFields(container);
+        },
+        setupEditor(state) { return setupAudioPreview(state, "Ouça o original antes de limpar."); },
+        async process(state, progress) {
+          progress(0.2, "Lendo o áudio…");
+          const buffer = await getDecoded(state);
+          const strong = state.editor && state.editor.nrLevel === "forte";
+          progress(0.5, "Removendo o ruído de fundo…");
+          const cleaned = await renderAudioFx(buffer, (oc, src) => {
+            const hp = oc.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = strong ? 180 : 90; hp.Q.value = 0.7;
+            const lp = oc.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = strong ? 7500 : 12000; lp.Q.value = 0.5;
+            const comp = oc.createDynamicsCompressor();
+            comp.threshold.value = strong ? -18 : -26; comp.knee.value = 18; comp.ratio.value = strong ? 8 : 4;
+            comp.attack.value = 0.003; comp.release.value = 0.25;
+            src.connect(hp); hp.connect(lp); lp.connect(comp);
+            return comp;
+          });
+          progress(0.85, "Gerando o áudio limpo…");
+          const { format, kbps } = audOutFormat();
+          const out = encodeAudioBuffer(cleaned, format, kbps);
+          return { results: [{ name: baseName(state.files[0].name) + "-sem-ruido." + out.ext, blob: out.blob, note: fmtTime(cleaned.duration) }], summary: "Ruído de fundo atenuado e voz em destaque — compare com o original na prévia." };
+        }
+      },
+      {
+        id: "aumentar-volume", cat: "aud", icon: "volume",
+        name: "Aumentar volume do áudio",
+        desc: "Deixe gravações baixinhas bem audíveis: aumente o volume ou normalize o pico automaticamente.",
+        dzTitle: "Arraste um áudio aqui", dzSub: "MP3, WAV, M4A e mais · sem distorcer além do limite",
+        accept: AUD_ACCEPT, multiple: false,
+        validate: isAudioFile, runLabel: "Aplicar volume",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.volMode = "manual";
+          segControl(container, "Modo", [
+            { v: "manual", t: "Manual — eu escolho o ganho" }, { v: "norm", t: "Normalizar — pico no máximo seguro" }
+          ], "manual", (v) => { state.editor.volMode = v; });
+          const g = document.createElement("div"); g.className = "opt-grid";
+          const r = fieldRange("Volume (modo manual)", "opt-vol-gain", 10, 300, 150, "%");
+          g.appendChild(r.wrap); container.appendChild(g);
+          audFormatFields(container);
+        },
+        setupEditor(state) { return setupAudioPreview(state, "Ouça o volume original antes de aplicar."); },
+        async process(state, progress) {
+          progress(0.2, "Lendo o áudio…");
+          const buffer = await getDecoded(state);
+          let gain;
+          if (state.editor && state.editor.volMode === "norm") {
+            let peak = 0;
+            for (let c = 0; c < buffer.numberOfChannels; c++) {
+              const d = buffer.getChannelData(c);
+              for (let i = 0; i < d.length; i += 7) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
+            }
+            if (!peak) throw new Error("Este áudio parece estar em silêncio total — não há som para amplificar.");
+            gain = Math.min(20, 0.95 / peak);
+          } else {
+            gain = parseInt(document.getElementById("opt-vol-gain").value, 10) / 100;
+          }
+          progress(0.55, "Aplicando o novo volume…");
+          const outBuf = await renderAudioFx(buffer, (oc, src) => {
+            const gnode = oc.createGain(); gnode.gain.value = gain;
+            src.connect(gnode);
+            return gnode;
+          });
+          progress(0.85, "Gerando o arquivo…");
+          const { format, kbps } = audOutFormat();
+          const out = encodeAudioBuffer(outBuf, format, kbps);
+          const pct = Math.round(gain * 100);
+          return { results: [{ name: baseName(state.files[0].name) + "-volume-" + pct + "." + out.ext, blob: out.blob, note: "ganho de " + pct + "%" }], summary: "Volume aplicado com ganho de " + pct + "% sobre o original." };
+        }
+      },
+      {
+        id: "texto-para-voz", cat: "aud", icon: "voice", noFile: true,
+        name: "Texto para voz",
+        desc: "Digite ou cole um texto e ouça ele falado em voz alta, com as vozes do seu aparelho.",
+        dzTitle: "", dzSub: "",
+        accept: "", multiple: false,
+        runLabel: "Ouvir o texto",
+        renderOptions(container) {
+          const g = document.createElement("div"); g.className = "opt-grid";
+          const wrap = document.createElement("div"); wrap.className = "field";
+          const l = document.createElement("label"); l.htmlFor = "opt-tts-text"; l.textContent = "Texto para falar";
+          const ta = document.createElement("textarea"); ta.id = "opt-tts-text"; ta.placeholder = "Digite ou cole aqui o texto que você quer ouvir…"; ta.maxLength = 4000;
+          wrap.appendChild(l); wrap.appendChild(ta); g.appendChild(wrap);
+          const voice = fieldSelect("Voz", "opt-tts-voice", [{ v: "", t: "Voz padrão do aparelho" }], "");
+          g.appendChild(voice.wrap); container.appendChild(g);
+          const g2 = document.createElement("div"); g2.className = "opt-grid";
+          const rate = fieldRange("Velocidade da fala", "opt-tts-rate", 50, 150, 100, "%");
+          const pitch = fieldRange("Tom da voz", "opt-tts-pitch", 50, 150, 100, "%");
+          g2.appendChild(rate.wrap); g2.appendChild(pitch.wrap); container.appendChild(g2);
+          const stop = document.createElement("button");
+          stop.type = "button"; stop.className = "btn-ghost"; stop.style.marginTop = "12px"; stop.textContent = "Parar a fala";
+          stop.addEventListener("click", () => { try { window.speechSynthesis.cancel(); } catch (e) {} });
+          container.appendChild(stop);
+          const fillVoices = () => {
+            if (!("speechSynthesis" in window)) return;
+            const sel = document.getElementById("opt-tts-voice");
+            if (!sel) return;
+            const cur = sel.value;
+            const voices = window.speechSynthesis.getVoices();
+            const pt = voices.filter((v) => /^pt/i.test(v.lang));
+            const rest = voices.filter((v) => !/^pt/i.test(v.lang));
+            sel.innerHTML = "";
+            const def = document.createElement("option"); def.value = ""; def.textContent = "Voz padrão do aparelho"; sel.appendChild(def);
+            pt.concat(rest).forEach((v) => {
+              const op = document.createElement("option");
+              op.value = v.name; op.textContent = v.name + " (" + v.lang + ")";
+              sel.appendChild(op);
+            });
+            if (cur) sel.value = cur;
+          };
+          fillVoices();
+          if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = fillVoices;
+        },
+        async process(state, progress) {
+          if (!("speechSynthesis" in window)) throw new Error("Este navegador não tem síntese de voz. Tente no Chrome, Edge ou Safari.");
+          const ta = document.getElementById("opt-tts-text");
+          const text = ta ? ta.value.trim() : "";
+          if (!text) throw new Error("Digite ou cole um texto no campo acima para ouvir a fala.");
+          progress(0.5, "Preparando a voz…");
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          const sel = document.getElementById("opt-tts-voice");
+          if (sel && sel.value) {
+            const v = window.speechSynthesis.getVoices().find((x) => x.name === sel.value);
+            if (v) { u.voice = v; u.lang = v.lang; }
+          }
+          const rate = document.getElementById("opt-tts-rate"), pitch = document.getElementById("opt-tts-pitch");
+          u.rate = rate ? parseInt(rate.value, 10) / 100 : 1;
+          u.pitch = pitch ? parseInt(pitch.value, 10) / 100 : 1;
+          window.speechSynthesis.speak(u);
+          return { results: [], summary: "Falando o texto em voz alta no seu aparelho agora. Para interromper, toque em “Parar a fala” nas opções acima." };
+        }
+      },
+      {
+        id: "gravar-audio", cat: "aud", icon: "mic", noFile: true,
+        name: "Gravar áudio",
+        desc: "Grave pelo microfone do celular ou do computador e baixe o arquivo — sem instalar nada.",
+        dzTitle: "", dzSub: "",
+        accept: "", multiple: false,
+        runLabel: "Salvar gravação",
+        renderOptions(container) {
+          const note = document.createElement("p"); note.className = "hint";
+          note.textContent = "Toque em Gravar, fale o que quiser e toque em Parar. Depois é só salvar a gravação com o botão abaixo. Nada sai do seu aparelho.";
+          container.appendChild(note);
+        },
+        setupEditor(state) {
+          const stage = document.getElementById("stage-box");
+          stage.classList.add("no-checker"); stage.innerHTML = "";
+          const wrap = document.createElement("div"); wrap.className = "aud-preview";
+          const row = document.createElement("div"); row.className = "rec-row";
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "rec-btn";
+          btn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span><span>Gravar</span>';
+          const time = document.createElement("span"); time.className = "rec-time"; time.textContent = "0:00";
+          const audio = document.createElement("audio");
+          audio.controls = true; audio.style.display = "none";
+          row.appendChild(btn); row.appendChild(time);
+          wrap.appendChild(row); wrap.appendChild(audio); stage.appendChild(wrap);
+          document.getElementById("editor-stage").classList.add("show");
+          document.getElementById("editor-note").textContent = "O microfone só é ativado quando você toca em Gravar.";
+          state.editor = state.editor || {};
+          const rec = state.editor.recorder = { mr: null, chunks: [], stream: null, timer: null, startedAt: 0, blob: null };
+          btn.addEventListener("click", async () => {
+            if (rec.mr && rec.mr.state === "recording") {
+              rec.mr.stop();
+              return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+              document.getElementById("editor-note").textContent = "Este navegador não permite gravar áudio. Tente no Chrome ou Safari atualizados.";
+              return;
+            }
+            try {
+              rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch (e) {
+              document.getElementById("editor-note").textContent = "Não consegui acessar o microfone. Verifique a permissão do navegador e tente de novo.";
+              return;
+            }
+            rec.chunks = []; rec.blob = null;
+            state.editor.recordedBlob = null;
+            const mimes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+            const mime = mimes.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || "";
+            rec.mr = mime ? new MediaRecorder(rec.stream, { mimeType: mime }) : new MediaRecorder(rec.stream);
+            rec.mr.ondataavailable = (e) => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+            rec.mr.onstop = () => {
+              clearInterval(rec.timer);
+              if (rec.stream) rec.stream.getTracks().forEach((t) => t.stop());
+              const type = (rec.mr.mimeType || mime || "audio/webm").split(";")[0];
+              rec.blob = new Blob(rec.chunks, { type });
+              state.editor.recordedBlob = rec.blob;
+              state.editor.recordedType = type;
+              audio.src = URL.createObjectURL(rec.blob);
+              audio.style.display = "";
+              btn.classList.remove("recording");
+              btn.querySelector("span:last-child").textContent = "Gravar de novo";
+              document.getElementById("editor-note").textContent = "Gravação pronta (" + fmtTime((Date.now() - rec.startedAt) / 1000) + "). Ouça acima e toque em “Salvar gravação” para baixar.";
+            };
+            rec.mr.start(250);
+            rec.startedAt = Date.now();
+            btn.classList.add("recording");
+            btn.querySelector("span:last-child").textContent = "Parar";
+            document.getElementById("editor-note").textContent = "Gravando… toque em Parar quando terminar.";
+            clearInterval(rec.timer);
+            rec.timer = setInterval(() => { time.textContent = fmtTime((Date.now() - rec.startedAt) / 1000); }, 250);
+          });
+        },
+        async process(state, progress) {
+          const blob = state.editor && state.editor.recordedBlob;
+          if (!blob) throw new Error("Grave algo primeiro: toque em “Gravar” na prévia acima, fale e toque em Parar.");
+          progress(0.6, "Preparando o arquivo…");
+          const type = state.editor.recordedType || blob.type || "audio/webm";
+          const ext = type.indexOf("mp4") >= 0 ? "m4a" : type.indexOf("ogg") >= 0 ? "ogg" : "webm";
+          return { results: [{ name: "gravacao-descola." + ext, blob, note: fmtBytes(blob.size) }], summary: "Gravação pronta para baixar, sem marca d'água." };
         }
       }
     ];
@@ -3798,7 +4569,7 @@
     ];
 
     /* ================= registro + início ================= */
-    const TOOLS = pdfTools.concat(imgTools, typeof vidTools !== "undefined" ? vidTools : []);
+    const TOOLS = pdfTools.concat(imgTools, typeof vidTools !== "undefined" ? vidTools : [], typeof audTools !== "undefined" ? audTools : []);
     const PRIORITY = ["remover-fundo","juntar-pdf","comprimir-pdf","melhorar-qualidade","comprimir-imagem","jpg-para-pdf","vetorizar-imagem","converter-imagem","dividir-pdf","pdf-para-jpg","heic-para-jpg","redimensionar-imagem","recortar-imagem","numerar-pdf","girar-pdf","ajustar-imagem","girar-imagem"];
     const FEATURED_IDS = ["remover-fundo","juntar-pdf"];
     function byPriority(a, b) {
@@ -3818,8 +4589,8 @@
         b.addEventListener("click", () => openTool(tool.id));
         return b;
       };
-      const gp = $("#grid-pdf"), gi = $("#grid-img"), ga = $("#grid-all"), gf = $("#grid-featured"), gv = $("#grid-vid");
-      gp.innerHTML = ""; gi.innerHTML = ""; if (ga) ga.innerHTML = ""; if (gf) gf.innerHTML = ""; if (gv) gv.innerHTML = "";
+      const gp = $("#grid-pdf"), gi = $("#grid-img"), ga = $("#grid-all"), gf = $("#grid-featured"), gv = $("#grid-vid"), gu = $("#grid-audio");
+      gp.innerHTML = ""; gi.innerHTML = ""; if (ga) ga.innerHTML = ""; if (gf) gf.innerHTML = ""; if (gv) gv.innerHTML = ""; if (gu) gu.innerHTML = "";
       // Mais usadas no topo da aba Todas — Remover fundo primeiro, Juntar PDF em seguida
       FEATURED_IDS.forEach((id, i) => {
         const t = TOOLS.find((x) => x.id === id);
@@ -3834,6 +4605,9 @@
       // Aba Vídeos — Comprimir vídeo e Vídeo para GIF em destaque
       const VID_FEATURED = ["comprimir-video", "video-para-gif"];
       TOOLS.filter((t) => t.cat === "vid").forEach((t, i) => { if (gv) gv.appendChild(mk(t, i, VID_FEATURED.indexOf(t.id) >= 0)); });
+      // Descola Áudio — Transcrever e Converter em destaque
+      const AUD_FEATURED = ["transcrever-audio", "converter-audio"];
+      TOOLS.filter((t) => t.cat === "aud").forEach((t, i) => { if (gu) gu.appendChild(mk(t, i, AUD_FEATURED.indexOf(t.id) >= 0)); });
       applyFilter();
     }
     function applyFilter() {
@@ -3971,14 +4745,16 @@
       }
     }
     function showSite(site) {
-      currentSite = site === "video" ? "video" : "main";
-      setSection(currentSite === "video" ? "video" : "default");
+      currentSite = site === "video" ? "video" : site === "audio" ? "audio" : "main";
+      setSection(currentSite === "video" ? "video" : currentSite === "audio" ? "audio" : "default");
       var home = document.getElementById("view-home");
       var vid = document.getElementById("view-video");
+      var aud = document.getElementById("view-audio");
       var tool = document.getElementById("view-tool");
       if (tool) tool.classList.remove("on");
       if (home) home.classList.toggle("on", currentSite === "main");
       if (vid) vid.classList.toggle("on", currentSite === "video");
+      if (aud) aud.classList.toggle("on", currentSite === "audio");
       $$(".drawer-item").forEach(function (b) { b.classList.toggle("on", b.dataset.site === currentSite); });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
