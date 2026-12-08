@@ -1210,7 +1210,7 @@
       </button>
     </div>
     <button type="button" class="drawer-backdrop" id="drawer-backdrop" aria-label="Fechar menu" hidden></button>
-    <nav class="drawer" id="site-drawer" aria-label="Navegação entre Descola, Descola Vídeo, Descola Áudio e Descola Texto" aria-hidden="true">
+    <nav class="drawer" id="site-drawer" aria-label="Navegação entre Descola Imagem, Descola Vídeo, Descola Áudio e Descola Texto" aria-hidden="true">
       <div class="drawer-head">
         <div class="dh-txt">
           <b>Descola</b>
@@ -1222,7 +1222,7 @@
       </div>
       <button type="button" class="drawer-item on" data-site="main" style="--mi:0">
         <span class="drawer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><rect x="9.5" y="13" width="6" height="5" rx="1"/></svg></span>
-        <span class="drawer-txt"><b>Descola</b><small>Ferramentas de PDF e imagem</small></span>
+        <span class="drawer-txt"><b>Descola Imagem</b><small>Ferramentas de PDF e imagem</small></span>
         <span class="drawer-dot" aria-hidden="true"></span>
         <span class="drawer-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
       </button>
@@ -1306,7 +1306,7 @@
         </div>
       </div>
       <footer>
-        <p><b>Ferramentas PDF e Imagem</b> — grátis, sem cadastro e sem marca d'água.<br />
+        <p><b>Descola Imagem</b> — ferramentas de PDF e imagem grátis, sem cadastro e sem marca d'água.<br />
         Todo o processamento acontece no seu navegador: nenhum arquivo é enviado para servidores.</p>
       </footer>
     </main>
@@ -1688,7 +1688,7 @@
       // Descola Áudio (roxo) e as de PDF/imagem no Descola principal (azul)
       state.returnTo = tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : tool.cat === "txt" ? "texto" : "main";
       if (typeof setSection === "function") setSection(tool.cat === "vid" ? "video" : tool.cat === "aud" ? "audio" : tool.cat === "txt" ? "texto" : "default");
-      if (els["btn-back-label"]) els["btn-back-label"].textContent = state.returnTo === "video" ? "Descola Vídeo" : state.returnTo === "audio" ? "Descola Áudio" : state.returnTo === "texto" ? "Descola Texto" : "Ferramentas";
+      if (els["btn-back-label"]) els["btn-back-label"].textContent = state.returnTo === "video" ? "Descola Vídeo" : state.returnTo === "audio" ? "Descola Áudio" : state.returnTo === "texto" ? "Descola Texto" : "Descola Imagem";
       resetWorkspace();
       state.tool = tool;
       els["ws-icon"].innerHTML = ICONS[tool.icon];
