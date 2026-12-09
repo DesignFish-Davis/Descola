@@ -4035,6 +4035,12 @@
        Reescrita profunda de verdade: um modelo de linguagem aberto (Qwen3.5,
        licença Apache-2.0) roda no aparelho do usuário via WebGPU/WebLLM e
        reestrutura sintaxe, ordem das orações e ritmo — não é troca de sinônimos.
+       Estratégia anti-paráfrase (feedback de correção de 2026-12-09): prompt
+       de EDITOR com regras prioritárias (simplicidade antes de sinônimo,
+       reestruturação real, ritmo irregular, corte de conectivos de robô),
+       2 exemplos de calibragem few-shot com os casos do feedback, blocos
+       maiores no modo Qualidade, 2ª passada de revisão do próprio modelo
+       nesse modo e faxina leve de pontuação/capitalização na saída.
        IDs conferidos na lista oficial do WebLLM (webllm.mlc.ai/models):
          Qwen3.5-0.8B-q4f16_1-MLC / -q4f32_1-MLC  (VRAM ~1,6 GB · download ~0,5 GB)
          Qwen3.5-2B-q4f16_1-MLC   / -q4f32_1-MLC  (VRAM ~2,2 GB · download ~1,1 GB)
@@ -4122,37 +4128,60 @@
       });
       return _humEnginePromise;
     }
-    /* ---------- blocos de 80–150 palavras, preservando a estrutura ---------- */
-    function humSplitBlocks(text, keepParas) {
+    /* ---------- blocos por parágrafo, preservando a estrutura ----------
+       Modo Rápido (modelo 0.8B): blocos de ~110–150 palavras — contexto
+       curto é o que um modelo pequeno processa bem frase a frase.
+       Modo Qualidade (modelo 2B): blocos maiores (~210–300 palavras) e
+       parágrafos curtos vizinhos agrupados num bloco só. Assim o modelo
+       enxerga o trecho inteiro, consegue reordenar ideias entre frases,
+       cuidar da transição entre parágrafos e variar o ritmo do conjunto —
+       é o que permite reestruturar de verdade em vez de parafrasear
+       frase a frase, que era a queixa central do feedback de correção. */
+    function humSplitBlocks(text, keepParas, sizing) {
+      const soft = (sizing && sizing.soft) || 110;
+      const hard = (sizing && sizing.hard) || 150;
+      const merge = !!(sizing && sizing.merge);
+      const wc = (s) => s.split(/\s+/).filter(Boolean).length;
       const paras = String(text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-      const blocks = [];
+      const units = [];
       paras.forEach((para, pi) => {
         const sep = pi < paras.length - 1 ? "\n\n" : "";
-        if (/^#{1,6}\s/.test(para)) { blocks.push({ text: para, sep, fixed: true }); return; }
+        if (/^#{1,6}\s/.test(para)) { units.push({ text: para, sep, fixed: true, kind: "fixed" }); return; }
         const lines = para.split("\n").map((l) => l.trim()).filter(Boolean);
         const isList = lines.length > 1 && lines.every((l) => /^([-*•]|\d+[.)])\s+/.test(l));
         if (isList) {
-          lines.forEach((l, li) => blocks.push({ text: l, sep: li < lines.length - 1 ? "\n" : sep }));
+          lines.forEach((l, li) => units.push({ text: l, sep: li < lines.length - 1 ? "\n" : sep, kind: "list" }));
           return;
         }
         const joined = keepParas ? lines.join("\n") : lines.join(" ");
-        const words = joined.split(/\s+/).filter(Boolean);
-        if (words.length <= 150) { blocks.push({ text: joined, sep }); return; }
-        // parágrafo longo: agrupa frases até fechar blocos de ~80–150 palavras
+        if (wc(joined) <= hard) { units.push({ text: joined, sep, kind: "prose" }); return; }
+        // parágrafo longo: agrupa frases até fechar blocos de soft–hard palavras
         const sentences = splitSentences(joined.replace(/\n/g, " "));
         let cur = "";
-        const flush = (s) => { if (cur) blocks.push({ text: cur, sep: s }); cur = ""; };
+        const flush = (s) => { if (cur) units.push({ text: cur, sep: s, kind: "split" }); cur = ""; };
         sentences.forEach((sn) => {
-          const w = sn.split(/\s+/).filter(Boolean).length;
-          const curW = cur ? cur.split(/\s+/).filter(Boolean).length : 0;
-          if (cur && curW + w > 150) flush("\n\n");
+          const w = wc(sn);
+          if (cur && wc(cur) + w > hard) flush("\n\n");
           cur = cur ? cur + " " + sn : sn;
-          if (cur.split(/\s+/).filter(Boolean).length >= 110) flush("\n\n");
+          if (wc(cur) >= soft) flush("\n\n");
         });
-        if (cur) blocks.push({ text: cur, sep });
-        // o separador do último bloco do parágrafo volta a ser o do parágrafo
-        if (blocks.length) blocks[blocks.length - 1].sep = sep;
+        if (cur) units.push({ text: cur, sep, kind: "split" });
+        // o separador da última parte do parágrafo volta a ser o do parágrafo
+        if (units.length) units[units.length - 1].sep = sep;
       });
+      if (!merge) return units.filter((b) => b.text.trim());
+      // Qualidade: agrupa parágrafos curtos vizinhos (só prosa inteira) num
+      // bloco só, mantendo o "\n\n" entre eles dentro do próprio bloco.
+      const blocks = [];
+      for (const u of units) {
+        const prev = blocks[blocks.length - 1];
+        if (u.kind === "prose" && prev && prev.kind === "prose" && wc(prev.text) + wc(u.text) <= soft) {
+          prev.text += "\n\n" + u.text;
+          prev.sep = u.sep;
+        } else {
+          blocks.push({ text: u.text, sep: u.sep, fixed: u.fixed, kind: u.kind });
+        }
+      }
       return blocks.filter((b) => b.text.trim());
     }
     /* ---------- proteção determinística de URLs, e-mails, código e números ---------- */
@@ -4201,22 +4230,66 @@
       if (!outProtected.trim()) return false;
       return true;
     }
+    /* ---------- prompt de editor (não de parafraseador) ----------
+       Feedback da correção (2026-12-09): o modelo tratava humanizar como
+       paráfrase — trocava palavra simples por sinônimo rebuscado e mantinha
+       a arquitetura das frases. O prompt abaixo posiciona o modelo como
+       EDITOR experiente, com regras prioritárias anti-sinônimo-rebuscado,
+       reestruturação real, ritmo irregular e corte de conectivos de robô.
+       Os exemplos de calibragem (few-shot) atacam exatamente os casos do
+       feedback: "papel importante", "pequenas mudanças", "verdadeiro valor"
+       e "capacidade de adaptação" NÃO viram "ajustes finos", "mérito real",
+       "reside na fusão" ou "aptidão para se adaptar". */
     function humSystemPrompt(tone, intensity) {
-      let s = "Você reescreve textos em português brasileiro natural. Reescreva o trecho do usuário com outras palavras e outra construção de frases, mantendo exatamente o sentido, os fatos e o nível de formalidade. Mude a sintaxe de verdade: altere a ordem das orações, junte ou divida frases e varie o ritmo — não troque só sinônimos. Não resuma, não acrescente informações, não opine, não explique. Preserve números, datas, nomes próprios e termos técnicos, e mantenha intactos os marcadores no formato \u27E61\u27E7. Responda só com o texto reescrito, sem título, sem comentários e sem aspas em volta.";
-      if (tone === "profissional") s += " Tom: profissional e sóbrio, claro e direto, sem formalidade empolada.";
-      else if (tone === "informal") s += " Tom: informal leve, como uma pessoa brasileira escrevendo no dia a dia, sem gírias forçadas.";
-      else s += " Tom: natural, como uma pessoa brasileira escreveria esse texto.";
-      if (intensity === "leve") s += " Reestruture com moderação: mantenha a ordem geral das ideias, mudando a construção das frases.";
-      else s += " Reestruture bastante: quase nenhuma frase deve manter a construção original.";
-      return s;
+      const rules = [
+        "Você é um editor de texto experiente, especialista em português brasileiro. Sua tarefa é HUMANIZAR o trecho do usuário: fazer o texto soar como algo escrito por uma pessoa que domina o assunto e escreve bem. Humanizar NÃO é parafrasear.",
+        "Regra 1 — simplicidade primeiro: não troque palavras por sinônimos difíceis. Se a palavra simples já está boa, ela fica. \"pequenas mudanças\" continua \"pequenas mudanças\" (nunca \"ajustes finos\"); \"tem um papel importante\" continua simples (nunca \"desempenha um papel fundamental\"); \"verdadeiro valor\" não vira \"mérito real\"; \"capacidade de adaptação\" não vira \"aptidão para se adaptar\". São proibidas construções rebuscadas do tipo \"reside na\", \"fusão entre o saber\", \"conexões significativas\" e equivalentes.",
+        "Regra 2 — reestruture de verdade: mude a ordem das ideias dentro do trecho quando o sentido permitir, troque o começo e a voz das frases, junte frases curtas demais e divida as longas demais. Quase nenhuma frase deve manter a mesma construção do original.",
+        "Regra 3 — varie o ritmo: misture frases curtas e longas, com tamanhos irregulares, como uma pessoa escrevendo. Uma frase bem curta, de vez em quando, é natural e bem-vinda.",
+        "Regra 4 — corte conectivos previsíveis: \"Nesse contexto\", \"Ademais\", \"Portanto\", \"Dessa forma\", \"Além disso\", \"É importante ressaltar\", \"Vale destacar\", \"Em suma\", \"No cenário atual\". Prefira deixar a própria ideia fazer a transição, ou use um conectivo simples, sem repetir o mesmo.",
+        "Regra 5 — preserve o significado: mantenha exatamente o sentido, a intenção e as informações do original. Não invente argumento, não resuma, não acrescente conclusão que não estava lá. Mantenha nomes próprios, números, datas e termos técnicos, e mantenha intactos os marcadores no formato \u27E61\u27E7.",
+        "Regra 6 — humanizar não é escrever mal: nada de gíria forçada, erro de gramática inventado ou informalidade onde o texto não pede. A escrita continua correta, com pontuação e maiúsculas certas.",
+        "Responda só com o texto reescrito, sem título, sem comentários e sem aspas em volta."
+      ];
+      if (tone === "profissional") rules.push("Tom profissional: claro, direto e seguro, como um bom texto de trabalho. Profissional não é acadêmico: nada de vocabulário empolado nem construção de artigo científico.");
+      else if (tone === "informal") rules.push("Tom informal leve: como uma pessoa brasileira escrevendo no dia a dia, com naturalidade — sem forçar gíria e sem transformar texto sério em conversa de bar.");
+      else rules.push("Tom natural: acompanhe o tom do trecho original, removendo só o que soa artificial.");
+      if (intensity === "leve") rules.push("Intensidade leve: mexa só onde o texto soa artificial. Preserve a ordem geral das ideias e as construções que já estão naturais.");
+      else rules.push("Intensidade forte: reestruture bastante — ordem das ideias, começos de frase e tamanhos de período devem mudar de forma perceptível. Forte é na ESTRUTURA, nunca no vocabulário: as palavras continuam simples.");
+      return rules.join("\n");
+    }
+    /* Exemplos curtos de calibragem: o 1º mostra o original com cara de IA
+       virando texto natural e reestruturado SEM enfeitar palavra; o 2º é o
+       contraexemplo — a entrada é justamente uma paráfrase rebuscada no
+       estilo que o feedback condenou, e a saída desfaz o rebuscado. */
+    function humFewShotMessages() {
+      return [
+        { role: "user", content: "<trecho>É importante ressaltar que a criatividade desempenha um papel fundamental no trabalho. Além disso, pequenas mudanças na rotina podem gerar resultados significativos. Portanto, as empresas devem valorizar a capacidade de adaptação de suas equipes.</trecho> /no_think" },
+        { role: "assistant", content: "No trabalho, a criatividade tem um papel importante. E nem sempre é preciso uma grande virada: pequenas mudanças na rotina já fazem diferença no resultado. No fim, é isso que as empresas deveriam valorizar nas equipes — gente que sabe se adaptar." },
+        { role: "user", content: "<trecho>O verdadeiro valor de um projeto reside na fusão entre o saber técnico e a experiência prática. Ademais, é por meio de ajustes finos no processo que a equipe eleva sua aptidão para se adaptar às demandas do mercado.</trecho> /no_think" },
+        { role: "assistant", content: "O valor de um projeto está em juntar conhecimento técnico e experiência prática. E são as pequenas mudanças no processo que deixam a equipe capaz de se adaptar ao que o mercado pede." }
+      ];
+    }
+    function humReviewSystemPrompt() {
+      return [
+        "Você é um editor de texto experiente, especialista em português brasileiro, fazendo a REVISÃO FINAL de um trecho já reescrito.",
+        "Você recebe o ORIGINAL e a REESCRITA. Devolva só a versão final corrigida da reescrita, sem comentários, sem título e sem aspas em volta.",
+        "Corrija apenas o que estiver errado:",
+        "- artificialidade que sobrou: palavra simples trocada por sinônimo rebuscado (volte para a palavra simples — \"ajustes finos\" volta a ser \"pequenas mudanças\"), conectivo previsível repetido (\"Nesse contexto\", \"Ademais\", \"Portanto\", \"Dessa forma\"), frase que manteve a mesma construção do original;",
+        "- fluidez: frase truncada, transição dura entre ideias, ritmo monótono com frases todas do mesmo tamanho;",
+        "- pontuação e capitalização: maiúscula depois de ponto final, vírgula ou ponto órfãos, espaço faltando ou sobrando;",
+        "- desvio de sentido: se a reescrita mudou, perdeu ou inventou alguma informação em relação ao original, corrija para ficar fiel ao original.",
+        "Não reescreva o que já está natural, não resuma e não acrescente nada. Mantenha nomes próprios, números, datas, termos técnicos e os marcadores no formato \u27E61\u27E7 intactos."
+      ].join("\n");
     }
     async function humRewriteBlock(engine, blockText, tone, intensity, temperature, onPartial) {
       const prot = humProtect(blockText);
-      const maxTokens = Math.max(160, Math.min(1024, Math.round(prot.text.length / 3.5 * 1.35)));
+      const maxTokens = Math.max(160, Math.min(1400, Math.round(prot.text.length / 3.5 * 1.35)));
       const messages = [
-        { role: "system", content: humSystemPrompt(tone, intensity) },
+        { role: "system", content: humSystemPrompt(tone, intensity) }
+      ].concat(humFewShotMessages(), [
         { role: "user", content: "<trecho>" + prot.text + "</trecho> /no_think" }
-      ];
+      ]);
       let acc = "";
       const stream = await engine.chat.completions.create({
         messages, stream: true, temperature, top_p: 0.9, max_tokens: maxTokens
@@ -4230,12 +4303,70 @@
       if (!humValidate(prot.text, cleaned, blockText)) return null;
       return cleaned.replace(/\u27E6(\d+)\u27E7/g, (m, i) => prot.map[Number(i) - 1] || m);
     }
+    /* ---------- 2ª passada: o modelo relê e revisa o próprio bloco ----------
+       Só roda no modo Qualidade máxima (ou se a pessoa ligar na interface):
+       dobra o tempo de geração por bloco, então não é padrão no Rápido.
+       A revisão recebe o original (para conferir o sentido) e a reescrita
+       protegida; o resultado passa pela MESMA validação determinística —
+       se falhar, vale a reescrita da 1ª passada. */
+    async function humReviewBlock(engine, origText, rewrittenText) {
+      const prot = humProtect(rewrittenText);
+      const maxTokens = Math.max(160, Math.min(1400, Math.round(prot.text.length / 3.5 * 1.4)));
+      const messages = [
+        { role: "system", content: humReviewSystemPrompt() },
+        { role: "user", content: "ORIGINAL:\n" + origText + "\n\nREESCRITA:\n<trecho>" + prot.text + "</trecho> /no_think" }
+      ];
+      let acc = "";
+      const stream = await engine.chat.completions.create({
+        messages, stream: true, temperature: 0.3, top_p: 0.9, max_tokens: maxTokens
+      });
+      for await (const chunk of stream) {
+        if (humRunState.cancelled) { try { await engine.interruptGenerate(); } catch (e) {} return null; }
+        const delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
+        if (delta) acc += delta;
+      }
+      const cleaned = humCleanOutput(acc);
+      if (!humValidate(prot.text, cleaned, origText)) return null;
+      return cleaned.replace(/\u27E6(\d+)\u27E7/g, (m, i) => prot.map[Number(i) - 1] || m);
+    }
+    /* ---------- faxina leve da saída do modelo ----------
+       Só FORMA: espaços duplicados, espaço antes de pontuação, vírgula órfã
+       antes do ponto final e maiúscula no começo da frase e depois de
+       . ! ? … — que eram parte da queixa de "inconsistências de pontuação
+       e capitalização". Não troca nenhuma palavra, então não reintroduz
+       formalidade nem sinônimo. URLs, e-mails, domínios e decimais são
+       protegidos antes, para o ponto deles não virar fim de frase. */
+    function humPolish(text) {
+      const prot = [];
+      const protect = (s, re) => s.replace(re, (m) => { prot.push(m); return "\u0001" + (prot.length - 1) + "\u0002"; });
+      let out = String(text || "");
+      out = protect(out, /(?:https?:\/\/|www\.)[^\s]+/gi);
+      out = protect(out, /[^\s]+@[^\s]+\.[^\s]+/g);
+      out = protect(out, /\b[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com\.br|gov\.br|com|net|org|gov|edu|br|io|dev|app)\b/giu);
+      out = protect(out, /\b\d+[.,]\d+\b/g);
+      out = out.replace(/[ \t]{2,}/g, " ");
+      out = out.replace(/[ \t]+([,.;:!?…])/g, "$1");
+      out = out.replace(/,\s*([.!?…])/g, "$1");
+      out = out.replace(/([,;:!?])([^\s\d])/g, "$1 $2");
+      out = out.replace(/([.!?…])([\p{L}])/gu, "$1 $2");
+      out = out.replace(/(^\s*[a-zà-ú])|([.!?…]\s*\n?\s*[a-zà-ú])/g, (m) => m.toUpperCase());
+      out = out.split("\n").map((ln) => ln.replace(/[ \t]+$/g, "")).join("\n");
+      out = out.replace(/\u0001(\d+)\u0002/g, (m, i) => prot[Number(i)] || m);
+      return out;
+    }
     async function humanizeWithAI(rawText, opts, hooks) {
       const engine = await ensureHumEngine(opts.quality, hooks.onLoadProgress);
-      const blocks = humSplitBlocks(rawText, opts.keepParas !== false);
+      // Qualidade máxima enxerga blocos maiores e revisa cada bloco numa
+      // 2ª passada; Rápido fica em blocos curtos, sem revisão (mais veloz).
+      const sizing = opts.quality === "qualidade" ? { soft: 210, hard: 300, merge: true } : { soft: 110, hard: 150, merge: false };
+      const doReview = !!opts.review;
+      const blocks = humSplitBlocks(rawText, opts.keepParas !== false, sizing);
       const total = blocks.length;
       const done = [];
-      let keptOriginal = 0;
+      let keptOriginal = 0, reviewed = 0;
+      // "forte" = mais liberdade ESTRUTURAL (temperatura maior), nunca
+      // vocabulário mais difícil; "leve" = temperatura menor, mais fiel.
+      const baseTemp = opts.intensity === "leve" ? 0.5 : 0.8;
       humRunState.cancelled = false; humRunState.running = true;
       try {
         for (let i = 0; i < blocks.length; i++) {
@@ -4245,21 +4376,26 @@
           hooks.onProgress(i / total, i + 1, total);
           let out = null;
           try {
-            out = await humRewriteBlock(engine, b.text, opts.tone, opts.intensity, 0.7, (partial) => {
+            out = await humRewriteBlock(engine, b.text, opts.tone, opts.intensity, baseTemp, (partial) => {
               hooks.onPartial(done.join("") + partial);
             });
             if (!out && !humRunState.cancelled) {
-              out = await humRewriteBlock(engine, b.text, opts.tone, opts.intensity, 0.4, null);
+              out = await humRewriteBlock(engine, b.text, opts.tone, opts.intensity, 0.35, null);
+            }
+            if (out && doReview && !humRunState.cancelled) {
+              const rev = await humReviewBlock(engine, b.text, out).catch(() => null);
+              if (rev) { out = rev; reviewed++; }
             }
           } catch (e) { out = null; }
           if (humRunState.cancelled) { done.push(b.text); continue; }
           if (!out) { out = b.text; keptOriginal++; }
+          else out = humPolish(out);
           done.push(out + b.sep);
           hooks.onProgress((i + 1) / total, i + 1, total);
           hooks.onPartial(done.join(""));
         }
       } finally { humRunState.running = false; }
-      return { text: done.join("").trim(), blocks: total, keptOriginal, cancelled: humRunState.cancelled };
+      return { text: done.join("").trim(), blocks: total, keptOriginal, reviewed, cancelled: humRunState.cancelled };
     }
 
     /* ============ MODO LEVE POR REGRAS (fallback sem IA) ============
@@ -4586,7 +4722,7 @@
       {
         id: "humanizar-texto", cat: "txt", icon: "humanize", noFile: true,
         name: "Humanizar texto",
-        desc: "Reescreva textos com cara de IA usando IA de verdade no seu aparelho (Qwen3.5 via WebGPU): reestrutura frases, ordem e ritmo preservando o sentido. Sem limite de caracteres.",
+        desc: "Reescreva textos com cara de IA usando IA de verdade no seu aparelho (Qwen3.5 via WebGPU): como um editor experiente, ela reestrutura frases, ordem e ritmo preservando o sentido — sem trocar palavra simples por sinônimo difícil. Sem limite de caracteres.",
         dzTitle: "", dzSub: "", accept: "", multiple: false,
         runLabel: "Humanizar o texto",
         renderOptions(container, state) {
@@ -4596,6 +4732,7 @@
           state.editor.humParas = true;
           state.editor.humMode = "ia";
           state.editor.humQuality = ((navigator.deviceMemory && navigator.deviceMemory <= 4) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")) ? "rapido" : "qualidade";
+          state.editor.humReview = "auto";
           if (_humEngineModelId) state.editor.humQuality = _humEngineModelId.indexOf("0.8B") >= 0 ? "rapido" : "qualidade";
           const f = fieldTextarea("Texto para humanizar", "opt-hum-text", "Cole aqui o texto com cara de robô — pode ser longo, não há limite de caracteres…", "Tudo roda no seu aparelho: o texto não sai do navegador. Nomes, números, links e termos técnicos são preservados.");
           container.appendChild(f.wrap);
@@ -4620,7 +4757,7 @@
           const panel = document.createElement("div"); panel.className = "hum-ai"; panel.id = "hum-ai-panel";
           const ph = document.createElement("h4"); ph.textContent = "IA de verdade, rodando no seu aparelho";
           const psub = document.createElement("p"); psub.className = "hum-ai-sub";
-          psub.textContent = "O modo principal usa o modelo aberto Qwen3.5 (licença Apache-2.0) acelerado pela placa de vídeo do aparelho (WebGPU): ele reestrutura as frases de verdade — sintaxe, ordem das orações e ritmo — em vez de só trocar sinônimos. O texto não sai do navegador.";
+          psub.textContent = "O modo principal usa o modelo aberto Qwen3.5 (licença Apache-2.0) acelerado pela placa de vídeo do aparelho (WebGPU). Ele trabalha como um editor: muda a construção das frases, a ordem das ideias e o ritmo — sem trocar palavra simples por sinônimo difícil e sem enfeitar o texto. O texto não sai do navegador.";
           const status = document.createElement("div"); status.className = "hum-ai-status"; status.id = "hum-ai-status";
           status.textContent = "Verificando se este aparelho roda a IA…";
           panel.appendChild(ph); panel.appendChild(psub); panel.appendChild(status);
@@ -4653,7 +4790,7 @@
           progWrap.appendChild(track); progWrap.appendChild(progTxt);
           panel.appendChild(progWrap);
           const pnote = document.createElement("p"); pnote.className = "hum-ai-note";
-          pnote.textContent = "Na primeira vez, o modelo é baixado (prefira Wi-Fi) e fica salvo no cache do navegador — se o navegador limpar o cache, ele baixa de novo. Em celular, textos longos podem levar minutos: a IA escreve bloco a bloco e dá para cancelar mantendo o que já foi gerado. Enquanto a IA escreve, a página pode ficar mais lenta. Nenhum humanizador garante passar em detector de IA: os detectores são probabilísticos e erram nos dois sentidos — o objetivo aqui é o texto ficar natural e fiel ao original.";
+          pnote.textContent = "Na primeira vez, o modelo é baixado (prefira Wi-Fi) e fica salvo no cache do navegador — se o navegador limpar o cache, ele baixa de novo. Em celular, textos longos podem levar minutos: a IA escreve bloco a bloco e dá para cancelar mantendo o que já foi gerado. Na Qualidade máxima, cada bloco passa por uma segunda passada de revisão da própria IA (corrige artificialidade, fluidez e pontuação), o que deixa o processo mais lento — dá para desligar em “Revisão final da IA”. Enquanto a IA escreve, a página pode ficar mais lenta. Nenhum humanizador garante passar em detector de IA: os detectores são probabilísticos e erram nos dois sentidos — o objetivo aqui é o texto ficar natural e fiel ao original.";
           panel.appendChild(pnote);
           state.editor.humStatus = status; state.editor.humDlBtn = dlBtn; state.editor.humCancelBtn = cancelBtn;
           function paintHumDownloadBtn() {
@@ -4729,8 +4866,14 @@
             { v: "natural", t: "Natural" }, { v: "profissional", t: "Profissional" }, { v: "informal", t: "Informal" }
           ], "natural", (v) => { state.editor.humTone = v; });
           segControl(container, "Intensidade", [
-            { v: "forte", t: "Forte — muda bem o texto" }, { v: "leve", t: "Leve — só o essencial" }
+            { v: "forte", t: "Forte — reestrutura bastante" }, { v: "leve", t: "Leve — só o essencial" }
           ], "forte", (v) => { state.editor.humIntensity = v; });
+          segControl(container, "Revisão final da IA (2ª passada)", [
+            { v: "auto", t: "Automática — só na qualidade máxima" }, { v: "sim", t: "Sim — revisar sempre" }, { v: "nao", t: "Não revisar" }
+          ], "auto", (v) => { state.editor.humReview = v; });
+          const revHint = document.createElement("p"); revHint.className = "hint";
+          revHint.textContent = "Na revisão, a IA relê cada bloco que reescreveu e corrige o que sobrou de artificial, a fluidez, a pontuação e qualquer desvio de sentido. Dá um acabamento melhor, mas aumenta o tempo de geração.";
+          container.appendChild(revHint);
           segControl(container, "Preservar parágrafos e quebras de linha", [
             { v: "sim", t: "Sim" }, { v: "nao", t: "Não — juntar as linhas" }
           ], "sim", (v) => { state.editor.humParas = v === "sim"; });
@@ -4781,7 +4924,8 @@
                 tone: ed.humTone || "natural",
                 intensity: ed.humIntensity || "forte",
                 keepParas: ed.humParas !== false,
-                quality: ed.humQuality || "qualidade"
+                quality: ed.humQuality || "qualidade",
+                review: ed.humReview === "sim" || (ed.humReview !== "nao" && (ed.humQuality || "qualidade") === "qualidade")
               }, {
                 onLoadProgress: (p, t) => progress(0.03 + p * 0.08, t),
                 onProgress: (frac, i, total) => progress(0.12 + frac * 0.83, "Reescrevendo com IA… bloco " + i + " de " + total),
@@ -4791,6 +4935,7 @@
               const m = HUM_MODELS[ed.humQuality || "qualidade"] || HUM_MODELS.qualidade;
               summary = "Texto reescrito pela IA " + m.label + " rodando no seu aparelho, em " + res.blocks + (res.blocks === 1 ? " bloco" : " blocos") + ", sem sair do navegador." +
                 (res.keptOriginal ? " " + res.keptOriginal + (res.keptOriginal === 1 ? " bloco foi mantido no original" : " blocos foram mantidos no original") + " porque a IA alterou números ou trechos protegidos na validação." : "") +
+                (res.reviewed ? " " + res.reviewed + (res.reviewed === 1 ? " bloco passou" : " blocos passaram") + " pela revisão final da IA." : "") +
                 (res.cancelled ? " Você cancelou no meio: os blocos já reescritos foram mantidos e o restante ficou no original." : "") +
                 " O resultado está editável nas opções acima — revise o sentido antes de usar: nenhum detector de IA é confiável e nenhuma ferramenta garante aprovação neles.";
             } finally {
