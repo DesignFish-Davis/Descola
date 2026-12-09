@@ -1085,6 +1085,23 @@
       .txt-stat{ background:var(--glass); border:1px solid var(--stroke); border-radius:16px; padding:12px 14px; }
       .txt-stat b{ display:block; font-size:1.3rem; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
       .txt-stat span{ color:var(--ink-2); font-size:.8rem; font-weight:600; }
+      /* painel da IA do Humanizar (WebLLM/Qwen3.5 no aparelho) */
+      .hum-ai{ background:var(--glass); border:1px solid var(--stroke-strong); border-radius:20px; padding:16px; margin-top:14px; }
+      .hum-ai h4{ margin:0 0 4px; font-size:1rem; letter-spacing:-.01em; }
+      .hum-ai .hum-ai-sub{ margin:0 0 10px; font-size:.86rem; color:var(--ink-2); line-height:1.5; }
+      .hum-ai-status{ font-size:.88rem; font-weight:600; color:var(--ink); background:var(--blue-soft); border-radius:12px; padding:10px 12px; margin:10px 0; line-height:1.45; }
+      .hum-ai-status.warn{ color:var(--danger); }
+      .hum-ai-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+      .hum-ai-btn{ display:inline-flex; align-items:center; gap:7px; font:inherit; font-weight:700; font-size:.88rem; cursor:pointer; border-radius:999px; padding:10px 16px; min-height:42px; border:1px solid transparent; transition:all .3s var(--spring); }
+      .hum-ai-btn.primary{ background:var(--blue); color:#fff; box-shadow:0 10px 22px -10px rgba(234,88,12,.6); }
+      .hum-ai-btn.primary:hover{ transform:translateY(-1px); }
+      .hum-ai-btn.ghost{ background:transparent; color:var(--blue); border-color:var(--stroke-strong); }
+      .hum-ai-btn:active{ transform:scale(.96); }
+      .hum-ai-btn:disabled{ opacity:.5; cursor:wait; transform:none; }
+      .hum-ai-prog{ display:none; margin-top:12px; }
+      .hum-ai-prog.show{ display:block; }
+      .hum-ai-prog .progress-txt{ margin-top:6px; }
+      .hum-ai-note{ font-size:.8rem; color:var(--ink-3); line-height:1.5; margin:10px 0 0; }
       .txt-out-head{ display:flex; align-items:center; gap:10px; margin:18px 0 8px; flex-wrap:wrap; }
       .txt-out-head b{ flex:1; font-size:.95rem; }
       .copy-btn{
@@ -4014,7 +4031,238 @@
       return { text: out, fixes };
     }
 
-    /* ============ HUMANIZADOR DE TEXTO ============
+    /* ============ HUMANIZADOR COM IA NO NAVEGADOR (WebLLM + Qwen3.5) ============
+       Reescrita profunda de verdade: um modelo de linguagem aberto (Qwen3.5,
+       licença Apache-2.0) roda no aparelho do usuário via WebGPU/WebLLM e
+       reestrutura sintaxe, ordem das orações e ritmo — não é troca de sinônimos.
+       IDs conferidos na lista oficial do WebLLM (webllm.mlc.ai/models):
+         Qwen3.5-0.8B-q4f16_1-MLC / -q4f32_1-MLC  (VRAM ~1,6 GB · download ~0,5 GB)
+         Qwen3.5-2B-q4f16_1-MLC   / -q4f32_1-MLC  (VRAM ~2,2 GB · download ~1,1 GB)
+       Biblioteca: @mlc-ai/web-llm@0.2.83 fixada, import() dinâmico sob demanda
+       (módulo ES a partir de script clássico, mesmo padrão do Transformers.js
+       usado no Descola Áudio). Motor na thread principal via CreateMLCEngine:
+       dispensa arquivo de worker separado, então o index.html único continua
+       funcionando igual no Vercel; o custo é a página ficar mais lenta
+       enquanto a IA escreve (avisado na interface).
+       Sem WebGPU: nada do modelo grande é baixado — a ferramenta oferece o
+       modo leve por regras, rotulado como inferior. Nenhuma garantia de
+       passar em detector: detectores são probabilísticos e erram nos dois
+       sentidos (literatura citada na pesquisa de 2026-12-09). */
+    const WEBLLM_VERSION = "0.2.83";
+    const WEBLLM_URLS = [
+      "https://esm.run/@mlc-ai/web-llm@" + WEBLLM_VERSION,
+      "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@" + WEBLLM_VERSION + "/+esm"
+    ];
+    const HUM_MODELS = {
+      rapido: { base: "Qwen3.5-0.8B", label: "Qwen3.5-0.8B", download: "~0,5 GB", vram: "~1,6 GB" },
+      qualidade: { base: "Qwen3.5-2B", label: "Qwen3.5-2B", download: "~1,1 GB", vram: "~2,2 GB" }
+    };
+    let _webllmPromise = null;
+    function loadWebLLMLib() {
+      if (_webllmPromise) return _webllmPromise;
+      const tryUrl = (i) => import(WEBLLM_URLS[i]).catch((e) => {
+        if (i + 1 < WEBLLM_URLS.length) return tryUrl(i + 1);
+        throw e;
+      });
+      _webllmPromise = tryUrl(0).catch(() => {
+        _webllmPromise = null;
+        throw new Error("Não foi possível baixar a biblioteca da IA (WebLLM). Verifique sua conexão com a internet e tente novamente.");
+      });
+      return _webllmPromise;
+    }
+    let _humCapPromise = null;
+    function detectHumCapability() {
+      if (_humCapPromise) return _humCapPromise;
+      _humCapPromise = (async () => {
+        const cap = { supported: false, hasF16: false, reason: "", deviceMemory: (navigator.deviceMemory || 0), mobile: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") };
+        if (!("gpu" in navigator) || !navigator.gpu) { cap.reason = "Este navegador não oferece WebGPU (a tecnologia que roda a IA na placa de vídeo). No Android, use o Chrome atualizado (121+); no computador, Chrome ou Edge atualizados."; return cap; }
+        let adapter = null;
+        try { adapter = await navigator.gpu.requestAdapter(); } catch (e) { adapter = null; }
+        if (!adapter) { cap.reason = "O navegador respondeu, mas não encontrou uma placa de vídeo compatível com WebGPU neste aparelho. Aparelhos Android de entrada ou com driver antigo costumam ficar de fora."; return cap; }
+        cap.supported = true;
+        try { cap.hasF16 = !!(adapter.features && adapter.features.has("shader-f16")); } catch (e) { cap.hasF16 = false; }
+        return cap;
+      })();
+      return _humCapPromise;
+    }
+    function humModelId(quality, hasF16) {
+      const m = HUM_MODELS[quality] || HUM_MODELS.qualidade;
+      return m.base + (hasF16 ? "-q4f16_1-MLC" : "-q4f32_1-MLC");
+    }
+    let _humEngine = null, _humEngineModelId = "", _humEnginePromise = null;
+    const humRunState = { cancelled: false, running: false };
+    async function ensureHumEngine(quality, onProgress) {
+      const cap = await detectHumCapability();
+      if (!cap.supported) throw new Error(cap.reason || "Aparelho sem WebGPU.");
+      const modelId = humModelId(quality, cap.hasF16);
+      if (_humEngine && _humEngineModelId === modelId) return _humEngine;
+      if (_humEnginePromise && _humEngineModelId === modelId) return _humEnginePromise;
+      const lib = await loadWebLLMLib();
+      const initProgressCallback = (info) => {
+        if (!onProgress) return;
+        const p = info && typeof info.progress === "number" ? info.progress : 0;
+        const t = (info && info.text) || "Carregando o modelo de IA…";
+        onProgress(p, t);
+      };
+      _humEngineModelId = modelId;
+      _humEnginePromise = (async () => {
+        if (_humEngine) {
+          // troca de modelo sem recriar o motor
+          await _humEngine.reload(modelId, { initProgressCallback });
+          return _humEngine;
+        }
+        const engine = await lib.CreateMLCEngine(modelId, { initProgressCallback });
+        _humEngine = engine;
+        return engine;
+      })().catch((e) => {
+        _humEnginePromise = null;
+        const msg = (e && e.message) || "";
+        if (/out of memory|OOM|device.*lost|allocat/i.test(msg)) throw new Error("Faltou memória de vídeo para este modelo neste aparelho. Tente o modo Rápido (Qwen3.5-0.8B, ~0,5 GB) ou o modo leve por regras.");
+        throw new Error("Não consegui carregar o modelo de IA neste aparelho. Detalhe técnico: " + (msg || "erro desconhecido") + ". Tente o modo Rápido ou o modo leve por regras.");
+      });
+      return _humEnginePromise;
+    }
+    /* ---------- blocos de 80–150 palavras, preservando a estrutura ---------- */
+    function humSplitBlocks(text, keepParas) {
+      const paras = String(text || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+      const blocks = [];
+      paras.forEach((para, pi) => {
+        const sep = pi < paras.length - 1 ? "\n\n" : "";
+        if (/^#{1,6}\s/.test(para)) { blocks.push({ text: para, sep, fixed: true }); return; }
+        const lines = para.split("\n").map((l) => l.trim()).filter(Boolean);
+        const isList = lines.length > 1 && lines.every((l) => /^([-*•]|\d+[.)])\s+/.test(l));
+        if (isList) {
+          lines.forEach((l, li) => blocks.push({ text: l, sep: li < lines.length - 1 ? "\n" : sep }));
+          return;
+        }
+        const joined = keepParas ? lines.join("\n") : lines.join(" ");
+        const words = joined.split(/\s+/).filter(Boolean);
+        if (words.length <= 150) { blocks.push({ text: joined, sep }); return; }
+        // parágrafo longo: agrupa frases até fechar blocos de ~80–150 palavras
+        const sentences = splitSentences(joined.replace(/\n/g, " "));
+        let cur = "";
+        const flush = (s) => { if (cur) blocks.push({ text: cur, sep: s }); cur = ""; };
+        sentences.forEach((sn) => {
+          const w = sn.split(/\s+/).filter(Boolean).length;
+          const curW = cur ? cur.split(/\s+/).filter(Boolean).length : 0;
+          if (cur && curW + w > 150) flush("\n\n");
+          cur = cur ? cur + " " + sn : sn;
+          if (cur.split(/\s+/).filter(Boolean).length >= 110) flush("\n\n");
+        });
+        if (cur) blocks.push({ text: cur, sep });
+        // o separador do último bloco do parágrafo volta a ser o do parágrafo
+        if (blocks.length) blocks[blocks.length - 1].sep = sep;
+      });
+      return blocks.filter((b) => b.text.trim());
+    }
+    /* ---------- proteção determinística de URLs, e-mails, código e números ---------- */
+    function humProtect(text) {
+      const map = [];
+      const put = (m) => { map.push(m); return "\u27E6" + map.length + "\u27E7"; };
+      // UMA passada só, com regex combinada: passes separados reaplicavam os
+      // regex sobre os marcadores já inseridos (o dígito de ⟦1⟧ virava número
+      // protegido de novo, aninhando marcadores e quebrando a validação).
+      const re = /`[^`]+`|(?:https?:\/\/|www\.)[^\s]+|[^\s]+@[^\s]+\.[^\s]+|R\$\s?\d[\d.,]*|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d{1,3}(?:\.\d{3})+(?:,\d+)?\b|\b\d+[.,]\d+\s?%|\b\d+[.,]\d+\b|\b\d+\s?%|\b\d+\b/g;
+      const t = String(text || "").replace(re, (m) => {
+        // pontuação de fim de frase colada em URL/e-mail fica fora do marcador
+        if ((/^https?:|^www\.|@/.test(m)) && /[.,;:!?]$/.test(m)) return put(m.slice(0, -1)) + m.slice(-1);
+        return put(m);
+      });
+      return { text: t, map };
+    }
+    function humNumbersOf(text) {
+      const m = String(text || "").match(/\d[\d.,]*/g) || [];
+      return m.map((n) => n.replace(/[.,]+$/g, "")).sort();
+    }
+    function humCleanOutput(raw) {
+      let out = String(raw || "");
+      out = out.replace(/<think>[\s\S]*?<\/think>/gi, "");
+      out = out.replace(/```[a-z]*\n?/gi, "").replace(/```/g, "");
+      out = out.replace(/^\s*(claro|com certeza|certamente|perfeito|aqui está|segue( o texto)?|texto reescrito:?)[^:\n]*[:!]\s*/i, "");
+      out = out.replace(/^\s*<trecho>\s*/i, "").replace(/\s*<\/trecho>\s*$/i, "");
+      out = out.trim();
+      if (out.length > 2 && ((out.startsWith('"') && out.endsWith('"')) || (out.startsWith("“") && out.endsWith("”")))) out = out.slice(1, -1).trim();
+      return out;
+    }
+    function humValidate(origProtected, outProtected, origPlain) {
+      // marcadores protegidos precisam aparecer exatamente uma vez cada
+      const markers = origProtected.match(/\u27E6\d+\u27E7/g) || [];
+      for (const mk of markers) {
+        const count = outProtected.split(mk).length - 1;
+        if (count !== 1) return false;
+      }
+      // números fora dos marcadores não podem sumir nem aparecer do nada
+      const strip = (s) => s.replace(/\u27E6\d+\u27E7/g, " ");
+      const a = humNumbersOf(strip(origProtected)), b = humNumbersOf(strip(outProtected));
+      if (a.join("|") !== b.join("|")) return false;
+      // comprimento plausível: nem resumo (<70%) nem invenção (>135%)
+      const wa = txtStatsOf(origPlain).words, wb = txtStatsOf(outProtected.replace(/\u27E6\d+\u27E7/g, "X")).words;
+      if (wa >= 12 && (wb < wa * 0.7 || wb > wa * 1.35)) return false;
+      if (!outProtected.trim()) return false;
+      return true;
+    }
+    function humSystemPrompt(tone, intensity) {
+      let s = "Você reescreve textos em português brasileiro natural. Reescreva o trecho do usuário com outras palavras e outra construção de frases, mantendo exatamente o sentido, os fatos e o nível de formalidade. Mude a sintaxe de verdade: altere a ordem das orações, junte ou divida frases e varie o ritmo — não troque só sinônimos. Não resuma, não acrescente informações, não opine, não explique. Preserve números, datas, nomes próprios e termos técnicos, e mantenha intactos os marcadores no formato \u27E61\u27E7. Responda só com o texto reescrito, sem título, sem comentários e sem aspas em volta.";
+      if (tone === "profissional") s += " Tom: profissional e sóbrio, claro e direto, sem formalidade empolada.";
+      else if (tone === "informal") s += " Tom: informal leve, como uma pessoa brasileira escrevendo no dia a dia, sem gírias forçadas.";
+      else s += " Tom: natural, como uma pessoa brasileira escreveria esse texto.";
+      if (intensity === "leve") s += " Reestruture com moderação: mantenha a ordem geral das ideias, mudando a construção das frases.";
+      else s += " Reestruture bastante: quase nenhuma frase deve manter a construção original.";
+      return s;
+    }
+    async function humRewriteBlock(engine, blockText, tone, intensity, temperature, onPartial) {
+      const prot = humProtect(blockText);
+      const maxTokens = Math.max(160, Math.min(1024, Math.round(prot.text.length / 3.5 * 1.35)));
+      const messages = [
+        { role: "system", content: humSystemPrompt(tone, intensity) },
+        { role: "user", content: "<trecho>" + prot.text + "</trecho> /no_think" }
+      ];
+      let acc = "";
+      const stream = await engine.chat.completions.create({
+        messages, stream: true, temperature, top_p: 0.9, max_tokens: maxTokens
+      });
+      for await (const chunk of stream) {
+        if (humRunState.cancelled) { try { await engine.interruptGenerate(); } catch (e) {} break; }
+        const delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
+        if (delta) { acc += delta; if (onPartial) onPartial(humCleanOutput(acc.replace(/\u27E6(\d+)\u27E7/g, (m, i) => prot.map[Number(i) - 1] || m))); }
+      }
+      const cleaned = humCleanOutput(acc);
+      if (!humValidate(prot.text, cleaned, blockText)) return null;
+      return cleaned.replace(/\u27E6(\d+)\u27E7/g, (m, i) => prot.map[Number(i) - 1] || m);
+    }
+    async function humanizeWithAI(rawText, opts, hooks) {
+      const engine = await ensureHumEngine(opts.quality, hooks.onLoadProgress);
+      const blocks = humSplitBlocks(rawText, opts.keepParas !== false);
+      const total = blocks.length;
+      const done = [];
+      let keptOriginal = 0;
+      humRunState.cancelled = false; humRunState.running = true;
+      try {
+        for (let i = 0; i < blocks.length; i++) {
+          const b = blocks[i];
+          if (humRunState.cancelled) { done.push(b.text); continue; }
+          if (b.fixed) { done.push(b.text.replace(/^#{1,6}\s+/, "") + b.sep); hooks.onProgress((i + 1) / total, i + 1, total); continue; }
+          hooks.onProgress(i / total, i + 1, total);
+          let out = null;
+          try {
+            out = await humRewriteBlock(engine, b.text, opts.tone, opts.intensity, 0.7, (partial) => {
+              hooks.onPartial(done.join("") + partial);
+            });
+            if (!out && !humRunState.cancelled) {
+              out = await humRewriteBlock(engine, b.text, opts.tone, opts.intensity, 0.4, null);
+            }
+          } catch (e) { out = null; }
+          if (humRunState.cancelled) { done.push(b.text); continue; }
+          if (!out) { out = b.text; keptOriginal++; }
+          done.push(out + b.sep);
+          hooks.onProgress((i + 1) / total, i + 1, total);
+          hooks.onPartial(done.join(""));
+        }
+      } finally { humRunState.running = false; }
+      return { text: done.join("").trim(), blocks: total, keptOriginal, cancelled: humRunState.cancelled };
+    }
+
+    /* ============ MODO LEVE POR REGRAS (fallback sem IA) ============
        Reescrita 100% local, por regras linguísticas para PT-BR:
        - remove/troca clichês e muletas típicas de texto gerado por IA;
        - gira conectores para não repetir o mesmo começo de frase;
@@ -4022,9 +4270,10 @@
          junta frases curtinhas demais quando a gramática permite;
        - limpa markdown colado junto (**negrito**, ## títulos);
        - preserva números, nomes, URLs, e-mails e termos técnicos.
-       Não é mágica: nenhum detector é confiável e o sentido deve ser
-       revisado por quem vai usar o texto. */
-    async function humanizeText(rawText, opts, onProgress) {
+       É visivelmente mais superficial que a IA: não reestrutura a frase,
+       só troca palavras e conectores. Não é mágica: nenhum detector é
+       confiável e o sentido deve ser revisado por quem vai usar o texto. */
+    async function humanizeTextRules(rawText, opts, onProgress) {
       const tone = (opts && opts.tone) || "natural";           // natural | profissional | informal
       const strong = !opts || opts.intensity !== "leve";       // forte por padrão
       const keepParas = !opts || opts.keepParas !== false;
@@ -4337,7 +4586,7 @@
       {
         id: "humanizar-texto", cat: "txt", icon: "humanize", noFile: true,
         name: "Humanizar texto",
-        desc: "Reescreva textos com cara de IA para soar natural: tira clichês e muletas, varia o ritmo das frases e troca conectores repetidos. Sem limite de caracteres.",
+        desc: "Reescreva textos com cara de IA usando IA de verdade no seu aparelho (Qwen3.5 via WebGPU): reestrutura frases, ordem e ritmo preservando o sentido. Sem limite de caracteres.",
         dzTitle: "", dzSub: "", accept: "", multiple: false,
         runLabel: "Humanizar o texto",
         renderOptions(container, state) {
@@ -4345,6 +4594,9 @@
           state.editor.humTone = "natural";
           state.editor.humIntensity = "forte";
           state.editor.humParas = true;
+          state.editor.humMode = "ia";
+          state.editor.humQuality = ((navigator.deviceMemory && navigator.deviceMemory <= 4) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "")) ? "rapido" : "qualidade";
+          if (_humEngineModelId) state.editor.humQuality = _humEngineModelId.indexOf("0.8B") >= 0 ? "rapido" : "qualidade";
           const f = fieldTextarea("Texto para humanizar", "opt-hum-text", "Cole aqui o texto com cara de robô — pode ser longo, não há limite de caracteres…", "Tudo roda no seu aparelho: o texto não sai do navegador. Nomes, números, links e termos técnicos são preservados.");
           container.appendChild(f.wrap);
           const stats = document.createElement("div");
@@ -4364,6 +4616,115 @@
           };
           f.input.addEventListener("input", paintStats);
           paintStats();
+          /* ---------- painel da IA (WebLLM/Qwen3.5) ---------- */
+          const panel = document.createElement("div"); panel.className = "hum-ai"; panel.id = "hum-ai-panel";
+          const ph = document.createElement("h4"); ph.textContent = "IA de verdade, rodando no seu aparelho";
+          const psub = document.createElement("p"); psub.className = "hum-ai-sub";
+          psub.textContent = "O modo principal usa o modelo aberto Qwen3.5 (licença Apache-2.0) acelerado pela placa de vídeo do aparelho (WebGPU): ele reestrutura as frases de verdade — sintaxe, ordem das orações e ritmo — em vez de só trocar sinônimos. O texto não sai do navegador.";
+          const status = document.createElement("div"); status.className = "hum-ai-status"; status.id = "hum-ai-status";
+          status.textContent = "Verificando se este aparelho roda a IA…";
+          panel.appendChild(ph); panel.appendChild(psub); panel.appendChild(status);
+          container.appendChild(panel);
+          segControl(panel, "Qualidade da IA", [
+            { v: "rapido", t: "Rápido — Qwen3.5-0.8B · download ~0,5 GB" },
+            { v: "qualidade", t: "Qualidade máxima — Qwen3.5-2B · download ~1,1 GB" }
+          ], state.editor.humQuality, (v) => {
+            state.editor.humQuality = v;
+            if (state.editor.humMode !== "ia") setHumMode("ia");
+            paintHumDownloadBtn();
+            if (_humEngine && _humEngineModelId !== humModelId(v, true) && _humEngineModelId !== humModelId(v, false)) {
+              status.classList.remove("warn");
+              status.textContent = "Você trocou a qualidade: na próxima vez que preparar a IA, o modelo " + HUM_MODELS[v].label + " (" + HUM_MODELS[v].download + ") será carregado.";
+            }
+          });
+          const actions = document.createElement("div"); actions.className = "hum-ai-actions";
+          const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "hum-ai-btn primary"; dlBtn.id = "hum-ai-download";
+          const cancelBtn = document.createElement("button"); cancelBtn.type = "button"; cancelBtn.className = "hum-ai-btn ghost"; cancelBtn.id = "hum-ai-cancel";
+          cancelBtn.textContent = "Cancelar"; cancelBtn.style.display = "none";
+          const rulesBtn = document.createElement("button"); rulesBtn.type = "button"; rulesBtn.className = "hum-ai-btn ghost"; rulesBtn.id = "hum-ai-rules";
+          rulesBtn.textContent = "Usar o modo leve por regras (sem baixar nada)";
+          actions.appendChild(dlBtn); actions.appendChild(cancelBtn); actions.appendChild(rulesBtn);
+          panel.appendChild(actions);
+          const progWrap = document.createElement("div"); progWrap.className = "hum-ai-prog"; progWrap.id = "hum-ai-progwrap";
+          const track = document.createElement("div"); track.className = "progress-track";
+          const bar = document.createElement("div"); bar.className = "progress-bar"; bar.id = "hum-ai-bar";
+          track.appendChild(bar);
+          const progTxt = document.createElement("div"); progTxt.className = "progress-txt"; progTxt.id = "hum-ai-progtxt";
+          progWrap.appendChild(track); progWrap.appendChild(progTxt);
+          panel.appendChild(progWrap);
+          const pnote = document.createElement("p"); pnote.className = "hum-ai-note";
+          pnote.textContent = "Na primeira vez, o modelo é baixado (prefira Wi-Fi) e fica salvo no cache do navegador — se o navegador limpar o cache, ele baixa de novo. Em celular, textos longos podem levar minutos: a IA escreve bloco a bloco e dá para cancelar mantendo o que já foi gerado. Enquanto a IA escreve, a página pode ficar mais lenta. Nenhum humanizador garante passar em detector de IA: os detectores são probabilísticos e erram nos dois sentidos — o objetivo aqui é o texto ficar natural e fiel ao original.";
+          panel.appendChild(pnote);
+          state.editor.humStatus = status; state.editor.humDlBtn = dlBtn; state.editor.humCancelBtn = cancelBtn;
+          function paintHumDownloadBtn() {
+            const m = HUM_MODELS[state.editor.humQuality] || HUM_MODELS.qualidade;
+            if (_humEngine && _humEngineModelId === humModelId(state.editor.humQuality, true) || _humEngine && _humEngineModelId === humModelId(state.editor.humQuality, false)) {
+              dlBtn.textContent = "IA pronta neste aparelho ✓"; dlBtn.disabled = true;
+            } else if (_humEngine) {
+              dlBtn.textContent = "Carregar " + m.label + " (" + m.download + ")"; dlBtn.disabled = false;
+            } else {
+              dlBtn.textContent = "Baixar e preparar a IA — " + m.label + " (" + m.download + ", só na primeira vez)"; dlBtn.disabled = false;
+            }
+          }
+          function setHumMode(mode) {
+            state.editor.humMode = mode;
+            if (mode === "regras") {
+              rulesBtn.textContent = "Voltar para a IA (recomendado)";
+              status.classList.remove("warn");
+              status.textContent = "Modo leve por regras ativo: ele só troca palavras, conectores e clichês — reescrita superficial, de qualidade inferior à IA, e sem baixar nada. Use só quando não puder baixar o modelo.";
+            } else {
+              rulesBtn.textContent = "Usar o modo leve por regras (sem baixar nada)";
+            }
+          }
+          state.editor.setHumMode = setHumMode;
+          paintHumDownloadBtn();
+          rulesBtn.addEventListener("click", () => setHumMode(state.editor.humMode === "regras" ? "ia" : "regras"));
+          cancelBtn.addEventListener("click", async () => {
+            humRunState.cancelled = true;
+            state.editor.humCancelLoad = true;
+            if (_humEngine) { try { await _humEngine.interruptGenerate(); } catch (e) {} }
+            toast("Cancelando… o que já foi gerado fica mantido.");
+          });
+          dlBtn.addEventListener("click", async () => {
+            setHumMode("ia");
+            state.editor.humCancelLoad = false;
+            dlBtn.disabled = true; cancelBtn.style.display = "";
+            progWrap.classList.add("show"); bar.style.width = "2%"; progTxt.textContent = "Conectando…";
+            status.classList.remove("warn"); status.textContent = "Baixando e preparando a IA…";
+            try {
+              await ensureHumEngine(state.editor.humQuality, (p, t) => {
+                bar.style.width = Math.round(Math.max(0, Math.min(1, p)) * 100) + "%";
+                progTxt.textContent = t + (p > 0 ? " — " + Math.round(p * 100) + "%" : "");
+              });
+              if (state.editor.humCancelLoad) {
+                try { await _humEngine.unload(); } catch (e) {}
+                _humEngine = null; _humEnginePromise = null; _humEngineModelId = "";
+                status.textContent = "Download cancelado. Toque em baixar quando quiser preparar a IA.";
+              } else {
+                const m = HUM_MODELS[state.editor.humQuality] || HUM_MODELS.qualidade;
+                status.textContent = "IA pronta ✓ — " + m.label + " carregado neste aparelho. Agora é só colar o texto e tocar em “Humanizar o texto”.";
+                toast("IA pronta para humanizar.");
+              }
+            } catch (e) {
+              status.classList.add("warn");
+              status.textContent = (e && e.message) || "Não consegui preparar a IA neste aparelho.";
+            }
+            progWrap.classList.remove("show"); cancelBtn.style.display = "none";
+            paintHumDownloadBtn();
+          });
+          detectHumCapability().then((cap) => {
+            if (!document.body.contains(panel)) return;
+            if (!cap.supported) {
+              dlBtn.style.display = "none";
+              status.classList.add("warn");
+              status.textContent = cap.reason + " Por isso, nada do modelo grande será baixado: o modo leve por regras fica ativo (reescrita superficial, sem IA).";
+              setHumMode("regras");
+              return;
+            }
+            if (_humEngine) { paintHumDownloadBtn(); status.textContent = "IA pronta ✓ — modelo já carregado neste aparelho."; return; }
+            const rec = state.editor.humQuality === "rapido" ? "Rápido (Qwen3.5-0.8B)" : "Qualidade máxima (Qwen3.5-2B)";
+            status.textContent = "Este aparelho suporta a IA (WebGPU" + (cap.hasF16 ? " com shader-f16 ✓" : " — sem shader-f16, será usada a versão compatível q4f32") + "). Recomendação para este aparelho: " + rec + ". Nada é baixado até você tocar no botão e autorizar.";
+          });
           segControl(container, "Tom", [
             { v: "natural", t: "Natural" }, { v: "profissional", t: "Profissional" }, { v: "informal", t: "Informal" }
           ], "natural", (v) => { state.editor.humTone = v; });
@@ -4400,16 +4761,55 @@
           if (!text.trim()) throw new Error("Cole um texto no campo acima para humanizar.");
           if (txtStatsOf(text).words < 8) throw new Error("Texto curto demais para humanizar — cole pelo menos um parágrafo completo.");
           const ed = state.editor || {};
-          progress(0.05, "Analisando o texto…");
-          const { text: out, changes } = await humanizeText(text, {
-            tone: ed.humTone || "natural",
-            intensity: ed.humIntensity || "forte",
-            keepParas: ed.humParas !== false
-          }, (frac) => progress(0.08 + frac * 0.84, "Reescrevendo… " + Math.round(frac * 100) + "% do texto"));
-          progress(0.95, "Conferindo a pontuação…");
+          const before = txtStatsOf(text);
+          let useAI = ed.humMode !== "regras";
+          if (useAI) {
+            const cap = await detectHumCapability();
+            if (!cap.supported) useAI = false;
+          }
+          if (useAI && !_humEngine) {
+            const m = HUM_MODELS[ed.humQuality || "qualidade"] || HUM_MODELS.qualidade;
+            throw new Error("A IA ainda não foi preparada neste aparelho. Toque em “Baixar e preparar a IA” no painel acima e autorize o download do " + m.label + " (" + m.download + ", só na primeira vez). Se preferir não baixar nada, ative o modo leve por regras no mesmo painel.");
+          }
+          let out = "", summary = "";
+          if (useAI) {
+            const cancelBtn = document.getElementById("hum-ai-cancel");
+            if (cancelBtn) cancelBtn.style.display = "";
+            progress(0.03, "Preparando a IA no seu aparelho…");
+            try {
+              const res = await humanizeWithAI(text, {
+                tone: ed.humTone || "natural",
+                intensity: ed.humIntensity || "forte",
+                keepParas: ed.humParas !== false,
+                quality: ed.humQuality || "qualidade"
+              }, {
+                onLoadProgress: (p, t) => progress(0.03 + p * 0.08, t),
+                onProgress: (frac, i, total) => progress(0.12 + frac * 0.83, "Reescrevendo com IA… bloco " + i + " de " + total),
+                onPartial: (partial) => { if (ed.humOut) ed.humOut.value = partial; }
+              });
+              out = res.text;
+              const m = HUM_MODELS[ed.humQuality || "qualidade"] || HUM_MODELS.qualidade;
+              summary = "Texto reescrito pela IA " + m.label + " rodando no seu aparelho, em " + res.blocks + (res.blocks === 1 ? " bloco" : " blocos") + ", sem sair do navegador." +
+                (res.keptOriginal ? " " + res.keptOriginal + (res.keptOriginal === 1 ? " bloco foi mantido no original" : " blocos foram mantidos no original") + " porque a IA alterou números ou trechos protegidos na validação." : "") +
+                (res.cancelled ? " Você cancelou no meio: os blocos já reescritos foram mantidos e o restante ficou no original." : "") +
+                " O resultado está editável nas opções acima — revise o sentido antes de usar: nenhum detector de IA é confiável e nenhuma ferramenta garante aprovação neles.";
+            } finally {
+              if (cancelBtn) cancelBtn.style.display = "none";
+            }
+          } else {
+            progress(0.05, "Analisando o texto (modo leve por regras)…");
+            const r = await humanizeTextRules(text, {
+              tone: ed.humTone || "natural",
+              intensity: ed.humIntensity || "forte",
+              keepParas: ed.humParas !== false
+            }, (frac) => progress(0.08 + frac * 0.84, "Reescrevendo (regras)… " + Math.round(frac * 100) + "% do texto"));
+            out = r.text;
+            summary = "Texto ajustado no MODO LEVE POR REGRAS (sem IA): " + r.changes + (r.changes === 1 ? " ajuste" : " ajustes") + " de palavras, conectores e clichês — reescrita superficial, sem reestruturar as frases. Para reescrita profunda, use a IA Qwen3.5 no painel acima (aparelho com WebGPU). Revise o sentido antes de usar.";
+          }
+          progress(0.97, "Finalizando…");
           if (state.editor && state.editor.humOut) state.editor.humOut.value = out;
-          const before = txtStatsOf(text), after = txtStatsOf(out);
-          return { results: [{ name: "texto-humanizado.txt", blob: new Blob([out], { type: "text/plain;charset=utf-8" }), note: after.words + " palavras" }], summary: "Texto humanizado com " + changes + (changes === 1 ? " ajuste" : " ajustes") + ": de " + before.words + " para " + after.words + " palavras, sem sair do seu aparelho. O resultado está editável nas opções acima — revise o sentido antes de usar, porque nenhum detector de IA é confiável." };
+          const after = txtStatsOf(out);
+          return { results: [{ name: "texto-humanizado.txt", blob: new Blob([out], { type: "text/plain;charset=utf-8" }), note: after.words + " palavras" }], summary: summary + " De " + before.words + " para " + after.words + " palavras." };
         }
       },
       {
