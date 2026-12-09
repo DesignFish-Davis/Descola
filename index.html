@@ -1244,7 +1244,7 @@
       </button>
       <button type="button" class="drawer-item" data-site="texto" style="--mi:3">
         <span class="drawer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M5 4v3M19 4v3M12 4v16M9.5 20h5"/></svg></span>
-        <span class="drawer-txt"><b>Descola Texto</b><small>OCR, contador, resumo e corretor</small></span>
+        <span class="drawer-txt"><b>Descola Texto</b><small>Humanizar, OCR, contador e resumo</small></span>
         <span class="drawer-dot" aria-hidden="true"></span>
         <span class="drawer-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span>
       </button>
@@ -1428,7 +1428,7 @@
 
         <section id="sec-txt">
           <h2 class="section-label">Ferramentas de texto</h2>
-          <p class="section-sub">OCR em português, contador de palavras, resumidor, corretor básico e utilitários para limpar e comparar textos.</p>
+          <p class="section-sub">Humanize textos com cara de IA, OCR em português, contador de palavras, resumidor, corretor básico e utilitários para limpar e comparar textos.</p>
           <div class="grid" id="grid-texto"></div>
         </section>
       </div>
@@ -1625,6 +1625,7 @@
       caseIcon: IC('<path d="M6.5 5 3 19M6.5 5 10 19M4.4 14h4.2"/><path d="M19.5 19v-6.3a3 3 0 0 0-6 0V19"/><path d="M19.5 16.1a3.1 3.1 0 1 1 0-3.8"/>'),
       dedupe: IC('<path d="M8.5 6h12.5M8.5 12h12.5M8.5 18h8"/><path d="M3.6 6h.01M3.6 12h.01" stroke-width="3"/><path d="m3.2 17.6 2.8 2.8M6 17.6l-2.8 2.8"/>'),
       compare: IC('<rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/><path d="M5.8 9h2M5.8 13h2M16.3 9h2M16.3 13h2"/>'),
+      humanize: IC('<path d="M20.2 3.8c-5.8.4-11.4 3.8-13.7 9.3L4 20l6.9-2.5c5.5-2.3 8.9-7.9 9.3-13.7z"/><path d="M4 20c2.8-5.2 6.8-9.2 12-12"/>'),
       copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
       check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
       download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19.5h16"/></svg>',
@@ -1970,7 +1971,9 @@
       "resumir-texto": { kicker: "Próximo passo • Deixe redondinho", headline: "Resumo gerado!", text: "Passe o corretor básico para ajeitar espaços, pontuação e maiúsculas antes de entregar ou publicar.", target: "corrigir-texto", cta: "Corrigir texto" },
       "corrigir-texto": { kicker: "Próximo passo • Padronize a caixa", headline: "Texto corrigido!", text: "Precisa do título em caixa alta ou tudo padronizado? Converta maiúsculas e minúsculas do jeito certo em um toque.", target: "caixa-texto", cta: "Converter caixa" },
       "caixa-texto": { kicker: "Próximo passo • Faxina no texto", headline: "Caixa convertida!", text: "Remova linhas duplicadas e vazias e deixe a lista limpa e organizada.", target: "limpar-linhas", cta: "Limpar linhas" },
-      "limpar-linhas": { kicker: "Próximo passo • Compare versões", headline: "Texto limpinho!", text: "Tem duas versões do mesmo texto? Compare lado a lado e veja exatamente o que mudou, linha por linha.", target: "comparar-textos", cta: "Comparar textos" }
+      "limpar-linhas": { kicker: "Próximo passo • Compare versões", headline: "Texto limpinho!", text: "Tem duas versões do mesmo texto? Compare lado a lado e veja exatamente o que mudou, linha por linha.", target: "comparar-textos", cta: "Comparar textos" },
+      "comparar-textos": { kicker: "Próximo passo • Soe natural", headline: "Diferenças mapeadas!", text: "Se a versão final ficou com cara de robô, humanize: tire os clichês de IA e varie o ritmo das frases sem mudar o sentido.", target: "humanizar-texto", cta: "Humanizar texto" },
+      "humanizar-texto": { kicker: "Próximo passo • Deixe redondinho", headline: "Texto com voz de gente!", text: "Antes de entregar, passe o corretor básico para ajeitar espaços, pontuação e maiúsculas que possam ter escapado.", target: "corrigir-texto", cta: "Corrigir texto" }
     };
     async function goToNextStep(targetId) {
       const targetTool = (typeof TOOLS !== "undefined" ? TOOLS : []).find((t) => t.id === targetId);
@@ -4010,6 +4013,285 @@
       out = out.replace(/\u0001(\d+)\u0002/g, (m, i) => prot[Number(i)] || m);
       return { text: out, fixes };
     }
+
+    /* ============ HUMANIZADOR DE TEXTO ============
+       Reescrita 100% local, por regras linguísticas para PT-BR:
+       - remove/troca clichês e muletas típicas de texto gerado por IA;
+       - gira conectores para não repetir o mesmo começo de frase;
+       - varia o ritmo: divide frases longas demais em pontos seguros e
+         junta frases curtinhas demais quando a gramática permite;
+       - limpa markdown colado junto (**negrito**, ## títulos);
+       - preserva números, nomes, URLs, e-mails e termos técnicos.
+       Não é mágica: nenhum detector é confiável e o sentido deve ser
+       revisado por quem vai usar o texto. */
+    async function humanizeText(rawText, opts, onProgress) {
+      const tone = (opts && opts.tone) || "natural";           // natural | profissional | informal
+      const strong = !opts || opts.intensity !== "leve";       // forte por padrão
+      const keepParas = !opts || opts.keepParas !== false;
+      let changes = 0;
+      const informal = tone === "informal";
+      const formal = tone === "profissional";
+
+      // Protege URLs, e-mails e domínios: as regras não podem tocar neles
+      // (sem isso, "dados.gov.br" seria lido como fim de frase).
+      const prot = [];
+      const protectWith = (s, re) => s.replace(re, (m) => { prot.push(m); return "\u0001" + (prot.length - 1) + "\u0002"; });
+      let text = String(rawText || "");
+      text = protectWith(text, /(?:https?:\/\/|www\.)[^\s]+/gi);
+      text = protectWith(text, /[^\s]+@[^\s]+\.[^\s]+/g);
+      text = protectWith(text, /\b[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com\.br|gov\.br|com|net|org|gov|edu|br|io|dev|app|pdf|jpe?g|png|gif|docx?|xlsx?|pptx?|zip|mp3|mp4|txt)\b/giu);
+      // Números com separador de milhar/decimal ("1.299,90", "3.500", "2.0"):
+      // sem proteger, o divisor de frases lê o ponto como fim de frase.
+      text = protectWith(text, /\b\d{1,3}(?:\.\d{3})+(?:,\d+)?\b|\b\d+,\d+\b|\b\d+\.\d+\b/g);
+
+      // PRNG determinístico: o mesmo texto gera sempre o mesmo resultado.
+      let seed = 20261209 + text.length * 131 + (text.charCodeAt(0) || 0) * 7;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+      const capFirst = (s) => s.replace(/^(\s*)([a-zà-ú])/, (m, a, b) => a + b.toUpperCase());
+      const lowFirst = (s) => s.replace(/^([A-ZÀ-Ú])/, (m, a) => a.toLowerCase());
+
+      /* Regras de frases/clichês. Cada regra gira entre variantes para o
+         texto não trocar um padrão repetido por outro. Variantes vazias
+         apagam a muleta. A capitalização da frase é refeita no final. */
+      const PRA = informal ? "pra " : "para ";
+      const rules = [
+        [/(?:é importante|é válido|vale|cabe) (?:ressaltar|destacar|notar|mencionar) que\s*/gi, ["", "", ""]],
+        [/\bvale a pena (?:mencionar|destacar|ressaltar)(?: que)?\s*/gi, ["", ""]],
+        [/é fundamental que se (?:diga|note|ressalte)\s*/gi, [""]],
+        [/\bem um mundo cada vez mais [^,.;:!?]+,?\s*/gi, ["hoje, ", ""]],
+        [/\bno cenário atual,?\s*/gi, ["hoje, ", ""]],
+        [/\bnos dias (?:de hoje|atuais),?\s*/gi, ["hoje, ", "hoje em dia, "]],
+        [/\batualmente,?\s+/gi, ["hoje, ", "atualmente, ", "hoje em dia, "]],
+        [/\bem suma,?\s*/gi, ["no fim das contas, ", "resumindo, ", ""]],
+        [/\bem conclusão,?\s*/gi, [formal ? "para fechar, " : PRA + "fechar, ", "no fim, ", ""]],
+        [/\bconcluindo,?\s*/gi, ["no fim, ", ""]],
+        [/\balém disso,?\s*/gi, formal ? ["além do mais, ", "somado a isso, ", ""] : ["além do mais, ", "fora isso, ", "e tem mais: ", ""]],
+        [/\bademais,?\s*/gi, ["além do mais, ", "fora isso, "]],
+        [/\bpor outro lado,?\s*/gi, ["por outro lado, ", "em compensação, ", ""]],
+        [/\bnesse sentido,?\s*/gi, ["assim, ", "com isso, ", ""]],
+        [/\bdessa forma,?\s*/gi, ["assim, ", formal ? "dessa maneira, " : "desse jeito, ", ""]],
+        [/\bdeste modo,?\s*|\bdesse modo,?\s*|\bdesta forma,?\s*/gi, ["assim, ", ""]],
+        [/\bsendo assim,?\s*/gi, ["assim, ", "então, ", ""]],
+        [/\bportanto,?\s*/gi, ["por isso, ", "então, ", "logo, "]],
+        [/\bconsequentemente,?\s*/gi, ["com isso, ", "por isso, ", ""]],
+        [/\bcontudo,?\s*/gi, formal ? ["porém, ", "ainda assim, "] : ["mas ", "só que ", "ainda assim, "]],
+        [/\bentretanto,?\s*/gi, formal ? ["porém, ", "ainda assim, "] : ["mas ", "ainda assim, ", "só que "]],
+        [/\bno entanto,?\s*/gi, formal ? ["porém, ", "ainda assim, "] : ["mas ", "ainda assim, ", "só que "]],
+        [/\btodavia,?\s*/gi, formal ? ["porém, ", "ainda assim, "] : ["mas ", "ainda assim, "]],
+        [/\bem primeiro lugar,?\s*/gi, ["primeiro, ", PRA + "começar, "]],
+        [/\bprimeiramente,?\s*/gi, ["primeiro, ", formal ? "para começar, " : PRA + "começar, "]],
+        [/\bem segundo lugar,?\s*/gi, ["segundo, ", "depois, "]],
+        [/\bem terceiro lugar,?\s*/gi, ["terceiro, ", "e ainda, "]],
+        [/\bpor fim,?\s*/gi, ["por último, ", "e por fim, ", formal ? "para fechar, " : PRA + "fechar, "]],
+        [/\bdevido ao fato de que\s*/gi, ["porque ", "já que "]],
+        [/\bcom o objetivo de\s*/gi, [formal ? "para " : PRA, "a fim de "]],
+        [/\ba fim de\s*/gi, [formal ? "a fim de " : PRA, "para "]],
+        [/\bno que (?:diz respeito|tange) a\s*/gi, ["sobre ", "quanto a "]],
+        [/\bcom relação a\s*/gi, ["sobre ", "quanto a "]],
+        [/\bem relação a\s*/gi, ["sobre ", "quanto a ", "em relação a "]],
+        [/\bno âmbito de\s*/gi, ["em ", "dentro de "]],
+        [/\bpor meio de\s*/gi, ["por ", "com ", "por meio de "]],
+        [/\bfaz-se necessário\s*/gi, ["é preciso ", "é necessário "]],
+        [/\bdesempenha um papel (?:fundamental|crucial|importante|essencial)\b/gi, ["tem um papel importante", "é parte central"]],
+        [/\bdesempenham um papel (?:fundamental|crucial|importante|essencial)\b/gi, ["têm um papel importante", "são parte central"]],
+        [/é capaz de\s*/gi, ["consegue ", "pode "]],
+        [/\bsão capazes de\s*/gi, ["conseguem ", "podem "]],
+        [/\buma (?:ampla|vasta|grande) gama de\s*/gi, ["vários tipos de ", "muitos tipos de ", "uma variedade de "]],
+        [/\buma série de\s*/gi, ["uma variedade de ", "vários tipos de ", "uma série de "]],
+        [/\ba grande maioria\b/gi, ["a maioria"]],
+        [/\bnão apenas\s*/gi, ["não só ", "não apenas "]],
+        [/\bsem sombra de dúvida,?\s*/gi, ["sem dúvida, ", ""]],
+        [/\bem outras palavras,?\s*/gi, ["ou seja, ", ""]],
+        [/\butilização\b/gi, ["uso"]],
+        [/\butilizando\b/gi, ["usando"]],
+        [/\butilizados\b/gi, ["usados"]],
+        [/\butilizadas\b/gi, ["usadas"]],
+        [/\butilizado\b/gi, ["usado"]],
+        [/\butilizada\b/gi, ["usada"]],
+        [/\butilizam\b/gi, ["usam"]],
+        [/\butiliza\b/gi, ["usa"]],
+        [/\butilizar\b/gi, ["usar"]],
+        [/\bos indivíduos\b/gi, ["as pessoas"]],
+        [/\bnos indivíduos\b/gi, ["nas pessoas"]],
+        [/\bdos indivíduos\b/gi, ["das pessoas"]],
+        [/\baos indivíduos\b/gi, ["às pessoas"]],
+        [/\besses indivíduos\b/gi, ["essas pessoas"]],
+        [/\bmuitos indivíduos\b/gi, ["muitas pessoas"]],
+        [/\bindivíduos\b/gi, ["pessoas"]],
+        [/\bum indivíduo\b/gi, ["uma pessoa"]],
+        [/\bo indivíduo\b/gi, ["a pessoa"]],
+        [/\bdo indivíduo\b/gi, ["da pessoa"]],
+        [/\bno indivíduo\b/gi, ["na pessoa"]],
+        [/\bao indivíduo\b/gi, ["à pessoa"]],
+        [/\bindivíduo\b/gi, ["pessoa"]],
+        [/\bsignificativamente\b/gi, ["bastante", "muito"]],
+        [/\bextremamente\b/gi, informal ? ["muito", "super"] : ["muito"]],
+        [/\bposteriormente\b/gi, ["depois", "mais tarde"]],
+        [/\banteriormente\b/gi, ["antes", "mais cedo"]],
+        [/\bfrequentemente\b/gi, ["muitas vezes", "com frequência"]],
+        [/\bpossui\b/gi, ["tem", "conta com"]],
+        [/\bpossuem\b/gi, ["têm", "contam com"]],
+        [/\btorna-se\b/gi, ["fica", "se torna"]],
+        [/\btornando-se\b/gi, ["ficando", "se tornando"]],
+        [/\brealizar\b(?!\s+(?:um\s+|o\s+|seu\s+|meu\s+)?sonho)/gi, ["fazer", "realizar"]],
+        [/\brealiza\b(?!\s+(?:um\s+|o\s+|seu\s+|meu\s+)?sonho)/gi, ["faz", "realiza"]],
+        [/\brealizam\b/gi, ["fazem", "realizam"]],
+        [/\brealizado\b/gi, ["feito", "realizado"]],
+        [/\brealizando\b/gi, ["fazendo", "realizando"]],
+        [/\bdesvendar\b/gi, ["entender", "descobrir"]],
+        [/\bdesvendando\b/gi, ["entendendo", "descobrindo"]],
+        [/\brobustos\b/gi, ["fortes", "completos"]],
+        [/\brobustas\b/gi, ["fortes", "completas"]],
+        [/\brobusto\b/gi, ["forte", "completo"]],
+        [/\brobusta\b/gi, ["forte", "completa"]],
+        [/\babrangentes\b/gi, ["de amplo alcance", "abrangentes"]],
+        [/\babrangente\b/gi, ["de amplo alcance", "abrangente"]],
+        [/\bjornada\b(?!\s+de trabalho)/gi, ["trajetória"]],
+        [/é crucial\b/gi, ["é essencial", "é decisivo"]],
+        [/é fundamental\b/gi, ["é essencial", "é indispensável"]],
+        [/é essencial\b/gi, ["é fundamental", "é essencial"]]
+      ];
+      const rotIdx = rules.map(() => Math.floor(rnd() * 4));
+      function applyRules(s) {
+        rules.forEach((rule, ri) => {
+          s = s.replace(rule[0], (m) => {
+            const optsArr = rule[1];
+            const v = optsArr[rotIdx[ri] % optsArr.length]; rotIdx[ri]++;
+            if (v !== m) changes++;
+            if (!v) return "";
+            // preserva a capitalização do trecho original
+            if (/^[A-ZÀ-Ú]/.test(m) && /^[a-zà-ú]/.test(v)) return v.charAt(0).toUpperCase() + v.slice(1);
+            if (/^[a-zà-ú]/.test(m) && /^[A-ZÀ-Ú]/.test(v)) return v.charAt(0).toLowerCase() + v.slice(1);
+            return v;
+          });
+        });
+        return s;
+      }
+      if (informal) {
+        // \b não funciona colado em vogal acentuada ("você", "está"), então as
+        // bordas usam classes Unicode explícitas em vez de \b.
+        const INF_MAP = { "para você": "pra você", "para que": "pra que", "para mim": "pra mim", "para ele": "pra ele", "para ela": "pra ela", "para isso": "pra isso", "está": "tá", "estão": "tão" };
+        var applyInformal = (s) => s.replace(/(^|[^\p{L}\p{N}])(para você|para que|para mim|para ele|para ela|para isso|está|estão)(?![\p{L}\p{N}])/gu,
+          (m, pre, w) => { changes++; const v = INF_MAP[w.toLowerCase()]; return pre + (/^[A-ZÀ-Ú]/.test(w) ? v.charAt(0).toUpperCase() + v.slice(1) : v); });
+      }
+
+      // Inícios de frase que se repetem ganham uma segunda opção.
+      const START_SWAP = {
+        "além disso": "fora isso", "além do mais": "fora isso", "fora isso": "além do mais",
+        "por isso": "com isso", "com isso": "por isso", "assim": "desse jeito",
+        "mas": "só que", "só que": "mas", "então": "aí", "primeiro": "pra começar",
+        "depois": "em seguida", "hoje": "hoje em dia", "porém": "mas"
+      };
+      const JOIN_OK = new Set(("ele ela eles elas isso isto ele ela também depois então assim ainda hoje aqui ali lá sim não mas e o a os as um uma de do da em no na que se me te lhe nos vos").split(" "));
+      // Frase que já começa com conector de contraste não é juntada com ", e"
+      // (senão sai ", e mas isso pode mudar").
+      const JOIN_BLOCK = new Set(["mas", "só", "porém", "contudo", "entretanto", "todavia", "logo", "portanto"]);
+
+      function splitLongSentence(s) {
+        const words = s.split(/\s+/).filter(Boolean);
+        const limit = strong ? 34 : 44;
+        if (words.length <= limit) return [s];
+        const out = [];
+        let rest = s;
+        let guard = 0;
+        while (rest.split(/\s+/).filter(Boolean).length > limit && guard++ < (strong ? 3 : 1)) {
+          let cut = -1, drop = 0;
+          const semi = rest.indexOf("; ");
+          if (semi > 30) { cut = semi; drop = 2; }
+          if (cut < 0) { const dash = rest.indexOf(" — "); if (dash > 30) { cut = dash; drop = 3; } }
+          if (cut < 0) {
+            const m = rest.match(/, (?:e|mas) /);
+            if (m && m.index > 40) { cut = m.index; drop = m[0].length - 1; }
+          }
+          if (cut < 0) break;
+          const head = rest.slice(0, cut).replace(/[,;]\s*$/, "").trim();
+          let tail = rest.slice(cut + drop).trim();
+          if (!head || !tail) break;
+          out.push(/[.!?…]$/.test(head) ? head : head + ".");
+          rest = capFirst(tail);
+          changes++;
+        }
+        out.push(rest);
+        return out;
+      }
+      function processParagraph(para) {
+        let s = applyRules(para);
+        if (informal && typeof applyInformal === "function") s = applyInformal(s);
+        // travessão em excesso é marca clássica de texto de IA
+        if (strong) {
+          let dashCount = 0;
+          s = s.replace(/ — /g, (m) => { dashCount++; if (dashCount % 3 !== 0) { changes++; return ", "; } return m; });
+        }
+        let sentences = splitSentences(s);
+        // divide frases longas
+        sentences = sentences.reduce((acc, sn) => acc.concat(splitLongSentence(sn)), []);
+        // junta frases curtas vizinhas (ritmo menos picotado)
+        const joined = [];
+        for (let i = 0; i < sentences.length; i++) {
+          const cur = sentences[i];
+          const nxt = sentences[i + 1];
+          if (nxt) {
+            const wCur = cur.split(/\s+/).filter(Boolean).length;
+            const wNxt = nxt.split(/\s+/).filter(Boolean).length;
+            const maxShort = strong ? 11 : 8;
+            const firstWord = (nxt.match(/^\W*([\p{L}]+)/u) || [])[1] || "";
+            if (wCur <= maxShort && wNxt <= maxShort && wCur + wNxt <= 24 && JOIN_OK.has(firstWord.toLowerCase()) && !JOIN_BLOCK.has(firstWord.toLowerCase())) {
+              joined.push(cur.replace(/[.!?…]+\s*$/, "") + ", e " + lowFirst(nxt));
+              i++; changes++;
+              continue;
+            }
+          }
+          joined.push(cur);
+        }
+        // começo de frase repetido em sequência: troca pela alternativa
+        let prevStart = "";
+        const finalS = joined.map((sn) => {
+          const m = sn.match(/^\W*([\p{L}]+(?:\s+[\p{L}]+)?)/u);
+          const startKey = m ? m[1].toLowerCase() : "";
+          let outS = sn;
+          if (startKey && startKey === prevStart && START_SWAP[startKey]) {
+            const alt = formal && startKey === "mas" ? "porém" : START_SWAP[startKey];
+            outS = capFirst(alt + sn.slice(m[0].length));
+            if (outS !== sn) changes++;
+          }
+          prevStart = startKey;
+          return capFirst(outS.trim());
+        });
+        return finalS.join(" ");
+      }
+
+      // Limpa markdown colado junto com o texto (negrito, títulos, citações)
+      const beforeMd = text;
+      text = text.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/__([^_]+)__/g, "$1")
+        .replace(/^#{1,6}\s+/gm, "").replace(/^>\s+/gm, "");
+      if (text !== beforeMd) changes += 3;
+      // Abertura de robô no comecinho do texto ("Claro! ...", "Com certeza! ...")
+      text = text.replace(/^\s*(claro|com certeza|certamente|sem dúvida|perfeito|excelente)([!.,]\s+|!\s*)/i, (m) => { changes++; return ""; });
+
+      const blocks = text.split(/\n\s*\n/);
+      const outBlocks = [];
+      for (let bi = 0; bi < blocks.length; bi++) {
+        const lines = blocks[bi].split("\n").map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) continue;
+        if (keepParas) {
+          const done = [];
+          for (const ln of lines) { done.push(processParagraph(ln)); await new Promise((r) => setTimeout(r, 0)); }
+          outBlocks.push(done.join("\n"));
+        } else {
+          outBlocks.push(processParagraph(lines.join(" ")));
+        }
+        if (onProgress) onProgress((bi + 1) / blocks.length);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      let out = outBlocks.join("\n\n");
+      out = out.replace(/\u0001(\d+)\u0002/g, (m, i) => prot[Number(i)] || m);
+      // Faxina de resíduos das trocas: ", e," (muleta apagada no meio),
+      // vírgula órfã antes do ponto e vírgulas dobradas.
+      out = out.replace(/, e, /g, ", e ").replace(/,\s+\./g, ".").replace(/,\s+,/g, ",");
+      // Faxina final de pontuação/espaços com o corretor básico da casa
+      const corr = basicCorrect(out);
+      return { text: corr.text, changes };
+    }
     let _tessPromise = null;
     function loadTesseractLib() {
       if (typeof Tesseract !== "undefined") return Promise.resolve(Tesseract);
@@ -4052,6 +4334,84 @@
     }
 
     const txtTools = [
+      {
+        id: "humanizar-texto", cat: "txt", icon: "humanize", noFile: true,
+        name: "Humanizar texto",
+        desc: "Reescreva textos com cara de IA para soar natural: tira clichês e muletas, varia o ritmo das frases e troca conectores repetidos. Sem limite de caracteres.",
+        dzTitle: "", dzSub: "", accept: "", multiple: false,
+        runLabel: "Humanizar o texto",
+        renderOptions(container, state) {
+          state.editor = state.editor || {};
+          state.editor.humTone = "natural";
+          state.editor.humIntensity = "forte";
+          state.editor.humParas = true;
+          const f = fieldTextarea("Texto para humanizar", "opt-hum-text", "Cole aqui o texto com cara de robô — pode ser longo, não há limite de caracteres…", "Tudo roda no seu aparelho: o texto não sai do navegador. Nomes, números, links e termos técnicos são preservados.");
+          container.appendChild(f.wrap);
+          const stats = document.createElement("div");
+          stats.className = "txt-stats"; stats.id = "txt-hum-stats";
+          container.appendChild(stats);
+          state.editor.humStats = stats;
+          const paintStats = () => {
+            const st = txtStatsOf(f.input.value);
+            const items = [["Caracteres", st.chars], ["Palavras", st.words], ["Frases", st.sentences], ["Parágrafos", st.paragraphs]];
+            stats.innerHTML = "";
+            items.forEach(([label, val]) => {
+              const d = document.createElement("div"); d.className = "txt-stat";
+              const b = document.createElement("b"); b.textContent = val;
+              const s = document.createElement("span"); s.textContent = label;
+              d.appendChild(b); d.appendChild(s); stats.appendChild(d);
+            });
+          };
+          f.input.addEventListener("input", paintStats);
+          paintStats();
+          segControl(container, "Tom", [
+            { v: "natural", t: "Natural" }, { v: "profissional", t: "Profissional" }, { v: "informal", t: "Informal" }
+          ], "natural", (v) => { state.editor.humTone = v; });
+          segControl(container, "Intensidade", [
+            { v: "forte", t: "Forte — muda bem o texto" }, { v: "leve", t: "Leve — só o essencial" }
+          ], "forte", (v) => { state.editor.humIntensity = v; });
+          segControl(container, "Preservar parágrafos e quebras de linha", [
+            { v: "sim", t: "Sim" }, { v: "nao", t: "Não — juntar as linhas" }
+          ], "sim", (v) => { state.editor.humParas = v === "sim"; });
+          const note = document.createElement("p"); note.className = "hint";
+          note.textContent = "Transparência: esta ferramenta reescreve o texto para ele ler como algo escrito por uma pessoa, mas nenhuma ferramenta garante aprovação em detectores de IA — eles erram bastante, nos dois sentidos. Revise sempre se o sentido ficou intacto antes de usar.";
+          container.appendChild(note);
+          // Resultado editável, com copiar próprio (o texto pode ser ajustado à mão)
+          const head = document.createElement("div"); head.className = "txt-out-head";
+          const hb = document.createElement("b"); hb.textContent = "Texto humanizado";
+          const cbtn = document.createElement("button");
+          cbtn.type = "button"; cbtn.className = "copy-btn"; cbtn.innerHTML = ICONS.copy + " Copiar resultado";
+          head.appendChild(hb); head.appendChild(cbtn);
+          container.appendChild(head);
+          const of = fieldTextarea("", "opt-hum-out", "O texto humanizado vai aparecer aqui — e você pode editar antes de copiar ou baixar.");
+          of.wrap.querySelector("label").remove();
+          container.appendChild(of.wrap);
+          state.editor.humOut = of.input;
+          cbtn.addEventListener("click", async () => {
+            const txt = of.input.value || "";
+            if (!txt.trim()) { toast("Ainda não há resultado para copiar."); return; }
+            try { await navigator.clipboard.writeText(txt); toast("Texto copiado."); }
+            catch (e) { toast("Não foi possível copiar automaticamente — selecione o texto e copie manualmente."); }
+          });
+        },
+        async process(state, progress) {
+          const ta = document.getElementById("opt-hum-text");
+          const text = ta ? ta.value : "";
+          if (!text.trim()) throw new Error("Cole um texto no campo acima para humanizar.");
+          if (txtStatsOf(text).words < 8) throw new Error("Texto curto demais para humanizar — cole pelo menos um parágrafo completo.");
+          const ed = state.editor || {};
+          progress(0.05, "Analisando o texto…");
+          const { text: out, changes } = await humanizeText(text, {
+            tone: ed.humTone || "natural",
+            intensity: ed.humIntensity || "forte",
+            keepParas: ed.humParas !== false
+          }, (frac) => progress(0.08 + frac * 0.84, "Reescrevendo… " + Math.round(frac * 100) + "% do texto"));
+          progress(0.95, "Conferindo a pontuação…");
+          if (state.editor && state.editor.humOut) state.editor.humOut.value = out;
+          const before = txtStatsOf(text), after = txtStatsOf(out);
+          return { results: [{ name: "texto-humanizado.txt", blob: new Blob([out], { type: "text/plain;charset=utf-8" }), note: after.words + " palavras" }], summary: "Texto humanizado com " + changes + (changes === 1 ? " ajuste" : " ajustes") + ": de " + before.words + " para " + after.words + " palavras, sem sair do seu aparelho. O resultado está editável nas opções acima — revise o sentido antes de usar, porque nenhum detector de IA é confiável." };
+        }
+      },
       {
         id: "ocr-texto", cat: "txt", icon: "scanText",
         name: "Tirar texto de imagem e PDF (OCR)",
@@ -5403,6 +5763,7 @@
       "aumentar-volume": "volume alto som normalizar amplificar audio",
       "texto-para-voz": "voz fala narrar tts ler texto falar sintetizador audio",
       "gravar-audio": "gravar gravador microfone voz recorder audio",
+      "humanizar-texto": "humanizar humanizador texto ia inteligencia artificial naturalizar reescrever humano robotico chatgpt detector indetectavel parafrasear",
       "ocr-texto": "ocr reconhecer texto imagem pdf escaneado scan foto documento",
       "contador-texto": "contar palavras caracteres letras redacao texto",
       "resumir-texto": "resumo resumir sintetizar artigo texto",
@@ -5489,8 +5850,8 @@
       // Descola Áudio — Transcrever e Converter em destaque
       const AUD_FEATURED = ["transcrever-audio", "converter-audio"];
       TOOLS.filter((t) => t.cat === "aud").forEach((t, i) => { if (gu) gu.appendChild(toolCard(t, i, AUD_FEATURED.indexOf(t.id) >= 0)); });
-      // Descola Texto — OCR e Contador em destaque
-      const TXT_FEATURED = ["ocr-texto", "contador-texto"];
+      // Descola Texto — Humanizar, OCR e Contador em destaque
+      const TXT_FEATURED = ["humanizar-texto", "ocr-texto", "contador-texto"];
       TOOLS.filter((t) => t.cat === "txt").forEach((t, i) => { if (gt) gt.appendChild(toolCard(t, i, TXT_FEATURED.indexOf(t.id) >= 0)); });
       applyFilter();
     }
