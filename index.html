@@ -516,7 +516,20 @@
       }
       .dl-btn:hover{ transform:translateY(-1px); background:var(--blue-strong); }
       .dl-btn:active{ transform:scale(.95); }
-      .dl-btn svg{ width:16px; height:16px; }
+            .dl-btn svg{ width:16px; height:16px; }
+      .result-actions{ flex:none; display:flex; gap:8px; }
+      .copy-img-btn{
+        display:inline-flex; align-items:center; gap:7px; font:inherit; font-weight:700; font-size:.92rem;
+        color:var(--blue); background:var(--blue-soft); border:1px solid var(--stroke-strong); border-radius:999px;
+        padding:10px 18px; min-height:44px; cursor:pointer; transition:all .3s var(--spring);
+      }
+      .copy-img-btn:active{ transform:scale(.95); }
+      .copy-img-btn svg{ width:16px; height:16px; }
+      @media (max-width:560px){
+        .result-row{ flex-wrap:wrap; }
+        .result-actions{ flex:1 1 100%; }
+        .result-actions .dl-btn, .result-actions .copy-img-btn{ flex:1; justify-content:center; min-height:48px; }
+      }
       .err-banner{
         display:none; margin-top:18px; padding:15px 18px; border-radius:18px; font-size:.95rem;
         background:rgba(215,0,21,.09); border:1px solid rgba(215,0,21,.28); color:var(--danger);
@@ -1555,6 +1568,27 @@
       a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
     }
+    async function copyImageBlob(blob) {
+      if (!navigator.clipboard || typeof ClipboardItem === "undefined") throw new Error("unsupported");
+      let png = blob;
+      if (blob.type !== "image/png") {
+        const loaded = await loadImageFromBlob(blob);
+        const canvas = document.createElement("canvas");
+        canvas.width = loaded.img.naturalWidth; canvas.height = loaded.img.naturalHeight;
+        canvas.getContext("2d").drawImage(loaded.img, 0, 0);
+        URL.revokeObjectURL(loaded.url);
+        png = await new Promise((res, rej) => canvas.toBlob((b) => b ? res(b) : rej(new Error("png")), "image/png"));
+      }
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    }
+    async function saveImageBlob(blob, name) {
+      const file = new File([blob], name, { type: blob.type || "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+        return;
+      }
+      downloadBlob(blob, name);
+    }
     async function zipBlobs(items, zipName, progress) {
       if (typeof JSZip === "undefined") throw new Error("A biblioteca de compactação (.zip) não carregou. Verifique sua conexão e tente de novo.");
       const zip = new JSZip();
@@ -2040,10 +2074,29 @@
         const small = document.createElement("small");
         small.textContent = fmtBytes(r.blob.size) + (r.note ? " · " + r.note : "");
         meta.appendChild(b); meta.appendChild(small);
+        const actions = document.createElement("div");
+        actions.className = "result-actions";
+        const isImage = r.blob.type && r.blob.type.indexOf("image/") === 0;
+        if (isImage) {
+          const cp = document.createElement("button");
+          cp.className = "copy-img-btn"; cp.innerHTML = ICONS.copy + " Copiar";
+          cp.addEventListener("click", async () => {
+            cp.disabled = true;
+            try { await copyImageBlob(r.blob); toast("Imagem copiada. É só colar onde quiser."); }
+            catch (e) { toast("Este navegador não deixou copiar a imagem. Use Salvar."); }
+            cp.disabled = false;
+          });
+          actions.appendChild(cp);
+        }
         const dl = document.createElement("button");
-        dl.className = "dl-btn"; dl.innerHTML = ICONS.download + " Baixar";
-        dl.addEventListener("click", () => downloadBlob(r.blob, r.name));
-        row.appendChild(thumb); row.appendChild(meta); row.appendChild(dl);
+        dl.className = "dl-btn"; dl.innerHTML = ICONS.download + (isImage ? " Salvar" : " Baixar");
+        dl.addEventListener("click", async () => {
+          if (!isImage) { downloadBlob(r.blob, r.name); return; }
+          try { await saveImageBlob(r.blob, r.name); }
+          catch (e) { if (!e || e.name !== "AbortError") downloadBlob(r.blob, r.name); }
+        });
+        actions.appendChild(dl);
+        row.appendChild(thumb); row.appendChild(meta); row.appendChild(actions);
         box.appendChild(row);
       });
       if (state.results.length > 1) {
