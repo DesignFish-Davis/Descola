@@ -1581,14 +1581,6 @@
       }
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
     }
-    async function saveImageBlob(blob, name) {
-      const file = new File([blob], name, { type: blob.type || "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: name });
-        return;
-      }
-      downloadBlob(blob, name);
-    }
     async function zipBlobs(items, zipName, progress) {
       if (typeof JSZip === "undefined") throw new Error("A biblioteca de compactação (.zip) não carregou. Verifique sua conexão e tente de novo.");
       const zip = new JSZip();
@@ -2090,11 +2082,7 @@
         }
         const dl = document.createElement("button");
         dl.className = "dl-btn"; dl.innerHTML = ICONS.download + (isImage ? " Salvar" : " Baixar");
-        dl.addEventListener("click", async () => {
-          if (!isImage) { downloadBlob(r.blob, r.name); return; }
-          try { await saveImageBlob(r.blob, r.name); }
-          catch (e) { if (!e || e.name !== "AbortError") downloadBlob(r.blob, r.name); }
-        });
+        dl.addEventListener("click", () => downloadBlob(r.blob, r.name));
         actions.appendChild(dl);
         row.appendChild(thumb); row.appendChild(meta); row.appendChild(actions);
         box.appendChild(row);
