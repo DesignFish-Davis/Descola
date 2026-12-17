@@ -1239,7 +1239,8 @@
       // Tema inicial: preferência salva do usuário vence; senão, segue o sistema (sem flash)
       (function(){ try{ var saved = null; try{ saved = window.localStorage.getItem("descola-theme"); }catch(e){} var d; if (saved === "dark" || saved === "light"){ d = saved === "dark"; document.documentElement.dataset.themeSaved = "1"; } else { d = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } document.documentElement.dataset.theme = d ? "dark" : "light"; document.documentElement.style.colorScheme = d ? "dark" : "light"; }catch(e){ document.documentElement.dataset.theme = "light"; } })();
     </script>
-  </head>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Descola","alternateName":["Descola Ferramentas","Descola Design Tools"],"url":"https://descola-designtools.vercel.app/","inLanguage":"pt-BR","description":"Ferramentas gratuitas de PDF, imagem, vídeo, áudio e texto, sem login e sem marca d'água."}</script>
+</head>
   <body>
     <!-- Dynamic Island — alterna modo claro / noturno -->
     <div class="island-wrap">
