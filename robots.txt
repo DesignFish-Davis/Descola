@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://descola-designtools.vercel.app/sitemap.xml
